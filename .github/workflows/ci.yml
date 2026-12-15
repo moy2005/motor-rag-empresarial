@@ -17,8 +17,8 @@ jobs:
     name: Estilo, tipos y arquitectura
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: true
       - run: uv sync --locked
@@ -48,8 +48,8 @@ jobs:
       DJANGO_SETTINGS_MODULE: config.settings.test
       DATABASE_URL: postgres://motor_migrator:motor_migrator_ci@localhost:5434/motor_rag
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: true
       - run: uv sync --locked
@@ -71,14 +71,14 @@ jobs:
     name: Secretos y dependencias
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
       - name: Gitleaks
         run: >-
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
           git /repo --config /repo/.gitleaks.toml --redact --no-banner
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       - name: Vulnerabilidades conocidas
         run: |
           uv export --locked --no-dev --no-emit-project --format requirements-txt > requirements.txt
@@ -88,5 +88,5 @@ jobs:
     name: Imagen de producción
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - run: docker build --target production -t motor-rag:ci .
