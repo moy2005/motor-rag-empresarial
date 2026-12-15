@@ -45,11 +45,11 @@ Cada afirmación lleva a la página exacta y al pasaje resaltado de donde salió
 - La interfaz se genera en el servidor. JavaScript propio mínimo (meta: menos de 150 líneas).
 - Los PDF se muestran como imágenes por página con el resaltado en HTML; siempre hay una vista de texto equivalente.
 - Interfaz y documentación en español; textos en catálogos de traducción.
-- **Nombre visible: Glosa** (elegido el 15/12/2026). "Motor RAG Empresarial" sigue siendo el nombre del proyecto y del repositorio. El nombre visible se define en un solo lugar (`PRODUCT_DISPLAY_NAME`). Falta revisar el registro de marcas y los dominios antes de usarlo en público.
+- **Nombre visible: Docta** (elegido el 15/12/2026, en lugar de Glosa). "Motor RAG Empresarial" sigue siendo el nombre del proyecto y del repositorio. El nombre visible se define en un solo lugar (`PRODUCT_DISPLAY_NAME`). Falta revisar el registro de marcas (IMPI, clases 9 y 42) y registrar el dominio antes de usarlo en público. En México existe una plataforma de salud llamada Docta (docta.com.mx); es otra categoría, pero conviene confirmarlo en el IMPI.
 
 ## Brand Commitments
 
-**Glosa**: una glosa es la nota que explica un texto difícil, como las que se escribían al margen de los manuscritos. El producto hace lo mismo con los documentos de la organización. Logotipo: el nombre en minúsculas subrayado con marcatextos; icono: una «g» sobre un cuadro chartreuse. Detalle en `DESIGN.md`.
+**Docta**: en latín, «sabia, instruida»; además empieza como «documento». El producto sabe lo que dicen los documentos de la organización y muestra la página que lo respalda. Logotipo: el nombre en minúsculas subrayado con marcatextos; icono: una «d» sobre un cuadro chartreuse. Detalle en `DESIGN.md`.
 
 ## Evidence on Hand
 

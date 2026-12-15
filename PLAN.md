@@ -518,7 +518,7 @@ Elegida en la fase 2 (14/12/2026) y ajustada tras la primera revisión: se conse
 
 - **Interacción distintiva:** al activar una cita, el visor salta a la página y el pasaje se marca con marcatextos chartreuse; la fuente queda como "Abierta" y después "Revisada".
 - **Regla de color:** el chartreuse significa *evidencia* y **nada más**; la única excepción es el logotipo. La barra lateral es grafito; los botones principales, tinta.
-- **Marca:** nombre visible **Glosa**; logotipo en minúsculas subrayado con marcatextos e icono con una «g» sobre un cuadro chartreuse (`DESIGN.md`).
+- **Marca:** nombre visible **Docta**; logotipo en minúsculas subrayado con marcatextos e icono con una «d» sobre un cuadro chartreuse (`DESIGN.md`).
 - **Claridad:** textos en frase normal, fuentes con título del documento primero y "Página 14 · Artículo 14 · Departamento" después, navegación con iconos y "Nueva pregunta" siempre visible.
 
 ### Paleta: grafito y chartreuse
@@ -814,4 +814,4 @@ Usar `impeccable` **y** `taste-skill` sobre las mismas pantallas daría criterio
 | Propósito | Portafolio con repositorio **público**, preparado para una edición comercial |
 | Dedicación | **15 horas por semana**, unas 18.5 semanas en total |
 | Permisos | Visibilidad de organización, departamento o restringida. El administrador **no lee contenido** por su rol |
-| Nombre | Proyecto: **Motor RAG Empresarial** (`motor-rag-empresarial`, paquete `motor_rag`). Nombre visible del producto: **Glosa** |
+| Nombre | Proyecto: **Motor RAG Empresarial** (`motor-rag-empresarial`, paquete `motor_rag`). Nombre visible del producto: **Docta** |

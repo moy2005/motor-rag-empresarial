@@ -343,11 +343,11 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   text-decoration: none;
   animation: logo-revelar calc(var(--duration-mark) * 1.5) var(--ease-out) both;
 
-  /* El subrayado deja libre la cola de la «g», igual que el logo quieto. */
+  /* El subrayado animado termina igual que el del logo quieto. */
   &::after {
     content: "";
     position: absolute;
-    inset-inline: 0.6em 0.06em;
+    inset-inline: 0 0.06em;
     inset-block-start: 1.05em; /* línea base (1em) + separación del subrayado (0.05em) */
     height: 0.17em;
     background: var(--logo-mark);
