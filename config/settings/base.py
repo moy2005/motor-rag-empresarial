@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "django_cotton",
     "motor_rag.shared",
+    "motor_rag.audit",
     "motor_rag.identity",
 ]
 
@@ -71,6 +72,7 @@ DATABASES["default"]["ATOMIC_REQUESTS"] = False
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MIGRATION_MODULES = {
+    "audit": "motor_rag.audit.infrastructure.migrations",
     "identity": "motor_rag.identity.infrastructure.migrations",
 }
 

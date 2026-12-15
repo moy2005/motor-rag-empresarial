@@ -4,8 +4,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Agregado
+
+- Bitácora de auditoría (`audit_event`): solo admite inserciones, también para el dueño de la tabla, y rechaza secretos o contenido en el detalle.
+
 ### Cambiado
 
+- Las pruebas aplican las migraciones reales, para cubrir triggers y reglas de la base.
 - El nombre visible del producto pasa de Glosa a Docta, con su icono, porque otro software de IA en México ya se llama Glosa.
 
 ## 0.2.0 - 2026-12-15
