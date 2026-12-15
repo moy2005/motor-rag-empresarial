@@ -95,11 +95,11 @@ def test_login_enters_the_chat(client: Client) -> None:
 
 def test_brand_icons_exist() -> None:
     brand = Path(__file__).resolve().parents[2] / "ui" / "static" / "brand"
-    manifest = json.loads((brand / "glosa.webmanifest").read_text(encoding="utf-8"))
-    assert manifest["name"] == "Glosa"
+    manifest = json.loads((brand / "docta.webmanifest").read_text(encoding="utf-8"))
+    assert manifest["name"] == "Docta"
     for icon in manifest["icons"]:
         assert (brand / icon["src"]).is_file()
-    assert (brand / "glosa-icono-apple-180.png").is_file()
+    assert (brand / "docta-icono-apple-180.png").is_file()
 
 
 def test_prototype_is_not_routed_without_debug(client: Client) -> None:

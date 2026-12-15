@@ -418,7 +418,7 @@ textarea.input { resize: vertical; field-sizing: content; min-height: 4.5rem; ma
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
-  /* Subrayado real: el navegador lo corta alrededor de la cola de la «g» para que se siga leyendo. */
+  /* Subrayado real: si una letra baja de la línea (g, p, q), el navegador lo corta a su alrededor. */
   text-decoration-line: underline;
   text-decoration-color: var(--logo-mark, var(--color-brand));
   text-decoration-thickness: 0.17em;

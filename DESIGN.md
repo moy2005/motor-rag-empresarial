@@ -28,15 +28,15 @@ Cada respuesta se lee como un extracto oficial que se comprueba en un clic: docu
 
 Sin compilación: CSS nativo con `@layer`, anidamiento y `light-dark()`. HTMX 2.0.11 y la letra Onest están dentro del proyecto, sin CDN.
 
-## Marca: Glosa
+## Marca: Docta
 
-Una glosa es la nota que explica un texto difícil. Elegido el 15/12/2026; falta revisar el registro de marcas y los dominios antes de usarlo en público.
+*Docta* es «sabia, instruida» en latín y empieza como «documento». Elegida el 15/12/2026 en lugar de Glosa, que ya usa otro software de IA en México. Falta revisar el registro de marcas (IMPI, clases 9 y 42) y registrar el dominio antes de usarla en público.
 
-- **Logotipo:** el nombre en minúsculas, Onest 800, subrayado con una franja de marcatextos (clase `.logo`). El subrayado se corta alrededor de la cola de la «g» para que la letra se lea completa en el tema oscuro. Se escribe como texto, no como imagen, así que se ve nítido y se puede leer en voz alta.
-- **Icono:** una «g» dibujada a mano sobre un cuadro chartreuse, dentro de un cuadro grafito (`ui/static/brand/`).
-  - `glosa-icono.svg`: pestaña del navegador.
-  - `glosa-icono-apple-180.png`: pantalla de inicio de iPhone y iPad.
-  - `glosa-icono-192.png`, `glosa-icono-512.png` y `glosa-icono-maskable-512.png`: Android e instalación como app (`glosa.webmanifest`).
+- **Logotipo:** el nombre en minúsculas, Onest 800, subrayado con una franja de marcatextos (clase `.logo`). Es un subrayado real: si una letra bajara de la línea, el navegador lo cortaría a su alrededor para que se siga leyendo en el tema oscuro. Se escribe como texto, no como imagen, así que se ve nítido y se puede leer en voz alta.
+- **Icono:** una «d» dibujada a mano sobre un cuadro chartreuse, dentro de un cuadro grafito (`ui/static/brand/`).
+  - `docta-icono.svg`: pestaña del navegador.
+  - `docta-icono-apple-180.png`: pantalla de inicio de iPhone y iPad.
+  - `docta-icono-192.png`, `docta-icono-512.png` y `docta-icono-maskable-512.png`: Android e instalación como app (`docta.webmanifest`).
 - **Color:** el subrayado usa `--color-brand` (sobre papel u oscuro) y `--color-brand-on-rail` (sobre la barra grafito). Es la única excepción a la regla de que el chartreuse significa evidencia.
 - **Portada:** la página de inicio de sesión. A la izquierda, el logotipo grande, el lema y un ejemplo de pasaje marcado; a la derecha, el formulario. Sin pantalla de bienvenida que haga esperar: al cargar, la palabra aparece de izquierda a derecha (720 ms) y después el marcatextos se dibuja debajo (480 ms). El formulario funciona desde el primer instante y, con "reducir movimiento", el logo aparece quieto. Es la única animación de marca y solo vive en la portada.
 - **Lema:** "Respuestas de los documentos de tu organización, con la página que las respalda."

@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Cambiado
+
+- El nombre visible del producto pasa de Glosa a Docta, con su icono, porque otro software de IA en México ya se llama Glosa.
+
 ## 0.2.0 - 2026-12-15
 
 Fase 2: sistema de diseño.

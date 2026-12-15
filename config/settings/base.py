@@ -77,7 +77,7 @@ MIGRATION_MODULES = {
 AUTH_USER_MODEL = "identity.User"
 
 # Nombre que ven los empleados. Provisional: se decide después (PRODUCT.md).
-PRODUCT_DISPLAY_NAME = "Glosa"
+PRODUCT_DISPLAY_NAME = "Docta"
 AUTHENTICATION_BACKENDS = ["motor_rag.identity.infrastructure.backends.EmailBackend"]
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",

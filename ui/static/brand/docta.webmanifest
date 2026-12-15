@@ -1,0 +1,16 @@
+{
+  "name": "Docta",
+  "short_name": "Docta",
+  "description": "Respuestas de los documentos de tu organización, con la página que las respalda.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F4F0",
+  "theme_color": "#151515",
+  "icons": [
+    { "src": "docta-icono.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "docta-icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "docta-icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "docta-icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
