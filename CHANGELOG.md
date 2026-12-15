@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.1.0 - 2026-12-14
+
+Fases 0 y 1: definición del proyecto y cimientos.
+
 ### Agregado
 
 - Plan de desarrollo por fases, producto, modelo de amenazas y 11 decisiones de arquitectura.
