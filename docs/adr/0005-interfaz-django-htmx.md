@@ -1,6 +1,6 @@
 # 0005. Interfaz con Django y HTMX
 
-**Estado:** aceptada · **Fecha:** 2026-12-14
+**Estado:** aceptada; la herramienta de estilos la reemplaza el [0012](0012-estilos-css-propio.md) · **Fecha:** 2026-12-14
 
 ## Contexto
 

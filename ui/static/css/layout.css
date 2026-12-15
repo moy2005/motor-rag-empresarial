@@ -1,0 +1,234 @@
+/* Armazón: barra lateral grafito, área de trabajo y visor de evidencia */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  min-height: 100dvh;
+
+  &:has(> .viewer) {
+    --viewer-width: clamp(25rem, 38vw, 35rem);
+    grid-template-columns: var(--nav-width) minmax(0, 1fr) var(--viewer-width);
+  }
+
+  /* Chat: cada columna se desplaza por separado */
+  &.app--panes {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    & > * { min-height: 0; overflow: auto; }
+  }
+}
+
+body:has(.app--panes) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Escritorio: la barra lateral y el área de trabajo se desplazan por separado */
+@media (width >= 75rem) {
+  body:has(> .app) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .app {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    & > * { min-height: 0; overflow: auto; }
+    & > .rail { overflow: hidden; }
+  }
+}
+.app--panes > .topbar { overflow: visible; }
+
+/* Barra lateral en tres partes: navegación fija, historial con su propio desplazamiento y pie fijo */
+.rail {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-rail);
+  color: var(--color-on-rail);
+
+  & :focus-visible { outline-color: var(--color-on-rail); }
+}
+
+.rail-head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+.rail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-block-start: 1px solid var(--color-rail-line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rail-line) transparent;
+}
+
+.brand {
+  display: block;
+  padding-block-end: var(--space-3);
+  border-block-end: 3px double var(--color-on-rail-2);
+  font-size: var(--text-xl);
+  text-decoration: none;
+  --logo-mark: var(--color-brand-on-rail);
+}
+
+.rail-new {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-on-rail-2);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  text-decoration: none;
+  &:hover { background: var(--color-rail-hover); }
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    font-weight: 500;
+    text-decoration: none;
+    &:hover { background: var(--color-rail-hover); }
+    &[aria-current="page"] { background: var(--color-canvas); color: var(--color-ink); font-weight: 650; }
+  }
+}
+
+.rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  & h2, & h3 { padding-inline: var(--space-3); font-size: var(--text-xs); font-weight: 600; color: var(--color-on-rail-2); }
+  & h3 { margin-block-start: var(--space-3); }
+  & a {
+    display: block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-control);
+    font-size: var(--text-sm);
+    color: var(--color-on-rail-2);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    &:hover { background: var(--color-rail-hover); color: var(--color-on-rail); }
+    &[aria-current="page"] { background: var(--color-rail-hover); color: var(--color-on-rail); }
+  }
+}
+
+.rail-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-block-start: 1px solid var(--color-rail-line);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  & .icon:last-child { margin-inline-start: auto; color: var(--color-on-rail-2); }
+}
+.person-name { display: flex; flex-direction: column; min-width: 0; & small { font-size: var(--text-xs); font-weight: 400; color: var(--color-on-rail-2); } }
+summary.person { cursor: pointer; &:hover { background: var(--color-rail-hover); } }
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  &:hover { background: var(--color-rail-hover); }
+  &[aria-pressed="true"]::after { content: "Activado"; margin-inline-start: auto; font-size: var(--text-xs); color: var(--color-on-rail-2); }
+}
+
+.topbar { display: none; }
+
+.work { min-width: 0; }
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-panel);
+  border-inline-start: var(--rule);
+}
+
+/* Tableta y teléfono: barra superior y visor como hoja deslizable */
+@media (width < 75rem) {
+  .app,
+  .app:has(> .viewer) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .rail { display: none; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-rail);
+    color: var(--color-on-rail);
+    & .brand { padding: 0; border: 0; }
+    & :focus-visible { outline-color: var(--color-on-rail); }
+  }
+
+  .viewer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 20;
+    width: min(35rem, 100%);
+    box-shadow: var(--shadow-float);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+
+    &[data-open] {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+  }
+}

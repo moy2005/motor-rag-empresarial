@@ -1,0 +1,8 @@
+<c-vars label name id="" options="" selected="" hint="" hide_label="" />
+{% with fid=id|default:name %}
+<div class="field">
+  <label for="{{ fid }}"{% if hide_label %} class="visually-hidden"{% endif %}>{{ label }}</label>
+  <div class="select"><select class="input" id="{{ fid }}" name="{{ name }}" {{ attrs }}>{% for value, text in options %}<option value="{{ value }}"{% if value == selected %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></div>
+  {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+</div>
+{% endwith %}

@@ -1,0 +1,6 @@
+<c-vars label value max="100" detail="" tone="" id="" />
+<div class="meter{% if tone %} meter--{{ tone }}{% endif %}" {{ attrs }}>
+  <strong id="{{ id|default:'medidor' }}-label">{{ label }}</strong>
+  <meter min="0" max="{{ max }}" value="{{ value }}" aria-labelledby="{{ id|default:'medidor' }}-label"{% if detail %} aria-describedby="{{ id|default:'medidor' }}-detail"{% endif %}>{{ value }} de {{ max }}</meter>
+  {% if detail %}<span id="{{ id|default:'medidor' }}-detail">{{ detail }}</span>{% endif %}
+</div>

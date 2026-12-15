@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "django_cotton",
     "motor_rag.shared",
     "motor_rag.identity",
 ]
@@ -58,6 +59,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "motor_rag.shared.interface.context_processors.product",
             ],
         },
     },
@@ -73,6 +75,9 @@ MIGRATION_MODULES = {
 }
 
 AUTH_USER_MODEL = "identity.User"
+
+# Nombre que ven los empleados. Provisional: se decide después (PRODUCT.md).
+PRODUCT_DISPLAY_NAME = "Glosa"
 AUTHENTICATION_BACKENDS = ["motor_rag.identity.infrastructure.backends.EmailBackend"]
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",

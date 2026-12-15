@@ -1,0 +1,1 @@
+{% include "prototype/_viewer_body.html" %}{% for s in oob_sources %}<c-source :n="s.n" :title="s.title" :meta="s.meta" :url="s.url" :current="s.current" :reviewed="s.reviewed" :revoked="s.revoked" hx-swap-oob="true" />{% endfor %}

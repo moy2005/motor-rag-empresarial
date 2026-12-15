@@ -1,0 +1,28 @@
+<aside class="viewer" id="visor" aria-labelledby="visor-titulo" data-cite="{{ n }}"{% if open %} data-open{% endif %} tabindex="-1">
+  <div class="viewer-head">
+    <div>
+      <h2 class="viewer-title" id="visor-titulo">{{ doc.title }}</h2>
+      <p class="viewer-sub">Página {{ page.number }} de {{ doc.pages }} · {% if is_cited_page %}Fuente {{ n }}, {{ loc|lower }}{% else %}sin el pasaje citado{% endif %}</p>
+    </div>
+    <c-button variant="quiet" class="btn--icon viewer-close" icon="close" data-visor-cerrar aria-label="Volver a la respuesta" />
+  </div>
+  <div class="viewer-body">
+    {% if as_text %}
+    <div class="text-view">
+      <h3>{{ page.heading }}</h3>
+      {% for p in paragraphs %}<p>{{ p.before }}{% if p.evidence %}<mark class="evidence" id="pasaje">{{ p.evidence }}</mark>{{ p.after }}{% endif %}</p>{% endfor %}
+    </div>
+    {% else %}
+    <div class="sheet" role="img" aria-label="Imagen de la página {{ page.number }}. Usa «Ver como texto» para leerla con lector de pantalla.">
+      <div class="sheet-run"><span>{{ doc.folio }} · {{ doc.title }}</span><span>{{ page.number }}</span></div>
+      <p class="sheet-heading">{{ page.heading }}</p>
+      {% for p in paragraphs %}<p>{{ p.before }}{% if p.evidence %}<mark class="evidence" id="pasaje">{{ p.evidence }}</mark>{{ p.after }}{% endif %}</p>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="viewer-foot pager">
+    {% if prev_url %}<c-button variant="quiet" size="sm" icon="prev" :href="prev_url" hx-get="{{ prev_url }}" hx-target="#visor" hx-swap="outerHTML">Anterior</c-button>{% else %}<span></span>{% endif %}
+    <c-button variant="quiet" size="sm" icon="text" :href="toggle_url" hx-get="{{ toggle_url }}" hx-target="#visor" hx-swap="outerHTML">{% if as_text %}Ver la página{% else %}Ver como texto{% endif %}</c-button>
+    {% if next_url %}<c-button variant="quiet" size="sm" icon="next" :href="next_url" hx-get="{{ next_url }}" hx-target="#visor" hx-swap="outerHTML">Siguiente</c-button>{% else %}<span></span>{% endif %}
+  </div>
+</aside>

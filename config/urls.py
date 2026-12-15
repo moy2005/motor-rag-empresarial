@@ -13,4 +13,8 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns.append(path("admin/", admin.site.urls))
+    urlpatterns += [
+        path("admin/", admin.site.urls),
+        # Prototipo de la fase 2 con datos ficticios; nunca en producción.
+        path("dev/prototipo/", include("motor_rag.shared.interface.prototype.urls")),
+    ]
