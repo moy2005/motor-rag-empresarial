@@ -88,7 +88,7 @@ django_settings_module = "config.settings.test"
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -ra --no-migrations"
+addopts = "--strict-markers --strict-config -ra"
 markers = ["architecture: reglas de dependencias entre módulos"]
 filterwarnings = [
     "error",

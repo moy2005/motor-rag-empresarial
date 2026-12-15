@@ -49,7 +49,7 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | `citation` | `id`; `(message, marker)` | `(message, marker) → chunk` | FNBC | |
 | `feedback` | `id`; `message` | `message → rating, reason, comment` | FNBC | Sin `user`: se deduce del mensaje (3FN) |
 | `eval_*` | por tabla | | FNBC | |
-| `audit_event` | `id` | `id → actor, action, object_type, object_id, metadata, ip, created_at` | FNBC | Solo inserción |
+| `audit_event` | `id` | `id → actor_id, action, object_type, object_id, metadata, ip, created_at` | FNBC | Solo inserción: un trigger rechaza UPDATE y DELETE para cualquier rol. `actor_id` sin llave foránea para que el evento sobreviva a la baja de la persona. `metadata` solo admite valores simples y nunca secretos ni contenido |
 
 ## Desnormalizaciones aceptadas
 
