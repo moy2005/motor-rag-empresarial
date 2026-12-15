@@ -4,6 +4,24 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.2.0 - 2026-12-15
+
+Fase 2: sistema de diseño.
+
+### Agregado
+
+- `PRODUCT.md` con usuarios, propósito y principios del producto.
+- `DESIGN.md` con la dirección "Gaceta institucional, versión clara": paleta grafito y chartreuse, letra Onest y temas claro y oscuro.
+- Marca Glosa: logotipo, iconos para navegador y teléfono, y portada de inicio de sesión con entrada animada.
+- CSS propio con tokens y capas, sin compilación (ADR 0012).
+- Componentes de plantilla con django-cotton y catálogo interno.
+- Prototipo navegable de Chat, Biblioteca, Documento e inicio de sesión con datos ficticios y HTMX, disponible solo con `DEBUG`.
+- Pruebas de contraste AA y del prototipo; revisión de accesibilidad con axe-core.
+
+### Cambiado
+
+- ADR 0005: la parte de estilos queda reemplazada por el ADR 0012 (CSS propio en lugar de Tailwind).
+
 ## 0.1.0 - 2026-12-14
 
 Fases 0 y 1: definición del proyecto y cimientos.
