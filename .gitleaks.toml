@@ -2,6 +2,15 @@
 useDefault = true
 
 [[allowlists]]
-description = "Contraseña falsa usada solo en pruebas"
+description = "Contraseñas falsas usadas solo en pruebas"
 regexTarget = "secret"
-regexes = ['''^clave-segura-123$''']
+regexes = [
+  '''^clave-segura-123$''',
+  '''^Clave-nueva-segura-2026$''',
+  '''^Otra-clave-segura-2027$''',
+]
+
+[[allowlists]]
+description = "Clave de ejemplo pública del RFC 6238 (vectores de prueba de TOTP)"
+regexTarget = "secret"
+regexes = ['''^GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ$''']
