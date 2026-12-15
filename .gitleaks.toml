@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Contraseña falsa usada solo en pruebas"
+regexTarget = "secret"
+regexes = ['''^clave-segura-123$''']

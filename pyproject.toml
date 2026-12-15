@@ -1,0 +1,135 @@
+[project]
+name = "motor-rag-empresarial"
+version = "0.0.0"
+description = "Plataforma RAG privada con permisos por departamento y citas verificables."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django>=5.2,<5.3",
+    "djangorestframework>=3.16,<4",
+    "drf-spectacular>=0.28,<1",
+    "psycopg[binary]>=3.2,<4",
+    "dj-database-url>=2.3,<4",
+    "pydantic-settings>=2.6,<3",
+    "celery[redis]>=5.5,<6",
+    "channels>=4.2,<5",
+    "channels-redis>=4.2,<5",
+    "uvicorn[standard]>=0.34,<1",
+    "whitenoise>=6.8,<7",
+    "structlog>=24.4",
+    "argon2-cffi>=23.1",
+    "django-stubs-ext>=5.2,<5.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "pytest-cov>=6",
+    "hypothesis>=6.120",
+    "ruff>=0.17",
+    "mypy>=1.13",
+    "django-stubs[compatible-mypy]>=5.2,<5.3",
+    "djangorestframework-stubs>=3.16",
+    "celery-types>=0.23",
+    "import-linter>=2.1",
+    "pre-commit>=4",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/motor_rag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "S", "C4", "DJ", "SIM", "RUF",
+    "PT", "RET", "ARG", "PTH", "N", "TID", "T20", "ERA",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "ARG"]
+"config/settings/local.py" = ["S105"]
+"config/settings/test.py" = ["S105"]
+"scripts/**" = ["T20", "S310"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+mypy_path = "src"
+explicit_package_bases = true
+exclude = ["/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+module = ["grimp.*", "channels.*", "channels_redis.*", "dj_database_url.*", "drf_spectacular.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config -ra --no-migrations"
+markers = ["architecture: reglas de dependencias entre módulos"]
+filterwarnings = [
+    "error",
+    "ignore:No directory at:UserWarning",
+]
+
+[tool.coverage.run]
+source = ["src/motor_rag"]
+omit = ["*/migrations/*"]
+
+[tool.importlinter]
+root_packages = ["motor_rag"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Los módulos solo dependen de módulos de capas inferiores"
+type = "layers"
+layers = [
+    "motor_rag.evaluation | motor_rag.insights",
+    "motor_rag.chat",
+    "motor_rag.retrieval",
+    "motor_rag.ingestion",
+    "motor_rag.library",
+    "motor_rag.access",
+    "motor_rag.identity",
+    "motor_rag.audit | motor_rag.ai",
+    "motor_rag.shared",
+]
+
+[[tool.importlinter.contracts]]
+name = "Las capas internas de cada módulo respetan su orden"
+type = "layers"
+containers = [
+    "motor_rag.shared", "motor_rag.audit", "motor_rag.ai", "motor_rag.identity",
+    "motor_rag.access", "motor_rag.library", "motor_rag.ingestion", "motor_rag.retrieval",
+    "motor_rag.chat", "motor_rag.evaluation", "motor_rag.insights",
+]
+layers = ["(interface)", "(infrastructure)", "(application)", "(domain)"]
+
+[[tool.importlinter.contracts]]
+name = "El dominio no depende de frameworks"
+type = "forbidden"
+source_modules = ["motor_rag.*.domain"]
+forbidden_modules = ["django", "rest_framework", "celery", "channels", "structlog", "psycopg"]
+allow_indirect_imports = true

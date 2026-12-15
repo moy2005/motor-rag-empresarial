@@ -49,6 +49,8 @@ Coinciden con los módulos: `access`, `ai`, `audit`, `chat`, `evaluation`, `iden
 
 ## Ramas
 
+Se usa **GitHub Flow**: `main` siempre funcional y una rama corta por cambio. Se descartó Git Flow (`develop`, `release/*`, `hotfix/*`) porque hay una sola versión en producción, una sola persona desarrollando y publicación automática desde `main`.
+
 | Rama | Uso |
 |---|---|
 | `main` | Siempre funcional. Solo recibe cambios por pull request desde la fase 1 |
