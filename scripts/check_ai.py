@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any, cast
 
 EMBEDDING_MODEL = "@cf/baai/bge-m3"
 CHAT_MODELS = (
@@ -41,7 +42,7 @@ def load_env() -> dict[str, str]:
     return {key.strip(): value.strip().strip("\"'") for key, value in pairs}
 
 
-def call(env: dict[str, str], path: str, payload: dict) -> dict:
+def call(env: dict[str, str], path: str, payload: dict[str, Any]) -> dict[str, Any]:
     request = urllib.request.Request(
         f"https://api.cloudflare.com/client/v4/accounts/{env['CLOUDFLARE_ACCOUNT_ID']}/ai/{path}",
         data=json.dumps(payload).encode(),
@@ -51,11 +52,11 @@ def call(env: dict[str, str], path: str, payload: dict) -> dict:
         },
     )
     with urllib.request.urlopen(request, timeout=90) as response:
-        return json.load(response)
+        return cast(dict[str, Any], json.load(response))
 
 
 def cosine(a: list[float], b: list[float]) -> float:
-    return sum(x * y for x, y in zip(a, b)) / (math.hypot(*a) * math.hypot(*b))
+    return sum(x * y for x, y in zip(a, b, strict=True)) / (math.hypot(*a) * math.hypot(*b))
 
 
 def ask(env: dict[str, str], model: str, context: str, question: str) -> None:
@@ -83,7 +84,8 @@ def ask(env: dict[str, str], model: str, context: str, question: str) -> None:
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     env = load_env()
     missing = [k for k in ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN") if not env.get(k)]
     if missing:
@@ -95,7 +97,7 @@ def main() -> int:
         result = call(env, f"run/{EMBEDDING_MODEL}", {"text": [question, *PASSAGES]})["result"]
         query, *vectors = result["data"]
         print(f"Embeddings: {len(query)} dimensiones")
-        for text, vector in zip(PASSAGES, vectors):
+        for text, vector in zip(PASSAGES, vectors, strict=True):
             print(f"  {cosine(query, vector):.3f}  {text}")
 
         context = "\n".join(f"[{i}] {text}" for i, text in enumerate(PASSAGES, 1))
@@ -105,7 +107,9 @@ def main() -> int:
                 ask(env, model, context, question)
                 ask(env, model, context, "¿Se permiten mascotas en la oficina?")
             except urllib.error.HTTPError as error:
-                print(f"  No disponible ({error.code}): {error.read().decode(errors='replace')[:200]}")
+                print(
+                    f"  No disponible ({error.code}): {error.read().decode(errors='replace')[:200]}"
+                )
     except urllib.error.HTTPError as error:
         print(f"Cloudflare respondió {error.code}: {error.read().decode(errors='replace')[:400]}")
         return 1

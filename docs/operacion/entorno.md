@@ -52,7 +52,7 @@ wsl --shutdown
 | Servicio | Puerto en Windows |
 |---|---|
 | Aplicación | 8000 |
-| PostgreSQL del proyecto | **5433** (el 5432 lo usa la instalación local) |
+| PostgreSQL del proyecto | **5434** (5432 y 5433 los usan las instalaciones locales) |
 | Redis | 6379 |
 
 ## Lista de cierre de la fase 0

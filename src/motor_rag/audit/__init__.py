@@ -1,0 +1,1 @@
+"""Bitácora de auditoría inmutable."""

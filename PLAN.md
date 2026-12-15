@@ -671,7 +671,7 @@ Una fase se cierra solo cuando cumple **todos** sus criterios, con CI en verde, 
 ### Fase 1. Cimientos
 
 - Repositorio, estructura de módulos, configuración por entorno validada al arrancar.
-- Compose: web, ASGI, workers, beat, PostgreSQL (puerto 5433) y Redis.
+- Compose: web, ASGI, workers, beat, PostgreSQL (puerto 5434) y Redis.
 - Usuario propio en la primera migración y roles separados de base de datos.
 - Documento de dependencias funcionales y esquema completo revisado.
 - CI: lint, tipos, límites de módulos, pruebas, migraciones, secretos y dependencias.

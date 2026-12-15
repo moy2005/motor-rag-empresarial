@@ -1,0 +1,99 @@
+# Desarrollo local: docker compose up --build
+# Las contraseñas por defecto solo sirven en tu equipo; los puertos se abren solo en 127.0.0.1.
+
+x-app: &app
+  build:
+    context: .
+    target: dev
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    DJANGO_SETTINGS_MODULE: config.settings.local
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-insecure-local-dev-key-change-me-0123456789abcdefghijklmnop}
+    DATABASE_URL: postgres://motor_app:${MOTOR_APP_PASSWORD:-motor_app_local}@db:5432/motor_rag
+    REDIS_URL: redis://valkey:6379/0
+    LOG_JSON: ${LOG_JSON:-false}
+    WATCHFILES_FORCE_POLLING: "true"
+  volumes:
+    - .:/app
+  depends_on:
+    db:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres_local}
+      MOTOR_MIGRATOR_PASSWORD: ${MOTOR_MIGRATOR_PASSWORD:-motor_migrator_local}
+      MOTOR_APP_PASSWORD: ${MOTOR_APP_PASSWORD:-motor_app_local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d motor_rag"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment:
+      <<: *app-env
+      DATABASE_URL: postgres://motor_migrator:${MOTOR_MIGRATOR_PASSWORD:-motor_migrator_local}@db:5432/motor_rag
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    <<: *app
+    command: ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--reload", "--lifespan", "off"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-Q", "default,ingestion", "--loglevel", "INFO", "--concurrency", "2"]
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "config", "beat", "--loglevel", "INFO", "--schedule", "/tmp/celerybeat-schedule"]
+
+  tests:
+    <<: *app
+    profiles: ["test"]
+    command: ["pytest"]
+    environment:
+      <<: *app-env
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DATABASE_URL: postgres://motor_migrator:${MOTOR_MIGRATOR_PASSWORD:-motor_migrator_local}@db:5432/motor_rag
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

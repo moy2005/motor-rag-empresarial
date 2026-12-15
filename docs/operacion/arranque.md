@@ -1,0 +1,69 @@
+# Arrancar el proyecto
+
+Requisitos: Docker Desktop en ejecución y [uv](https://docs.astral.sh/uv/) para las herramientas de calidad.
+
+## Encender todo
+
+```powershell
+docker compose up --build
+```
+
+Levanta PostgreSQL con pgvector, Valkey, las migraciones, la aplicación, el worker y beat. Funciona sin `.env`; las claves de Cloudflare solo hacen falta para usar la IA.
+
+| Qué | Dónde |
+|---|---|
+| Aplicación | <http://localhost:8000> |
+| Salud | <http://localhost:8000/health/ready> |
+| PostgreSQL | `localhost:5434`, base `motor_rag` |
+
+Apagar: `docker compose down`. Borrar también los datos: `docker compose down -v`.
+
+## Pruebas
+
+```powershell
+docker compose run --rm tests
+```
+
+## Calidad, igual que en CI
+
+```powershell
+uv sync
+```
+
+```powershell
+uv run ruff check .
+```
+
+```powershell
+uv run ruff format --check .
+```
+
+```powershell
+uv run mypy src config tests scripts
+```
+
+```powershell
+uv run lint-imports
+```
+
+Revisión automática antes de cada commit, una sola vez:
+
+```powershell
+uv run pre-commit install
+```
+
+## Base de datos
+
+| Rol | Uso |
+|---|---|
+| `motor_migrator` | Dueño de las tablas. Migraciones y pruebas |
+| `motor_app` | La aplicación. Lee y escribe, pero no cambia la estructura ni omite RLS |
+| `postgres` | Solo para crear roles y extensiones al iniciar el contenedor |
+
+Los roles se crean en `infra/postgres/init/01-roles.sh` la primera vez que arranca el volumen. Para recrearlos hay que borrar el volumen.
+
+## Changelog
+
+```powershell
+uvx git-cliff -o CHANGELOG.md
+```

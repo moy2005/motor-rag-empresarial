@@ -1,0 +1,62 @@
+# Modelo de datos: dependencias funcionales
+
+Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-datos-y-normalización). Notación: `A → B` significa que A determina B. Se revisa al crear la migración de cada tabla.
+
+**Criterio de FNBC:** en cada tabla, todo determinante de una dependencia no trivial es clave candidata.
+
+## Identidad y acceso
+
+| Tabla | Claves candidatas | Dependencias | Forma | Nota |
+|---|---|---|---|---|
+| `identity_user` | `id`; `lower(email)` | `id → email, full_name, platform_role, is_active, password, date_joined` | FNBC | Las dos claves se determinan mutuamente |
+| `department` | `id`; `name`; `slug` | `id → name, slug, archived_at` | FNBC | `slug` se deriva de `name` al crear, pero después es independiente |
+| `membership` | `id`; `(user, department)` | `(user, department) → role` | FNBC | El nombre del departamento no se repite aquí (2FN) |
+
+## Biblioteca
+
+| Tabla | Claves candidatas | Dependencias | Forma | Nota |
+|---|---|---|---|---|
+| `document` | `id` | `id → title, department, visibility, created_by, archived_at` | FNBC | El estado no se guarda: se deriva de los trabajos |
+| `document_grant` | `id`; `(document, department)` y `(document, user)` parciales | `id → document, destinatario, granted_by, expires_at` | FNBC | CHECK: exactamente un destinatario |
+| `file_blob` | `id`; `sha256` | `sha256 → storage_key, size_bytes, mime_type` | FNBC | Separada de la versión para cumplir 3FN |
+| `document_version` | `id`; `(document, version_number)` | `id → document, file_blob, version_number, original_filename, is_active, uploaded_by` | FNBC | "Una activa por documento" es un índice único parcial, no una columna en `document` |
+| `tag`, `document_tag` | `id`; `name` / `(document, tag)` | `id → name` | FNBC | Etiquetas como filas (1FN) |
+
+## Ingesta
+
+| Tabla | Claves candidatas | Dependencias | Forma | Nota |
+|---|---|---|---|---|
+| `ingestion_job` | `id` | `id → version, status, requested_by, started_at, finished_at, error_code` | FNBC | Un trabajo en curso por versión: índice único parcial |
+| `ingestion_stage_run` | `id`; `(job, stage, attempt)` | `(job, stage, attempt) → status, tiempos, error_code` | FNBC | |
+| `page` | `id`; `(version, page_number)` | `(version, page_number) → text, width, height, extraction_method` | FNBC | El número de páginas se cuenta, no se guarda |
+| `chunking_profile` | `id`; `(strategy, max_tokens, overlap_tokens, tokenizer)` | `id → parámetros` | FNBC | |
+| `chunk` | `id`; `(version, profile, chunk_index)` | `id → content, heading_path, token_count` | 3FN con desnormalización controlada | `token_count` y `content_tsv` dependen de `content`. Ver abajo |
+| `chunk_region` | `id`; `(chunk, region_index)` | `(chunk, region_index) → page, x0, y0, x1, y1` | FNBC | Una fila por zona (1FN) |
+| `embedding_model` | `id`; `(provider, name)` | `id → provider, name, dimensions, is_active` | FNBC | |
+| `chunk_embedding` | `id`; `(chunk, embedding_model)` | `(chunk, embedding_model) → embedding` | FNBC | Las dimensiones dependen del modelo, no se repiten |
+
+## Chat y evaluación
+
+| Tabla | Claves candidatas | Dependencias | Forma | Nota |
+|---|---|---|---|---|
+| `conversation` | `id` | `id → user, title, created_at, archived_at` | FNBC | |
+| `message` | `id`; `(conversation, sequence)` | `id → role, content, status` | FNBC | El usuario se deduce de la conversación |
+| `retrieval_run` | `id`; `message` | `id → embedding_model, parameters, duration_ms` | FNBC | `parameters` es JSONB histórico |
+| `retrieval_hit` | `id`; `(run, chunk)` | `(run, chunk) → vector_rank, lexical_rank, fused_score, in_prompt` | FNBC | |
+| `llm_model`, `model_price` | `id`; `(model, valid_from)` | `(model, valid_from) → precios` | FNBC | El costo se calcula, no se guarda |
+| `prompt_version` | `id`; `(name, version)` | `id → template` | FNBC | Inmutable |
+| `generation_run` | `id`; `message` | `id → llm_model, prompt_version, tokens, ttft_ms, finish_reason` | FNBC | |
+| `citation` | `id`; `(message, marker)` | `(message, marker) → chunk` | FNBC | |
+| `feedback` | `id`; `message` | `message → rating, reason, comment` | FNBC | Sin `user`: se deduce del mensaje (3FN) |
+| `eval_*` | por tabla | | FNBC | |
+| `audit_event` | `id` | `id → actor, action, object_type, object_id, metadata, ip, created_at` | FNBC | Solo inserción |
+
+## Desnormalizaciones aceptadas
+
+| Dato | Depende de | Por qué se guarda | Qué evita la inconsistencia |
+|---|---|---|---|
+| `chunk.content_tsv` | `content` | Índice de texto completo | Columna generada por PostgreSQL |
+| `chunk.token_count` | `content` + tokenizador del perfil | No retokenizar al armar el prompt | El fragmento es inmutable |
+| `*.parameters`, `*.metadata` (JSONB) | Configuración del momento | Historial que no se consulta por campo | Esquema Pydantic versionado |
+
+Cualquier desnormalización nueva requiere un ADR y una prueba que demuestre que no se desincroniza.

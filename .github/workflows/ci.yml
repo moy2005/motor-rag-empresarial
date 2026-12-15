@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Estilo, tipos y arquitectura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Ruff
+        run: |
+          uv run ruff check . --output-format github
+          uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy src config tests scripts
+      - name: Límites entre módulos
+        run: uv run lint-imports
+
+  tests:
+    name: Pruebas y migraciones
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s --health-timeout 3s --health-retries 30
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DATABASE_URL: postgres://motor_migrator:motor_migrator_ci@localhost:5434/motor_rag
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Crear roles y extensiones
+        env:
+          PGHOST: localhost
+          PGPORT: "5434"
+          PGPASSWORD: postgres_ci
+          POSTGRES_USER: postgres
+          MOTOR_MIGRATOR_PASSWORD: motor_migrator_ci
+          MOTOR_APP_PASSWORD: motor_app_ci
+        run: sh infra/postgres/init/01-roles.sh
+      - name: Migraciones completas
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Pruebas
+        run: uv run pytest --cov --cov-report=term-missing:skip-covered
+
+  security:
+    name: Secretos y dependencias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        run: >-
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner
+      - uses: astral-sh/setup-uv@v10
+      - name: Vulnerabilidades conocidas
+        run: |
+          uv export --locked --no-dev --no-emit-project --format requirements-txt > requirements.txt
+          uvx pip-audit --strict --disable-pip --require-hashes -r requirements.txt
+
+  docker:
+    name: Imagen de producción
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target production -t motor-rag:ci .

@@ -18,6 +18,6 @@ Plataforma RAG con permisos por departamento. El plan y las fases están en `PLA
 ## Entorno
 
 - Windows 11 con WSL2. Los servicios corren en Docker.
-- PostgreSQL del proyecto en el puerto **5433**: el 5432 lo ocupa la instalación local.
+- PostgreSQL del proyecto en el puerto **5434**: el 5432 y 5433 los ocupan las instalaciones locales.
 - IA: Cloudflare Workers AI en todos los ambientes. Las pruebas automáticas usan el adaptador simulado, nunca la cuota real.
 - Equipo: 16 GB de RAM.
