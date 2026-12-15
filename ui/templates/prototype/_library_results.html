@@ -1,0 +1,48 @@
+<div id="resultados" class="library-results">
+  <p class="result-line" role="status"><span>{{ documents|length }} de {{ total }} documentos</span><span>Ordenados por última actualización</span></p>
+  {% if documents %}
+  <div class="table-wrap">
+    <table class="table">
+      <caption class="visually-hidden">Documentos de la biblioteca</caption>
+      <thead>
+        <tr>
+          <th class="col-check" scope="col"><span class="visually-hidden">Seleccionar</span></th>
+          <th scope="col">Folio</th>
+          <th scope="col">Documento</th>
+          <th scope="col" class="col-optional">Departamento</th>
+          <th scope="col" class="col-optional">Visibilidad</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="col-optional" aria-sort="descending"><button type="button">Actualizado <c-icon name="sort" /></button></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in documents %}{% with d=r.doc %}
+        <tr>
+          <td class="col-check"><label class="check"><input type="checkbox" name="sel" value="{{ d.folio }}"><span class="visually-hidden">Seleccionar {{ d.title }}</span></label></td>
+          <td class="col-folio">{{ d.folio }}</td>
+          <td><a class="cell-title" href="{% url 'prototype:document' d.folio %}">{{ d.title }}</a><span class="cell-sub">Versión {{ d.version }} · {{ d.pages }} páginas · {{ d.size }}</span></td>
+          <td class="col-optional">{{ d.department }}</td>
+          <td class="col-optional">{% if d.visibility == "restringido" %}<c-tag icon="lock">{{ r.visibility }}</c-tag>{% else %}<c-tag>{{ r.visibility }}</c-tag>{% endif %}</td>
+          <td>
+            <c-status :tone="r.tone">{{ r.status }}{% if d.status == "procesando" %} · {{ d.progress }}&nbsp;%{% endif %}</c-status>
+            {% if d.status_detail %}<span class="cell-sub">{{ d.status_detail }}</span>{% endif %}
+          </td>
+          <td class="col-optional num">{{ d.updated }}</td>
+        </tr>
+        {% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bulkbar" role="region" aria-label="Acciones con la selección">
+    <strong class="bulk-count">seleccionados</strong>
+    <c-button size="sm">Cambiar visibilidad</c-button>
+    <c-button size="sm">Mover a otro departamento</c-button>
+    <c-button size="sm">Archivar</c-button>
+  </div>
+  {% else %}
+  <c-empty icon="search" title="Ningún documento coincide con los filtros">
+    <p>Revisa la búsqueda o quita algún filtro. Solo ves documentos con permiso de lectura.</p>
+    <c-slot name="actions"><c-button href="{% url 'prototype:library' %}">Quitar filtros</c-button></c-slot>
+  </c-empty>
+  {% endif %}
+</div>

@@ -1,0 +1,101 @@
+/*
+ * Tokens del sistema de diseño "Gaceta institucional", paleta grafito y chartreuse.
+ * Cada color es un par light-dark(claro, oscuro): el tema sigue al sistema
+ * hasta que la persona elige uno (data-theme en <html>).
+ * Contraste WCAG 2.2 AA comprobado por tests/unit/test_design_tokens.py.
+ * Regla: el chartreuse (--color-evidence) significa "evidencia" y nada más.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Barra lateral: grafito en ambos temas */
+  --color-rail: light-dark(#151515, #0A0A0A);
+  --color-on-rail: light-dark(#F2F2EE, #EDEDE8);
+  --color-on-rail-2: light-dark(#ADADA6, #A3A39C);
+  --color-rail-hover: light-dark(#2A2A2A, #1E1E1E);
+  --color-rail-line: light-dark(#3A3A38, #2C2C2C);
+
+  /* Papel y tinta */
+  --color-canvas: light-dark(#F4F4F0, #121212);
+  --color-surface: light-dark(#FFFFFF, #1A1A1A);
+  --color-panel: light-dark(#EBEBE5, #222222);
+  --color-line: light-dark(#D6D6CE, #353535);
+  --color-control: light-dark(#85857D, #7C7C76);
+  --color-ink: light-dark(#151515, #EDEDE8);
+  --color-ink-2: light-dark(#57574F, #A8A8A0);
+  --color-on-ink: light-dark(#F4F4F0, #121212);
+  --color-hover: light-dark(#E4E4DD, #2A2A2A);
+
+  /* Citas y evidencia: el chartreuse significa "evidencia" y nada más */
+  --color-accent: light-dark(#151515, #E3F56C);
+  --color-on-accent: light-dark(#F2F2EE, #151515);
+  --color-evidence: light-dark(#E6F57A, #4A5212);
+  --color-on-evidence: light-dark(#151515, #F3FBC8);
+  --color-evidence-rule: light-dark(#5E6B00, #E3F56C);
+  /* Marca: subrayado del logotipo. Única excepción a la regla de que el chartreuse es evidencia. */
+  --color-brand: light-dark(#C8DF2A, #E3F56C);
+  --color-brand-on-rail: light-dark(#E3F56C, #E3F56C);
+
+  /* Estados: siempre con icono y texto, además del color */
+  --color-ok: light-dark(#2A6B3B, #7FC491);
+  --color-warn: light-dark(#8F4A00, #E9A660);
+  --color-err: light-dark(#A8261F, #F2958C);
+  --color-info: light-dark(#285F6E, #86C3D1);
+
+  --shadow-float: 0 8px 28px light-dark(rgb(21 21 21 / 0.16), rgb(0 0 0 / 0.6));
+  --scrim: light-dark(rgb(21 21 21 / 0.32), rgb(0 0 0 / 0.6));
+
+  /* Tipografía: Onest para todo */
+  --font-ui: "Onest", system-ui, sans-serif;
+  --font-read: "Onest", system-ui, sans-serif;
+
+  /* Escala fija (px: 12, 14, 16, 17, 22, 28) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  /* Espacio en base 4 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Forma: filetes en lugar de tarjetas; sombra solo en lo que flota */
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --rule: 1px solid var(--color-line);
+  --rule-ink: 1px solid var(--color-ink);
+  --rule-double: 3px double var(--color-ink);
+
+  /* Medidas */
+  --nav-width: 248px;
+  --viewer-width: 560px;
+  --measure-answer: 62ch;
+  --control-height: 2.5rem;
+
+  /* Movimiento: comunica cambios de estado, nada más */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-mark: 480ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-mark: 0ms;
+  }
+}

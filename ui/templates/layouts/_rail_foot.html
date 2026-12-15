@@ -1,0 +1,14 @@
+<c-meter :label="quota.label" :value="quota.left" :max="quota.total" :detail="quota.detail" :tone="quota.tone" id="cuota-{{ where }}" />
+{% if where == "rail" %}
+<details class="menu menu--up person-menu">
+  <summary class="person"><c-icon name="user" /><span class="person-name">{{ person.name }}<small>{{ person.area_name }}</small></span><c-icon name="updown" /></summary>
+  <div class="menu-panel rail-sheet">
+    <button type="button" class="menu-item" data-theme-toggle aria-pressed="false"><c-icon name="theme" />Tema oscuro</button>
+    <a class="menu-item" href="{% url 'prototype:login' %}"><c-icon name="logout" />Salir</a>
+  </div>
+</details>
+{% else %}
+<div class="person"><c-icon name="user" /><span class="person-name">{{ person.name }}<small>{{ person.area_name }}</small></span></div>
+<button type="button" class="menu-item" data-theme-toggle aria-pressed="false"><c-icon name="theme" />Tema oscuro</button>
+<a class="menu-item" href="{% url 'prototype:login' %}"><c-icon name="logout" />Salir</a>
+{% endif %}

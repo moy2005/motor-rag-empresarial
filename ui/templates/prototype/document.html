@@ -1,0 +1,92 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ doc.folio }} · {{ doc.title }} · {{ product_name }}{% endblock %}
+{% block main %}
+<div class="page">
+  <p class="label muted"><a href="{% url 'prototype:library' %}">Biblioteca</a> / {{ doc.department }}</p>
+  <header class="page-head">
+    <div>
+      <p class="label">{{ doc.folio }}</p>
+      <h1>{{ doc.title }}</h1>
+      <dl class="doc-meta">
+        <div><dt>Departamento</dt><dd>{{ doc.department }}</dd></div>
+        <div><dt>Visibilidad</dt><dd>{{ row.visibility }}</dd></div>
+        <div><dt>Versión</dt><dd>{{ doc.version }} de {{ doc.version }}</dd></div>
+        <div><dt>Actualizado</dt><dd class="num">{{ doc.updated }}</dd></div>
+        <div><dt>Estado</dt><dd><c-status :tone="row.tone">{{ row.status }}</c-status></dd></div>
+      </dl>
+    </div>
+    <div class="page-actions">
+      <c-button icon="download">Descargar</c-button>
+      <c-button variant="primary" icon="upload">Subir nueva versión</c-button>
+    </div>
+  </header>
+  {% if doc.status_detail %}<div class="answer-state"><c-notice :tone="row.tone" :title="row.status">{{ doc.status_detail }}</c-notice></div>{% endif %}
+  <nav class="tabs" aria-label="Secciones del documento">
+    <a href="{{ base_url }}"{% if tab == "vista" %} aria-current="page"{% endif %}>Vista</a>
+    <a href="{{ base_url }}?tab=versiones"{% if tab == "versiones" %} aria-current="page"{% endif %}>Versiones</a>
+    <a href="{{ base_url }}?tab=accesos"{% if tab == "accesos" %} aria-current="page"{% endif %}>Accesos</a>
+    <a href="{{ base_url }}?tab=procesamiento"{% if tab == "procesamiento" %} aria-current="page"{% endif %}>Procesamiento</a>
+  </nav>
+
+  {% if tab == "vista" %}
+  <div class="doc-body">
+    {% if page %}
+    <div>
+      <div class="sheet" role="img" aria-label="Imagen de la página {{ page.number }} de {{ doc.pages }}">
+        <div class="sheet-run"><span>{{ doc.folio }} · {{ doc.title }}</span><span>{{ page.number }}</span></div>
+        <p class="sheet-heading">{{ page.heading }}</p>
+        {% for p in paragraphs %}<p>{{ p.before }}</p>{% endfor %}
+      </div>
+      <div class="pager viewer-foot">
+        {% if prev_url %}<c-button variant="quiet" size="sm" icon="prev" :href="prev_url">Anterior</c-button>{% else %}<span></span>{% endif %}
+        <span class="num">Página {{ page.number }} de {{ doc.pages }}</span>
+        {% if next_url %}<c-button variant="quiet" size="sm" icon="next" :href="next_url">Siguiente</c-button>{% else %}<span></span>{% endif %}
+      </div>
+    </div>
+    {% else %}
+    <c-empty icon="file" title="La vista previa aún no está lista">
+      <p>Verás las páginas cuando termine el procesamiento. En este prototipo solo dos documentos tienen páginas de ejemplo.</p>
+    </c-empty>
+    {% endif %}
+    <aside class="doc-aside" aria-label="Ficha del documento">
+      <section>
+        <h2 class="label">Ficha</h2>
+        <dl>
+          <dt>Páginas</dt><dd class="num">{{ doc.pages }}</dd>
+          <dt>Tamaño</dt><dd>{{ doc.size }}</dd>
+          <dt>Responsable</dt><dd>{{ doc.owner }}</dd>
+          <dt>Folio</dt><dd>{{ doc.folio }}</dd>
+        </dl>
+      </section>
+      <section>
+        <h2 class="label">Leer</h2>
+        <c-button size="sm" icon="text">Ver como texto</c-button>
+      </section>
+    </aside>
+  </div>
+  {% elif tab == "versiones" %}
+  <div class="table-wrap answer-state">
+    <table class="table">
+      <caption class="visually-hidden">Versiones de {{ doc.title }}</caption>
+      <thead><tr><th scope="col">Versión</th><th scope="col">Fecha</th><th scope="col">Subió</th><th scope="col">Cambios</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>{% for n, date, who, note in versions %}<tr><td class="col-folio">{{ n }}{% if forloop.first %} <c-tag>vigente</c-tag>{% endif %}</td><td class="num">{{ date }}</td><td>{{ who }}</td><td>{{ note }}</td><td><c-button variant="quiet" size="sm" icon="download" aria-label="Descargar versión {{ n }}" /></td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% elif tab == "accesos" %}
+  <div class="answer-state">
+    <c-notice tone="info" title="Quién puede ver este documento">Las respuestas del chat solo usan este documento para las personas de esta lista. Los cambios quedan en la bitácora de auditoría.</c-notice>
+    <div class="table-wrap answer-state">
+      <table class="table">
+        <caption class="visually-hidden">Accesos de {{ doc.title }}</caption>
+        <thead><tr><th scope="col">Quién</th><th scope="col">Permiso</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+        <tbody>{% for who, what, kind in access %}<tr><td class="cell-title">{{ who }}</td><td>{{ what }}</td><td><c-button variant="quiet" size="sm">Cambiar</c-button></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <ol class="steps answer-state" aria-label="Historial de procesamiento">
+    {% for tone, step, detail, when in processing %}<li><c-status :tone="tone">{{ step }}</c-status><span class="muted">{{ detail }}</span><span class="num muted">{{ when }}</span></li>{% endfor %}
+  </ol>
+  {% endif %}
+</div>
+{% endblock %}

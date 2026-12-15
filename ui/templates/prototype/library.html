@@ -1,0 +1,20 @@
+{% extends "layouts/app.html" %}
+{% block title %}Biblioteca · {{ product_name }}{% endblock %}
+{% block main %}
+<div class="page library">
+  <header class="page-head">
+    <div>
+      <h1>Biblioteca</h1>
+      <p class="page-sub">Documentos que puedes ver en tus departamentos y los de toda la organización.</p>
+    </div>
+    <div class="page-actions"><c-button variant="primary" icon="upload">Subir documento</c-button></div>
+  </header>
+  <form class="filters" role="search" hx-get="{% url 'prototype:library' %}" hx-target="#resultados" hx-swap="outerHTML" hx-trigger="input changed delay:300ms from:input, change from:select" hx-push-url="true">
+    <div class="field--grow"><c-field label="Buscar por título o folio" name="q" type="search" :value="q" placeholder="Por ejemplo: viáticos o RH-014" /></div>
+    <c-select label="Departamento" name="departamento" :options="department_options" :selected="department" />
+    <c-select label="Estado" name="estado" :options="status_options" :selected="status" />
+    <noscript><c-button type="submit">Filtrar</c-button></noscript>
+  </form>
+  {% include "prototype/_library_results.html" %}
+</div>
+{% endblock %}

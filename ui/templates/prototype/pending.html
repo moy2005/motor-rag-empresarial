@@ -1,0 +1,8 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ title }} · {{ product_name }}{% endblock %}
+{% block main %}
+<div class="page">
+  <header class="page-head"><h1>{{ title }}</h1></header>
+  <c-empty icon="clock" title="Esta pantalla todavía no existe"><p>{{ text }}</p></c-empty>
+</div>
+{% endblock %}

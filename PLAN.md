@@ -130,7 +130,7 @@ Versiones comprobadas en PyPI y npm el 14/12/2026; se fijan con lockfile en la f
 | Tiempo real | Channels 4 | Progreso y streaming |
 | Interfaz | Plantillas de Django + HTMX | Todo el HTML se genera en Python. HTMX actualiza partes de la página sin escribir JavaScript |
 | Componentes | django-cotton | Botones, tablas y campos reutilizables como plantillas |
-| Estilos | Tailwind 4 con su ejecutable independiente | Sin Node ni `package.json` |
+| Estilos | CSS propio con tokens, capas y anidamiento | Sin compilación ni descargas (ADR 0012) |
 | Visor | Páginas convertidas a imagen con `pypdfium2` | El resaltado es HTML colocado con las coordenadas de `chunk_region`. No hace falta pdf.js |
 | Gráficas | SVG generado en el servidor | Sin librería de gráficas en el navegador |
 | API externa | DRF + drf-spectacular | Integraciones de terceros. La interfaz no depende de ella |
@@ -181,8 +181,7 @@ motor-rag-empresarial/
 │       └── api.py           # única entrada para otros módulos
 ├── ui/
 │   ├── templates/           # base, layouts y cotton/ (componentes)
-│   ├── styles/              # tokens.css y entrada de Tailwind
-│   └── static/              # HTMX, fuentes, iconos y app.js
+│   └── static/              # css/ (tokens y componentes), HTMX, fuentes, iconos y app.js
 ├── tests/{unit,integration,authorization,contract,e2e}/
 ├── evals/            # corpus ficticio y preguntas de referencia
 ├── infra/            # Dockerfiles, compose, nginx, backups
@@ -513,46 +512,46 @@ Para el portafolio el repositorio debe ser **legible**: ofuscarlo anularía su p
 
 Trabajado con la skill `impeccable` en modo *Operate*: interfaces donde la persona está haciendo una tarea. Es una **propuesta de partida**; la entrevista de producto, la exploración de alternativas y tu aprobación ocurren en la fase 2 y quedan en `PRODUCT.md` y `DESIGN.md`.
 
-### Idea rectora: la evidencia manda
+### Dirección elegida: Gaceta institucional, versión clara
 
-Alguien de Legal pregunta, lee la respuesta y necesita comprobarla antes de usarla. La interfaz se construye alrededor de ese momento.
+Elegida en la fase 2 (14/12/2026) y ajustada tras la primera revisión: se conserva el carácter de gaceta (papel, filetes, doble filete bajo los títulos, densidad real) y se quita lo que confundía (rótulos en mayúsculas condensadas, localizaciones como "Cap. III · Art. 14" en primer plano, serif antigua).
 
-- **Interacción distintiva:** al activar una cita, el documento se abre junto a la respuesta, en su página, con el pasaje subrayado.
-- **Regla de color:** el amarillo marcador significa *evidencia* y **nada más**. No aparece en botones, avisos ni adornos.
-- **Carácter:** sobrio, denso donde hace falta y con controles familiares.
+- **Interacción distintiva:** al activar una cita, el visor salta a la página y el pasaje se marca con marcatextos chartreuse; la fuente queda como "Abierta" y después "Revisada".
+- **Regla de color:** el chartreuse significa *evidencia* y **nada más**; la única excepción es el logotipo. La barra lateral es grafito; los botones principales, tinta.
+- **Marca:** nombre visible **Glosa**; logotipo en minúsculas subrayado con marcatextos e icono con una «g» sobre un cuadro chartreuse (`DESIGN.md`).
+- **Claridad:** textos en frase normal, fuentes con título del documento primero y "Página 14 · Artículo 14 · Departamento" después, navegación con iconos y "Nueva pregunta" siempre visible.
 
-### Paleta
+### Paleta: grafito y chartreuse
+
+Valores en `ui/static/css/tokens.css`; el contraste lo comprueba `tests/unit/test_design_tokens.py`.
 
 | Rol | Claro | Oscuro |
 |---|---|---|
-| Fondo | `#F5F7F8` | `#10191D` |
-| Superficie | `#FFFFFF` | `#172328` |
-| Panel lateral | `#E9EEF0` | `#1E2C32` |
-| Separador | `#D0D8DB` | `#304249` |
-| Borde de control | `#748389` | `#6F858D` |
-| Texto | `#152126` | `#E6EDEF` |
-| Texto secundario | `#48585E` | `#A9B8BD` |
-| Acción (petróleo) | `#0B5568` | `#7CC4D6` |
-| Acción, hover | `#08414F` | `#9DD6E4` |
-| Texto sobre acción | `#FFFFFF` | `#0C1B20` |
-| **Evidencia** | `#FFE36E` | `#6B5A12` |
-| Texto sobre evidencia | `#152126` | `#FFF3BF` |
-| Éxito | `#23703A` | `#7CCB92` |
-| Advertencia | `#A14A08` | `#F2A765` |
-| Error | `#B3261E` | `#F49A92` |
-| Información | `#2B5C9E` | `#9DBFF0` |
+| Barra lateral | `#151515` | `#0A0A0A` |
+| Texto en barra | `#F2F2EE` / `#ADADA6` | `#EDEDE8` / `#A3A39C` |
+| Fondo (papel) | `#F4F4F0` | `#121212` |
+| Superficie (hoja) | `#FFFFFF` | `#1A1A1A` |
+| Panel | `#EBEBE5` | `#222222` |
+| Filete | `#D6D6CE` | `#353535` |
+| Borde de control | `#85857D` | `#7C7C76` |
+| Tinta | `#151515` | `#EDEDE8` |
+| Tinta secundaria | `#57574F` | `#A8A8A0` |
+| Citas | `#151515` | `#E3F56C` |
+| **Evidencia (marcatextos)** | `#E6F57A` | `#4A5212` |
+| Éxito | `#2A6B3B` | `#7FC491` |
+| Advertencia | `#8F4A00` | `#E9A660` |
+| Error | `#A8261F` | `#F2958C` |
+| Información | `#285F6E` | `#86C3D1` |
 
-Contraste calculado: todos los textos superan 5:1 sobre fondo, superficie y panel; los bordes de control superan 3:1. Sobre evidencia se usa siempre su color de texto propio, porque el secundario no alcanza 4.5:1 en oscuro.
-
-El tema claro es el predeterminado, por ser lectura de documentos en oficina. El oscuro se compone aparte, no se invierte. Los estados siempre llevan icono y texto, además de color.
+El tema sigue al del sistema hasta que la persona elige uno. El oscuro se compone aparte, no se invierte. Los estados siempre llevan icono y texto, además de color.
 
 ### Tipografía y forma
 
-- **Atkinson Hyperlegible Next** para toda la interfaz: distingue bien `I`, `l`, `1`, `O` y `0`, útil en folios y claves. Su versión Mono, solo para códigos e identificadores. Ambas alojadas en el propio proyecto.
-- Escala fija en rem, razón 1.2: 12, 14, 16, 19, 23 y 28 px. Respuestas a 16 px, con 65 a 75 caracteres por línea.
-- Espaciado en base 4. Radios de 4 px en controles y 8 px en paneles. Sombras solo en elementos flotantes.
-- Iconos Lucide como SVG en plantillas, con un solo grosor.
-- Movimiento de 150 a 250 ms, solo para comunicar cambios de estado, y respetando `prefers-reduced-motion`.
+- **Onest** para toda la interfaz y la lectura, alojada en el propio proyecto.
+- Escala fija en rem: 12, 14, 16, 17, 22 y 28 px. Respuestas a 17 px con 62 caracteres por línea.
+- Espaciado en base 4. Radios de 6 px en controles y 8 px en paneles. Sombras solo en elementos flotantes.
+- Iconos propios en SVG, con un solo grosor de trazo.
+- Movimiento de 150 a 220 ms, solo para comunicar cambios de estado, y respetando `prefers-reduced-motion`.
 
 ### Pantallas
 
@@ -815,4 +814,4 @@ Usar `impeccable` **y** `taste-skill` sobre las mismas pantallas daría criterio
 | Propósito | Portafolio con repositorio **público**, preparado para una edición comercial |
 | Dedicación | **15 horas por semana**, unas 18.5 semanas en total |
 | Permisos | Visibilidad de organización, departamento o restringida. El administrador **no lee contenido** por su rol |
-| Nombre | **Motor RAG Empresarial** (`motor-rag-empresarial`, paquete `motor_rag`) |
+| Nombre | Proyecto: **Motor RAG Empresarial** (`motor-rag-empresarial`, paquete `motor_rag`). Nombre visible del producto: **Glosa** |

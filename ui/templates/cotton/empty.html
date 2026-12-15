@@ -1,0 +1,7 @@
+<c-vars icon="file" title="" level="h2" />
+<div class="empty" {{ attrs }}>
+  <c-icon :name="icon" />
+  {% if level == "h3" %}<h3>{{ title }}</h3>{% else %}<h2>{{ title }}</h2>{% endif %}
+  {{ slot }}
+  {% if actions %}<div class="row">{{ actions }}</div>{% endif %}
+</div>

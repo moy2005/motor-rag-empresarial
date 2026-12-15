@@ -1,0 +1,126 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Catálogo de componentes · {{ product_name }}{% endblock %}
+{% block main %}
+<div class="page catalog">
+  <header class="page-head">
+    <div>
+      <h1>Catálogo de componentes</h1>
+      <p class="page-sub">Sistema de diseño «Gaceta institucional». Cambia el tema con el botón de la barra lateral para revisar ambos.</p>
+    </div>
+  </header>
+
+  <section aria-labelledby="c-color">
+    <h2 class="label" id="c-color">Color</h2>
+    <div class="swatches">{% for key, name in colors %}<div class="swatch swatch--{{ key }}"><span></span><code>{{ name }}</code></div>{% endfor %}</div>
+  </section>
+
+  <section aria-labelledby="c-tipo">
+    <h2 class="label" id="c-tipo">Tipografía</h2>
+    <div class="stack">
+      <p class="question">¿Cuántos días de vacaciones me tocan?</p>
+      <p class="answer">Con tres años de antigüedad te corresponden 16 días hábiles de vacaciones al año. Onest a 17 px para leer respuestas.</p>
+      <p>Onest a 16 px para la interfaz: botones, tablas, formularios y navegación. Números tabulares: <span class="num">RH-014 · 1 234 567</span></p>
+      <p class="label">Rótulo pequeño en frase normal</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-btn">
+    <h2 class="label" id="c-btn">Botones</h2>
+    <div class="row">
+      <c-button variant="primary" icon="send">Preguntar</c-button>
+      <c-button icon="upload">Subir documento</c-button>
+      <c-button variant="quiet" icon="copy">Copiar con fuentes</c-button>
+      <c-button variant="danger">Eliminar</c-button>
+      <c-button variant="primary" aria-busy="true" disabled>Guardando…</c-button>
+      <c-button disabled>No disponible</c-button>
+      <c-button size="sm">Pequeño</c-button>
+      <c-button variant="quiet" class="btn--icon" icon="close" aria-label="Cerrar" />
+    </div>
+  </section>
+
+  <section aria-labelledby="c-campos">
+    <h2 class="label" id="c-campos">Campos</h2>
+    <div class="stack">
+      <c-field label="Correo" name="correo" type="email" placeholder="nombre@organizacion.mx" hint="El mismo con el que recibiste la invitación." required="1" />
+      <c-field label="Título del documento" name="titulo" value="Politica RH" error="El título debe tener al menos 5 letras y no repetirse en el departamento." />
+      <c-field label="Folio" name="folio" value="RH-014" hint="Se asigna al subir el documento y no cambia." disabled />
+      <c-select label="Departamento" name="depto" :options="department_options" />
+      <c-field label="Notas de la versión" name="notas" multiline="1" placeholder="¿Qué cambió en esta versión?" />
+      <label class="check"><input type="checkbox" checked> Avisar a las personas del departamento</label>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-estados">
+    <h2 class="label" id="c-estados">Estados</h2>
+    <div class="row">
+      <c-status tone="ok">Listo</c-status>
+      <c-status tone="progress">Procesando · 62&nbsp;%</c-status>
+      <c-status>En cola</c-status>
+      <c-status tone="warn">Listo con avisos</c-status>
+      <c-status tone="err">No se pudo procesar</c-status>
+      <c-status tone="info">Versión nueva disponible</c-status>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-avisos">
+    <h2 class="label" id="c-avisos">Avisos</h2>
+    <div class="stack">
+      <c-notice tone="info" title="No encontré esto en los documentos que puedes consultar">Prueba con otras palabras o amplía la búsqueda.</c-notice>
+      <c-notice tone="ok" title="Documento publicado">La versión 3 ya se usa en las respuestas.</c-notice>
+      <c-notice tone="warn" title="Se acabaron las preguntas de hoy">Se renuevan a las 18:00.<c-slot name="actions"><c-button size="sm" icon="search">Ir a Buscar</c-button></c-slot></c-notice>
+      <c-notice tone="err" title="Este PDF está protegido con contraseña">Quítala y vuelve a subirlo.</c-notice>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-citas">
+    <h2 class="label" id="c-citas">Citas y fuentes</h2>
+    <p class="answer">Texto con una cita normal{% cite 2 "#" %} y una cita activa{% cite 1 "#" current=1 %}.</p>
+    <ol class="sources answer-sources">{% for s in sources %}<c-source :n="s.n" :title="s.title" :meta="s.meta" url="#" :current="s.current" reviewed="1" :revoked="s.revoked" />{% endfor %}</ol>
+    <div class="sheet answer-state"><p>Pasaje con <mark class="evidence">evidencia marcada como con marcatextos</mark> dentro de una página.</p></div>
+  </section>
+
+  <section aria-labelledby="c-medidores">
+    <h2 class="label" id="c-medidores">Medidores y etiquetas</h2>
+    <div class="stack">
+      <c-meter id="m1" label="Te quedan 38 preguntas hoy" value="38" max="100" detail="Se renuevan a las 18:00" />
+      <c-meter id="m2" label="Te quedan 9 preguntas hoy" value="9" max="100" detail="Se renuevan a las 18:00" tone="low" />
+      <c-meter id="m3" label="Sin preguntas por hoy" value="0" max="100" detail="Se renuevan a las 18:00" tone="empty" />
+      <div class="row"><c-tag>Toda la organización</c-tag><c-tag>Solo el departamento</c-tag><c-tag icon="lock">Restringido</c-tag></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-nav">
+    <h2 class="label" id="c-nav">Pestañas y paginador</h2>
+    <nav class="tabs" aria-label="Ejemplo de pestañas"><a href="#" aria-current="page">Vista</a><a href="#">Versiones</a><a href="#">Accesos</a></nav>
+    <div class="pager answer-state"><c-button variant="quiet" size="sm" icon="prev">Anterior</c-button><span class="num">Página 14 de 32</span><c-button variant="quiet" size="sm" icon="next">Siguiente</c-button></div>
+  </section>
+
+  <section aria-labelledby="c-carga">
+    <h2 class="label" id="c-carga">Carga y vacío</h2>
+    <div class="stack">
+      <p class="writing"><c-icon name="loader" class="spinner" />Escribiendo la respuesta…</p>
+      <div><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>
+      <c-empty icon="search" title="Ningún documento coincide" level="h3"><p>Quita algún filtro.</p></c-empty>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-dialogo">
+    <h2 class="label" id="c-dialogo">Diálogo</h2>
+    <button type="button" class="btn btn--danger" commandfor="dialogo-ejemplo" command="show-modal">Archivar documento</button>
+    <dialog class="dialog" id="dialogo-ejemplo" aria-labelledby="dialogo-titulo">
+      <h2 id="dialogo-titulo">¿Archivar RH-014?</h2>
+      <p>Dejará de usarse en las respuestas hasta que alguien de su departamento lo restaure.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" commandfor="dialogo-ejemplo" command="close">Cancelar</button>
+        <button type="button" class="btn btn--danger" commandfor="dialogo-ejemplo" command="close">Archivar</button>
+      </div>
+    </dialog>
+  </section>
+
+  <section aria-labelledby="c-iconos">
+    <h2 class="label" id="c-iconos">Iconos propios (trazo de 1.75)</h2>
+    <div class="row">{% for name in icons %}<span class="tag"><c-icon :name="name" />{{ name }}</span>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

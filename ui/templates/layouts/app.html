@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+{% if demo %}<aside class="demo-flag" aria-label="Aviso del prototipo"><span>Prototipo con datos ficticios.</span>{% block demo_extra %}{% endblock %}</aside>{% endif %}
+<div class="app{% block app_class %}{% endblock %}">
+  <header class="topbar">
+    <a class="brand" href="{{ nav.chat }}" aria-label="{{ product_name }}, inicio"><span class="logo">{{ product_name|lower }}</span></a>
+    <details class="menu">
+      <summary class="btn btn--quiet"><c-icon name="menu" />Menú</summary>
+      <div class="menu-panel rail-sheet">
+        <a class="rail-new" href="{{ nav.chat }}?estado=vacia"><c-icon name="plus" />Nueva pregunta</a>
+        <nav aria-label="Principal">{% include "layouts/_nav_links.html" %}</nav>
+        <div class="rail-foot">{% include "layouts/_rail_foot.html" with where="menu" %}</div>
+      </div>
+    </details>
+  </header>
+  <nav class="rail" aria-label="Principal">
+    <div class="rail-head">
+      <a class="brand" href="{{ nav.chat }}" aria-label="{{ product_name }}, inicio"><span class="logo">{{ product_name|lower }}</span></a>
+      <a class="rail-new" href="{{ nav.chat }}?estado=vacia"><c-icon name="plus" />Nueva pregunta</a>
+      {% include "layouts/_nav_links.html" %}
+    </div>
+    <div class="rail-scroll">{% block rail %}{% endblock %}</div>
+    <div class="rail-foot">{% include "layouts/_rail_foot.html" with where="rail" %}</div>
+  </nav>
+  <main class="work" id="contenido" tabindex="-1">{% block main %}{% endblock %}</main>
+  {% block viewer %}{% endblock %}
+</div>
+{% endblock %}

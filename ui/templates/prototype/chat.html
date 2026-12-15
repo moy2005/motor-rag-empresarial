@@ -1,0 +1,93 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Vacaciones al tercer año · {{ product_name }}{% endblock %}
+{% block app_class %} app--panes{% endblock %}
+{% block demo_extra %}
+<details class="menu">
+  <summary>Ver otro estado: {{ state_label }}</summary>
+  <div class="menu-panel">{% for key, label, url in states %}<a href="{{ url }}"{% if key == state %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div>
+</details>
+{% endblock %}
+{% block rail %}
+<section class="rail-section" aria-labelledby="recientes">
+  <h2 id="recientes">Recientes</h2>
+  {% for day, items in history.items %}
+  <h3>{{ day }}</h3>
+  {% for item in items %}<a href="#"{% if forloop.first and forloop.parentloop.first and state != "vacia" %} aria-current="page"{% endif %}>{{ item }}</a>{% endfor %}
+  {% endfor %}
+</section>
+{% endblock %}
+{% block main %}
+<div class="conversation">
+  <div class="screen-head">
+    <h1>{% if state == "vacia" %}Nueva pregunta{% else %}Vacaciones al tercer año{% endif %}</h1>
+    <div class="scope">
+      <c-select label="Buscar en" name="alcance" :options="scopes" selected="rh-general" form="preguntar" />
+    </div>
+  </div>
+  <div class="thread" id="hilo" aria-live="polite">
+    {% if state == "vacia" %}
+    <c-empty icon="chat" title="¿Qué necesitas saber?">
+      <p>Pregunta con tus propias palabras. Cada respuesta te dice de qué documento y página sale, para que puedas comprobarla.</p>
+      <p>Por ejemplo: «¿Cuántos días de vacaciones me tocan?» o «¿Cómo compruebo mis viáticos?»</p>
+    </c-empty>
+    {% else %}
+    <article class="exchange" aria-labelledby="p1">
+      <h2 class="question" id="p1">¿Cuántos días de vacaciones me tocan si llevo tres años en la empresa?</h2>
+      <p class="byline">{{ person.name }} · hoy, 10:42</p>
+      {% if state == "escribiendo" %}
+      <div class="answer" aria-busy="true">
+        <p>Con tres años de antigüedad te corresponden <strong>16 días hábiles</strong> de vacaciones al año{% cite 1 sources.0.url title=sources.0.title %}.</p>
+        <span class="skeleton"></span><span class="skeleton"></span>
+        <p class="writing"><c-icon name="loader" class="spinner" />Escribiendo la respuesta…</p>
+      </div>
+      {% elif state == "sin-evidencia" %}
+      <div class="answer-state">
+        <c-notice tone="info" title="No encontré esto en los documentos que puedes consultar">
+          Busqué en Recursos Humanos y General. Prueba con otras palabras, busca en todos tus departamentos o pide a quien administra el área que suba el documento.
+          <c-slot name="actions"><c-button size="sm">Buscar en todos mis departamentos</c-button></c-slot>
+        </c-notice>
+      </div>
+      {% elif state == "interrumpida" %}
+      <div class="answer"><p>Con tres años de antigüedad te corresponden <strong>16 días hábiles</strong> de vacaciones al año{% cite 1 sources.0.url %}. Debes pedirlos con</p></div>
+      <div class="answer-state">
+        <c-notice tone="err" title="La respuesta se interrumpió">
+          Se perdió la conexión con el servicio de IA. Tu pregunta quedó guardada.
+          <c-slot name="actions"><c-button size="sm" icon="send">Reintentar</c-button></c-slot>
+        </c-notice>
+      </div>
+      {% elif state == "cuota" %}
+      <div class="answer-state">
+        <c-notice tone="warn" title="Se acabaron las preguntas de hoy">
+          La organización usó sus 100 preguntas diarias. Se renuevan a las 18:00. Mientras tanto puedes buscar directamente en los documentos.
+          <c-slot name="actions"><c-button size="sm" :href="nav.buscar" icon="search">Ir a Buscar</c-button></c-slot>
+        </c-notice>
+      </div>
+      {% else %}
+      <div class="answer">
+        <p>Con tres años de antigüedad te corresponden <strong>16 días hábiles</strong> de vacaciones al año{% cite 1 sources.0.url title=sources.0.title current=sources.0.current %}.</p>
+        <p>Debes pedirlos con al menos 15 días de anticipación, con el formato RH-F03 firmado por tu jefe inmediato{% cite 2 sources.1.url title=sources.1.title %}.</p>
+      </div>
+      {% if state == "revocada" %}<div class="answer-state"><c-notice tone="warn" title="Una fuente cambió después de esta respuesta">Ya no tienes acceso a la fuente 2. Vuelve a preguntar para obtener una respuesta con los documentos actuales.</c-notice></div>{% endif %}
+      <section class="answer-sources" aria-labelledby="fuentes-1">
+        <h3 id="fuentes-1">Fuentes de esta respuesta</h3>
+        <ol class="sources">{% for s in sources %}<c-source :n="s.n" :title="s.title" :meta="s.meta" :url="s.url" :current="s.current" :reviewed="s.reviewed" :revoked="s.revoked" />{% endfor %}</ol>
+      </section>
+      <div class="answer-actions">
+        <c-button variant="quiet" size="sm" icon="copy">Copiar con fuentes</c-button>
+        <c-button variant="quiet" size="sm" icon="thumb-up" aria-label="Respuesta útil" />
+        <c-button variant="quiet" size="sm" icon="thumb-down" aria-label="Respuesta no útil" />
+      </div>
+      {% endif %}
+    </article>
+    {% endif %}
+  </div>
+  <form class="ask" id="preguntar" hx-post="{% url 'prototype:ask' %}" hx-target="#hilo" hx-swap="beforeend scroll:#hilo:bottom" hx-disabled-elt="find button[type=submit]">
+    <label class="visually-hidden" for="pregunta">Escribe tu pregunta</label>
+    <textarea class="input" id="pregunta" name="pregunta" rows="1" maxlength="2000" placeholder="Pregunta lo que necesites saber de tus documentos" required{% if state == "cuota" %} disabled{% endif %}></textarea>
+    {% if state == "cuota" %}<c-button variant="primary" type="submit" icon="send" disabled>Preguntar</c-button>{% elif state == "escribiendo" %}<c-button variant="primary" type="submit" icon="send" aria-busy="true" disabled>Escribiendo…</c-button>{% else %}<c-button variant="primary" type="submit" icon="send">Preguntar</c-button>{% endif %}
+  </form>
+  <p class="ask-hint">Las respuestas solo usan documentos que tienes permiso de ver.</p>
+</div>
+{% endblock %}
+{% block viewer %}{% if viewer %}{% include "prototype/_viewer_body.html" with n=viewer.n doc=viewer.doc page=viewer.page loc=viewer.loc paragraphs=viewer.paragraphs as_text=viewer.as_text is_cited_page=viewer.is_cited_page prev_url=viewer.prev_url next_url=viewer.next_url toggle_url=viewer.toggle_url open=False %}{% else %}{% include "prototype/_viewer_empty.html" %}{% endif %}{% endblock %}

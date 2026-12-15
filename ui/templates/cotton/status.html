@@ -1,0 +1,2 @@
+<c-vars tone="neutral" />
+<span class="status status--{{ tone }}" {{ attrs }}>{% if tone == "ok" %}<c-icon name="check" />{% elif tone == "warn" %}<c-icon name="alert" />{% elif tone == "err" %}<c-icon name="error" />{% elif tone == "info" %}<c-icon name="info" />{% elif tone == "progress" %}<c-icon name="loader" class="spinner" />{% else %}<c-icon name="clock" />{% endif %}{{ slot }}</span>

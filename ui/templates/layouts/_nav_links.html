@@ -1,0 +1,6 @@
+<ul class="nav-links">
+  <li><a href="{{ nav.chat }}"{% if active == "chat" %} aria-current="page"{% endif %}><c-icon name="chat" />Preguntar</a></li>
+  <li><a href="{{ nav.buscar }}"{% if active == "buscar" %} aria-current="page"{% endif %}><c-icon name="search" />Buscar</a></li>
+  <li><a href="{{ nav.biblioteca }}"{% if active == "biblioteca" %} aria-current="page"{% endif %}><c-icon name="library" />Biblioteca</a></li>
+  <li><a href="{{ nav.departamento }}"{% if active == "departamento" %} aria-current="page"{% endif %}><c-icon name="users" />Mi departamento</a></li>
+</ul>

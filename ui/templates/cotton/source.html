@@ -1,0 +1,16 @@
+<c-vars n title meta url="" current="" reviewed="" revoked="" />
+<li id="fuente-{{ n }}" {{ attrs }}>
+  {% if revoked %}
+  <div class="source source--revoked">
+    <span class="source-n">{{ n }}</span>
+    <span class="source-text"><span class="source-title">{{ title }}</span><span class="source-meta">{{ meta }}</span></span>
+    <c-status tone="warn">Ya no tienes acceso</c-status>
+  </div>
+  {% else %}
+  <a class="source" href="{{ url }}" hx-get="{{ url }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top"{% if current %} aria-current="true"{% endif %} data-cite="{{ n }}">
+    <span class="source-n">{{ n }}</span>
+    <span class="source-text"><span class="source-title">{{ title }}</span><span class="source-meta">{{ meta }}</span></span>
+    <span class="source-action">{% if current %}<c-icon name="check" />Abierta{% elif reviewed %}<c-icon name="check" />Revisada{% else %}Ver página<c-icon name="next" />{% endif %}</span>
+  </a>
+  {% endif %}
+</li>
