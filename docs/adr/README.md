@@ -1,0 +1,15 @@
+# Decisiones de arquitectura
+
+Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
+
+- [0001. Monolito modular](0001-monolito-modular.md)
+- [0002. PostgreSQL con pgvector](0002-postgresql-pgvector.md)
+- [0003. Embeddings bge-m3 de 1024 dimensiones](0003-embeddings-bge-m3.md)
+- [0004. Extracción con pypdfium2](0004-extraccion-pypdfium2.md)
+- [0005. Interfaz con Django y HTMX](0005-interfaz-django-htmx.md)
+- [0006. Sesiones con cookie](0006-sesiones-con-cookie.md)
+- [0007. Tiempo real con Channels](0007-tiempo-real-channels.md)
+- [0008. Trabajos en segundo plano](0008-trabajos-en-segundo-plano.md)
+- [0009. Publicación en Render](0009-publicacion-render.md)
+- [0010. Autorización en dos barreras](0010-autorizacion-doble.md)
+- [0011. Cloudflare Workers AI desde el desarrollo](0011-ia-cloudflare.md)
