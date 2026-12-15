@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="skip-link" href="#acceso">Saltar al formulario</a>
+{% block aviso %}{% endblock %}
+<div class="portada">
+  <section class="portada-marca" aria-label="{{ product_name }}">
+    <p class="portada-logo"><span class="logo">{{ product_name|lower }}</span></p>
+    <p class="portada-lema">Respuestas de los documentos de tu organización, con la página que las respalda.</p>
+    <figure class="portada-muestra">
+      <blockquote>Con tres años de antigüedad te corresponden <mark>dieciséis días hábiles de vacaciones</mark> al año.</blockquote>
+      <figcaption>Política de Recursos Humanos 2026 · Página 14</figcaption>
+    </figure>
+  </section>
+  <main class="portada-acceso" id="acceso">{% block acceso %}{% endblock %}</main>
+</div>
+{% endblock %}

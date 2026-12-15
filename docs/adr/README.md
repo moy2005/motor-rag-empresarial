@@ -14,3 +14,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0010. Autorización en dos barreras](0010-autorizacion-doble.md)
 - [0011. Cloudflare Workers AI desde el desarrollo](0011-ia-cloudflare.md)
 - [0012. Estilos con CSS propio, sin Tailwind](0012-estilos-css-propio.md)
+- [0013. Identidad: sesiones, verificación en dos pasos y límite de intentos](0013-identidad-y-acceso.md)

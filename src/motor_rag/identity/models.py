@@ -1,5 +1,11 @@
 """Punto de carga de modelos para Django. Los modelos viven en `infrastructure`."""
 
-from motor_rag.identity.infrastructure.models import User
+from motor_rag.identity.infrastructure.models import (
+    BackupCode,
+    Invitation,
+    TotpDevice,
+    User,
+    UserSession,
+)
 
-__all__ = ["User"]
+__all__ = ["BackupCode", "Invitation", "TotpDevice", "User", "UserSession"]

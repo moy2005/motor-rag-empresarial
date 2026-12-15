@@ -1,12 +1,13 @@
 """Interfaz pública del módulo. Otros módulos solo importan desde aquí."""
 
 from collections.abc import Mapping
+from datetime import datetime
 from uuid import UUID
 
 from motor_rag.audit.domain.events import AuditEntry, InvalidAuditEntryError, MetadataValue
-from motor_rag.audit.infrastructure.store import save_entry
+from motor_rag.audit.infrastructure.store import count_entries, save_entry
 
-__all__ = ["InvalidAuditEntryError", "record_event"]
+__all__ = ["InvalidAuditEntryError", "count_events", "record_event"]
 
 
 def record_event(
@@ -33,3 +34,10 @@ def record_event(
             ip=ip,
         )
     )
+
+
+def count_events(
+    action: str, *, since: datetime, object_type: str = "", object_id: str = "", ip: str = ""
+) -> int:
+    """Cuenta eventos recientes. Sirve, por ejemplo, para limitar intentos fallidos."""
+    return count_entries(action, since=since, object_type=object_type, object_id=object_id, ip=ip)

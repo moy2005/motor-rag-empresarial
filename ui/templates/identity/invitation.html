@@ -1,0 +1,12 @@
+{% extends "layouts/portada.html" %}
+{% block title %}Crear tu cuenta · {{ product_name }}{% endblock %}
+{% block acceso %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <h1>Hola, {{ invitation.full_name }}</h1>
+  <p class="portada-ayuda">Te invitaron a {{ product_name }} con el correo <strong>{{ invitation.email }}</strong>. Elige una contraseña para entrar.</p>
+  {% if error %}<c-notice tone="err" :title="error" />{% endif %}
+  {% include "identity/_new_password.html" %}
+  <c-button type="submit" variant="primary" class="portada-entrar">Crear mi cuenta</c-button>
+</form>
+{% endblock %}

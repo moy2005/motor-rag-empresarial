@@ -1,0 +1,10 @@
+{% extends "layouts/portada.html" %}
+{% block title %}Contraseña nueva · {{ product_name }}{% endblock %}
+{% block acceso %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <h1>Elige una contraseña nueva</h1>
+  {% include "identity/_new_password.html" %}
+  <c-button type="submit" variant="primary" class="portada-entrar">Guardar contraseña</c-button>
+</form>
+{% endblock %}

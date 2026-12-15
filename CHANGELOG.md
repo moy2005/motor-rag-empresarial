@@ -6,6 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 
+- Inicio de sesión real con límite de intentos por cuenta y por IP, y cierre de sesión.
+- Alta por invitación (`manage.py invitar`) y recuperación de contraseña por correo.
+- Verificación en dos pasos opcional con app de autenticación y códigos de respaldo.
+- Página de seguridad de la cuenta: sesiones abiertas con cierre a distancia y cambio de contraseña.
+- Mailpit en Docker para ver los correos de desarrollo (ADR 0013).
 - Bitácora de auditoría (`audit_event`): solo admite inserciones, también para el dueño de la tabla, y rechaza secretos o contenido en el detalle.
 
 ### Cambiado

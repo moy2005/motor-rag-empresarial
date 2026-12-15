@@ -2,6 +2,8 @@ from typing import Any, ClassVar
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
+from django.contrib.sessions.backends.base import SessionBase
+from django.contrib.sessions.base_session import AbstractBaseSession
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
@@ -80,3 +82,113 @@ class User(AbstractBaseUser, PermissionsMixin):
     def clean(self) -> None:
         super().clean()
         self.email = normalize_email(self.email)
+
+
+class UserSession(AbstractBaseSession):
+    """Sesión de Django ligada a la persona, para listarla y cerrarla a distancia (ADR 0006).
+
+    `public_id` identifica la sesión en la interfaz: la llave de sesión nunca sale del servidor.
+    """
+
+    public_id = models.UUIDField(default=uuid7, unique=True, editable=False)
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, null=True, blank=True, related_name="sessions"
+    )
+    created_at = models.DateTimeField("inicio", default=timezone.now)
+    ip = models.GenericIPAddressField("IP", null=True, blank=True)
+    user_agent = models.CharField("navegador", max_length=200, blank=True)
+
+    class Meta:
+        db_table = "identity_session"
+        verbose_name = "sesión"
+        verbose_name_plural = "sesiones"
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["user", "expire_date"], name="identity_session_user_idx"),
+        ]
+
+    @classmethod
+    def get_session_store_class(cls) -> type[SessionBase]:
+        from motor_rag.identity.infrastructure.sessions import SessionStore
+
+        return SessionStore
+
+
+class Invitation(models.Model):
+    """Invitación de un solo uso. Solo se guarda el hash del enlace."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    email = models.EmailField("correo", max_length=254)
+    full_name = models.CharField("nombre completo", max_length=150)
+    platform_role = models.CharField(
+        "rol de plataforma", max_length=20, choices=User.Role.choices, default=User.Role.MEMBER
+    )
+    token_hash = models.CharField(max_length=64, unique=True)
+    invited_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField("vence")
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "identity_invitation"
+        verbose_name = "invitación"
+        verbose_name_plural = "invitaciones"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            # Una sola invitación pendiente por correo.
+            models.UniqueConstraint(
+                Lower("email"),
+                condition=models.Q(accepted_at__isnull=True, revoked_at__isnull=True),
+                name="identity_invitation_pending_email_uniq",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(platform_role__in=[role.value for role in PlatformRole]),
+                name="identity_invitation_platform_role_valid",
+            ),
+            models.CheckConstraint(
+                condition=~(
+                    models.Q(accepted_at__isnull=False) & models.Q(revoked_at__isnull=False)
+                ),
+                name="identity_invitation_single_outcome",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.email
+
+
+class TotpDevice(models.Model):
+    """App de autenticación de una persona. Activa solo cuando `confirmed_at` tiene fecha."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="totp_device")
+    secret = models.CharField(max_length=64)
+    created_at = models.DateTimeField(default=timezone.now)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    # Último paso de 30 s aceptado: impide reutilizar un código.
+    last_used_step = models.BigIntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = "identity_totp_device"
+        verbose_name = "app de autenticación"
+        verbose_name_plural = "apps de autenticación"
+
+    def __str__(self) -> str:
+        return f"TOTP de {self.user_id}"
+
+
+class BackupCode(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="backup_codes")
+    code_hash = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "identity_backup_code"
+        verbose_name = "código de respaldo"
+        verbose_name_plural = "códigos de respaldo"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["user", "code_hash"], name="identity_backup_code_uniq"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Código de {self.user_id}"

@@ -1,0 +1,10 @@
+{% extends "layouts/portada.html" %}
+{% block title %}Enlace no válido · {{ product_name }}{% endblock %}
+{% block acceso %}
+<div class="portada-mensaje">
+  <h1>Este enlace ya no sirve</h1>
+  <p>{{ error }}</p>
+  <p class="portada-ayuda">Si era una invitación, pide una nueva a quien administra {{ product_name }}.</p>
+  <a href="{% url 'identity:forgot' %}">Pedir otro enlace para recuperar la contraseña</a>
+</div>
+{% endblock %}

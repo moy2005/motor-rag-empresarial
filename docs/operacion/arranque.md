@@ -8,13 +8,24 @@ Requisitos: Docker Desktop en ejecución y [uv](https://docs.astral.sh/uv/) para
 docker compose up --build
 ```
 
-Levanta PostgreSQL con pgvector, Valkey, las migraciones, la aplicación, el worker y beat. Funciona sin `.env`; las claves de Cloudflare solo hacen falta para usar la IA.
+Levanta PostgreSQL con pgvector, Valkey, Mailpit, las migraciones, la aplicación, el worker y beat. Funciona sin `.env`; las claves de Cloudflare solo hacen falta para usar la IA.
 
 | Qué | Dónde |
 |---|---|
 | Aplicación | <http://localhost:8000> |
 | Salud | <http://localhost:8000/health/ready> |
+| Correos de prueba (Mailpit) | <http://localhost:8025> |
 | PostgreSQL | `localhost:5434`, base `motor_rag` |
+
+## Primera cuenta
+
+Nadie crea su propia cuenta: se entra por invitación. Para la primera administradora:
+
+```powershell
+docker compose run --rm web python manage.py invitar tu-correo@ejemplo.test "Tu Nombre" --rol admin
+```
+
+El correo llega a Mailpit; abre el enlace y elige una contraseña.
 
 Apagar: `docker compose down`. Borrar también los datos: `docker compose down -v`.
 

@@ -81,6 +81,16 @@ AUTH_USER_MODEL = "identity.User"
 # Nombre que ven los empleados. Provisional: se decide después (PRODUCT.md).
 PRODUCT_DISPLAY_NAME = "Docta"
 AUTHENTICATION_BACKENDS = ["motor_rag.identity.infrastructure.backends.EmailBackend"]
+LOGIN_URL = "identity:login"
+LOGIN_REDIRECT_URL = "identity:security"
+# El enlace para recuperar la contraseña vale una hora.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+# Sesiones ligadas a la persona para listarlas y cerrarlas a distancia (ADR 0006).
+SESSION_ENGINE = "motor_rag.identity.infrastructure.sessions"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+# La unicidad del correo la garantiza un índice sobre lower(email), que esta revisión de
+# Django no reconoce. El backend busca siempre el correo normalizado.
+SILENCED_SYSTEM_CHECKS = ["auth.W004"]
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
@@ -107,6 +117,21 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# Correo: en desarrollo llega a Mailpit (http://localhost:8025). Sin host configurado no se
+# envía nada y solo se registra que hubo un correo, nunca su contenido (lleva enlaces secretos).
+if ENV.email_host:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = ENV.email_host
+    EMAIL_PORT = ENV.email_port
+    EMAIL_HOST_USER = ENV.email_host_user
+    EMAIL_HOST_PASSWORD = ENV.email_host_password.get_secret_value()
+    EMAIL_USE_TLS = ENV.email_use_tls
+    EMAIL_TIMEOUT = 10
+else:
+    EMAIL_BACKEND = "motor_rag.shared.infrastructure.mail.DiscardEmailBackend"
+DEFAULT_FROM_EMAIL = ENV.default_from_email
+SITE_URL = ENV.site_url
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"

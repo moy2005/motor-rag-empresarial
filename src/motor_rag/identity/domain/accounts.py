@@ -1,0 +1,45 @@
+from dataclasses import dataclass
+from datetime import datetime
+from uuid import UUID
+
+from motor_rag.identity.domain.roles import PlatformRole
+
+
+@dataclass(frozen=True, slots=True)
+class Account:
+    id: UUID
+    email: str
+    full_name: str
+    platform_role: PlatformRole
+    has_second_factor: bool
+
+
+@dataclass(frozen=True, slots=True)
+class SessionInfo:
+    public_id: UUID
+    started_at: datetime
+    ip: str | None
+    device: str
+    is_current: bool
+
+
+class Actions:
+    """Acciones de la bitácora que registra este módulo."""
+
+    LOGIN_SUCCEEDED = "identity.login_succeeded"
+    LOGIN_FAILED = "identity.login_failed"
+    LOGIN_BLOCKED = "identity.login_blocked"
+    PASSWORD_VERIFIED = "identity.password_verified"  # noqa: S105
+    SECOND_FACTOR_FAILED = "identity.second_factor_failed"
+    LOGOUT = "identity.logout"
+    PASSWORD_RESET_REQUESTED = "identity.password_reset_requested"  # noqa: S105
+    PASSWORD_RESET_COMPLETED = "identity.password_reset_completed"  # noqa: S105
+    PASSWORD_CHANGED = "identity.password_changed"  # noqa: S105
+    INVITATION_SENT = "identity.invitation_sent"
+    INVITATION_ACCEPTED = "identity.invitation_accepted"
+    INVITATION_REVOKED = "identity.invitation_revoked"
+    SESSION_REVOKED = "identity.session_revoked"
+    OTHER_SESSIONS_REVOKED = "identity.other_sessions_revoked"
+    TWO_FACTOR_ENABLED = "identity.two_factor_enabled"
+    TWO_FACTOR_DISABLED = "identity.two_factor_disabled"
+    BACKUP_CODES_REGENERATED = "identity.backup_codes_regenerated"

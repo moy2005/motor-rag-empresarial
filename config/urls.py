@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 from drf_spectacular.views import SpectacularAPIView
 
 from motor_rag.shared.interface import health
@@ -10,6 +11,9 @@ urlpatterns = [
     path("health/ready", health.ready, name="health-ready"),
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path("api/v1/", include([])),
+    path("", include("motor_rag.identity.interface.urls")),
+    # Mientras no exista el chat (fase 7), el inicio lleva a la cuenta.
+    path("", RedirectView.as_view(pattern_name="identity:security"), name="home"),
 ]
 
 if settings.DEBUG:
