@@ -1,0 +1,9 @@
+Hola, {{ full_name }}:
+
+Te invitaron a {{ product_name }}, donde puedes consultar los documentos de tu organización y ver la página que respalda cada respuesta.
+
+Para crear tu cuenta, abre este enlace (vale 7 días):
+
+{{ url }}
+
+Si no esperabas esta invitación, ignora este correo.

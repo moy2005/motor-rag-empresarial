@@ -27,6 +27,15 @@ class Env(BaseSettings):
     log_json: bool = True
     cloudflare_account_id: str = ""
     cloudflare_api_token: SecretStr = SecretStr("")
+    # Correo saliente. Sin host, el correo no sale (ver config/settings/base.py).
+    email_host: str = ""
+    email_port: int = 1025
+    email_host_user: str = ""
+    email_host_password: SecretStr = SecretStr("")
+    email_use_tls: bool = False
+    default_from_email: str = "Docta <no-responder@docta.local>"
+    # Dirección pública, para enlaces en correos enviados desde la terminal o tareas.
+    site_url: str = "http://localhost:8000"
 
     @field_validator("django_allowed_hosts", "django_csrf_trusted_origins", mode="before")
     @classmethod

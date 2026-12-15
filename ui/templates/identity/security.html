@@ -1,0 +1,72 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Seguridad de la cuenta · {{ product_name }}{% endblock %}
+{% block main %}
+<h1>Seguridad de la cuenta</h1>
+<p class="muted">{{ account.full_name }} · {{ account.email }}</p>
+
+{% if notice %}<c-notice :tone="notice.tone" :title="notice.text" />{% endif %}
+
+{% if new_codes %}
+<c-notice tone="warn" title="Guarda tus códigos de respaldo">
+  <p>Cada código sirve una sola vez para entrar si no tienes el teléfono. No los volverás a ver aquí.</p>
+  <ul class="cuenta-codigos">{% for code in new_codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>
+</c-notice>
+{% endif %}
+
+<section class="cuenta-seccion" aria-labelledby="titulo-contrasena">
+  <h2 id="titulo-contrasena">Contraseña</h2>
+  <p>Al cambiarla se cierran tus demás sesiones.</p>
+  <c-button href="{% url 'identity:change_password' %}">Cambiar contraseña</c-button>
+</section>
+
+<section class="cuenta-seccion" aria-labelledby="titulo-2fa">
+  <h2 id="titulo-2fa">Verificación en dos pasos</h2>
+  {% if account.has_second_factor %}
+  <p><c-status tone="ok">Activa</c-status> Al entrar te pedimos un código de tu app de autenticación. Te quedan {{ backup_codes_left }} código{{ backup_codes_left|pluralize }} de respaldo.</p>
+  <div class="cuenta-acciones">
+    <form method="post" action="{% url 'identity:regenerate_codes' %}" class="cuenta-confirmar">
+      {% csrf_token %}
+      <c-field label="Contraseña actual" name="password" type="password" id="clave-codigos" autocomplete="current-password" required="1" />
+      <c-button type="submit">Generar códigos nuevos</c-button>
+    </form>
+    <form method="post" action="{% url 'identity:disable_2fa' %}" class="cuenta-confirmar">
+      {% csrf_token %}
+      <c-field label="Contraseña actual" name="password" type="password" id="clave-desactivar" autocomplete="current-password" required="1" />
+      <c-button type="submit" variant="danger">Desactivar</c-button>
+    </form>
+  </div>
+  {% else %}
+  <p><c-status tone="neutral">Inactiva</c-status> Es opcional. Protege tu cuenta aunque alguien conozca tu contraseña.</p>
+  <c-button href="{% url 'identity:enable_2fa' %}" variant="primary">Activar</c-button>
+  {% endif %}
+</section>
+
+<section class="cuenta-seccion" aria-labelledby="titulo-sesiones">
+  <h2 id="titulo-sesiones">Sesiones abiertas</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Dispositivo</th><th scope="col">Inicio</th><th scope="col">IP</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <tbody>
+      {% for item in sessions %}
+        <tr>
+          <td>{{ item.device }}</td>
+          <td>{{ item.started_at|date:"j M Y, H:i" }}</td>
+          <td>{{ item.ip|default:"—" }}</td>
+          <td>{% if item.is_current %}<c-status tone="ok">Esta sesión</c-status>{% else %}
+            <form method="post" action="{% url 'identity:revoke_session' item.public_id %}">
+              {% csrf_token %}
+              <c-button type="submit" size="sm" aria-label="Cerrar la sesión de {{ item.device }} iniciada el {{ item.started_at|date:'j M Y, H:i' }}">Cerrar</c-button>
+            </form>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if sessions|length > 1 %}
+  <form method="post" action="{% url 'identity:revoke_others' %}">
+    {% csrf_token %}
+    <c-button type="submit">Cerrar las demás sesiones</c-button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

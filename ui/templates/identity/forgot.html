@@ -1,0 +1,12 @@
+{% extends "layouts/portada.html" %}
+{% block title %}Recuperar contraseña · {{ product_name }}{% endblock %}
+{% block acceso %}
+<form method="post" action="{% url 'identity:forgot' %}" novalidate>
+  {% csrf_token %}
+  <h1>Recuperar contraseña</h1>
+  <p class="portada-ayuda">Te enviaremos un enlace para elegir una contraseña nueva. Vale una hora.</p>
+  <c-field label="Correo de trabajo" name="email" type="email" value="{{ form.email.value|default:'' }}" :error="form.email.errors.0" autocomplete="username" required="1" />
+  <c-button type="submit" variant="primary" class="portada-entrar">Enviar enlace</c-button>
+  <a href="{% url 'identity:login' %}">Volver a iniciar sesión</a>
+</form>
+{% endblock %}

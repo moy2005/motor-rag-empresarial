@@ -1,0 +1,25 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Activar verificación en dos pasos · {{ product_name }}{% endblock %}
+{% block main %}
+<h1>Activar verificación en dos pasos</h1>
+<ol class="cuenta-pasos">
+  <li>
+    <p>Abre una app de autenticación en tu teléfono, como Google Authenticator, Microsoft Authenticator o 1Password.</p>
+  </li>
+  <li>
+    {% if qr %}<p>Escanea este código:</p><figure class="cuenta-qr">{{ qr|safe }}</figure><p>O escribe esta clave a mano:</p>{% else %}<p>Agrega una cuenta nueva y escribe esta clave:</p>{% endif %}
+    <p><code class="cuenta-clave">{{ secret }}</code></p>
+  </li>
+  <li>
+    <form method="post" class="cuenta-form" novalidate>
+      {% csrf_token %}
+      {% if error %}<c-notice tone="err" :title="error" />{% endif %}
+      <c-field label="Código de 6 dígitos que muestra la app" name="code" autocomplete="one-time-code" inputmode="numeric" required="1" />
+      <div class="cuenta-acciones">
+        <c-button type="submit" variant="primary">Activar</c-button>
+        <a href="{% url 'identity:security' %}">Cancelar</a>
+      </div>
+    </form>
+  </li>
+</ol>
+{% endblock %}

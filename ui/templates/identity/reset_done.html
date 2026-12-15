@@ -1,0 +1,9 @@
+{% extends "layouts/portada.html" %}
+{% block title %}Contraseña guardada · {{ product_name }}{% endblock %}
+{% block acceso %}
+<div class="portada-mensaje">
+  <h1>Contraseña guardada</h1>
+  <p>Por seguridad cerramos todas tus sesiones abiertas. Entra con tu contraseña nueva.</p>
+  <c-button href="{% url 'identity:login' %}" variant="primary">Iniciar sesión</c-button>
+</div>
+{% endblock %}

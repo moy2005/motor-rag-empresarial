@@ -1,0 +1,9 @@
+{% extends "layouts/portada.html" %}
+{% block title %}Revisa tu correo · {{ product_name }}{% endblock %}
+{% block acceso %}
+<div class="portada-mensaje">
+  <h1>Revisa tu correo</h1>
+  <p>Si el correo pertenece a una cuenta activa, en unos minutos recibirás un enlace para elegir una contraseña nueva. El enlace vale una hora.</p>
+  <a href="{% url 'identity:login' %}">Volver a iniciar sesión</a>
+</div>
+{% endblock %}

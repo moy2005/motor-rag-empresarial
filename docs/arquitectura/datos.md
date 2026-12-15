@@ -9,6 +9,10 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | Tabla | Claves candidatas | Dependencias | Forma | Nota |
 |---|---|---|---|---|
 | `identity_user` | `id`; `lower(email)` | `id → email, full_name, platform_role, is_active, password, date_joined` | FNBC | Las dos claves se determinan mutuamente |
+| `identity_session` | `session_key`; `public_id` | `session_key → session_data, expire_date, user, created_at, ip, user_agent` | FNBC | `public_id` identifica la sesión en la interfaz |
+| `identity_invitation` | `id`; `token_hash`; `lower(email)` pendiente (parcial) | `id → email, full_name, platform_role, invited_by, expires_at, accepted_at, revoked_at` | FNBC | CHECK: aceptada o revocada, no ambas |
+| `identity_totp_device` | `id`; `user` | `user → secret, confirmed_at, last_used_step` | FNBC | `last_used_step` impide reutilizar un código |
+| `identity_backup_code` | `id`; `(user, code_hash)` | `id → used_at` | FNBC | Solo el hash del código |
 | `department` | `id`; `name`; `slug` | `id → name, slug, archived_at` | FNBC | `slug` se deriva de `name` al crear, pero después es independiente |
 | `membership` | `id`; `(user, department)` | `(user, department) → role` | FNBC | El nombre del departamento no se repite aquí (2FN) |
 

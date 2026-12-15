@@ -1,28 +1,15 @@
-{% extends "base.html" %}
+{% extends "layouts/portada.html" %}
 {% block title %}Iniciar sesión · {{ product_name }}{% endblock %}
-{% block body %}
-<a class="skip-link" href="#acceso">Saltar al formulario</a>
-{% if demo %}<aside class="demo-flag" aria-label="Aviso del prototipo"><span>Prototipo con datos ficticios. Cualquier correo y contraseña sirven para entrar.</span></aside>{% endif %}
-<div class="portada">
-  <section class="portada-marca" aria-label="{{ product_name }}">
-    <p class="portada-logo"><span class="logo">{{ product_name|lower }}</span></p>
-    <p class="portada-lema">Respuestas de los documentos de tu organización, con la página que las respalda.</p>
-    <figure class="portada-muestra">
-      <blockquote>Con tres años de antigüedad te corresponden <mark>dieciséis días hábiles de vacaciones</mark> al año.</blockquote>
-      <figcaption>Política de Recursos Humanos 2026 · Página 14</figcaption>
-    </figure>
-  </section>
-  <main class="portada-acceso" id="acceso">
-    <form method="post" action="{% url 'prototype:login' %}" novalidate>
-      {% csrf_token %}
-      <h1>Iniciar sesión</h1>
-      {% if errors %}<c-notice tone="err">Revisa los campos marcados.</c-notice>{% endif %}
-      <c-field label="Correo de trabajo" name="correo" type="email" :value="email" :error="errors.correo" autocomplete="username" />
-      <c-field label="Contraseña" name="contrasena" type="password" :error="errors.contrasena" autocomplete="current-password" />
-      <c-button type="submit" variant="primary" class="portada-entrar">Entrar</c-button>
-      <a href="{{ recover_url }}">¿Olvidaste tu contraseña?</a>
-      <p class="portada-ayuda">Si no tienes cuenta, pídela a quien administra {{ product_name }} en tu organización.</p>
-    </form>
-  </main>
-</div>
+{% block aviso %}{% if demo %}<aside class="demo-flag" aria-label="Aviso del prototipo"><span>Prototipo con datos ficticios. Cualquier correo y contraseña sirven para entrar.</span></aside>{% endif %}{% endblock %}
+{% block acceso %}
+<form method="post" action="{% url 'prototype:login' %}" novalidate>
+  {% csrf_token %}
+  <h1>Iniciar sesión</h1>
+  {% if errors %}<c-notice tone="err">Revisa los campos marcados.</c-notice>{% endif %}
+  <c-field label="Correo de trabajo" name="correo" type="email" :value="email" :error="errors.correo" autocomplete="username" />
+  <c-field label="Contraseña" name="contrasena" type="password" :error="errors.contrasena" autocomplete="current-password" />
+  <c-button type="submit" variant="primary" class="portada-entrar">Entrar</c-button>
+  <a href="{{ recover_url }}">¿Olvidaste tu contraseña?</a>
+  <p class="portada-ayuda">Si no tienes cuenta, pídela a quien administra {{ product_name }} en tu organización.</p>
+</form>
 {% endblock %}
