@@ -21,6 +21,7 @@ dependencies = [
     "django-stubs-ext>=5.2,<5.3",
     "django-cotton>=2,<3",
     "segno>=1.6",
+    "pypdfium2>=4.30",
 ]
 
 [dependency-groups]
@@ -79,7 +80,14 @@ disallow_untyped_defs = false
 disallow_incomplete_defs = false
 
 [[tool.mypy.overrides]]
-module = ["grimp.*", "channels.*", "channels_redis.*", "dj_database_url.*", "drf_spectacular.*"]
+module = [
+    "grimp.*",
+    "channels.*",
+    "channels_redis.*",
+    "dj_database_url.*",
+    "drf_spectacular.*",
+    "pypdfium2.*",
+]
 ignore_missing_imports = true
 
 [tool.django-stubs]

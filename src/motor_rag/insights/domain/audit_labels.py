@@ -22,6 +22,7 @@ LABELS: dict[str, str] = {
     "identity.account_reactivated": "Reactivó una cuenta",
     "identity.platform_role_changed": "Cambió el rol de plataforma",
     "access.department_created": "Creó un departamento",
+    "library.document_uploaded": "Subió un documento",
     "access.department_renamed": "Renombró un departamento",
     "access.department_archived": "Archivó un departamento",
     "access.member_added": "Agregó a un miembro",
@@ -42,6 +43,11 @@ DETAIL_KEYS: dict[str, str] = {
     "person_filter": "Filtró por persona",
     "since": "Desde",
     "until": "Hasta",
+    "department_id": "Departamento",
+    "visibility": "Quién lo lee",
+    "kind": "Tipo de archivo",
+    "size_bytes": "Tamaño en bytes",
+    "pages": "Páginas",
 }
 
 DETAIL_VALUES: dict[str, str] = {
@@ -55,6 +61,12 @@ DETAIL_VALUES: dict[str, str] = {
     "backup_code": "Código de respaldo",
     "True": "Sí",
     "False": "No",
+    "organization": "Toda la organización",
+    "department": "Solo el departamento",
+    "restricted": "Restringido",
+    "pdf": "PDF",
+    "docx": "Word",
+    "markdown": "Markdown",
 }
 
 OBJECT_TYPES: dict[str, str] = {
@@ -62,6 +74,7 @@ OBJECT_TYPES: dict[str, str] = {
     "department": "Departamento",
     "invitation": "Invitación",
     "session": "Sesión",
+    "document": "Documento",
 }
 
 GROUPS: tuple[tuple[str, str], ...] = (
@@ -69,6 +82,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("identity.login", "Inicios de sesión"),
     ("identity.", "Cuentas y seguridad"),
     ("access.", "Departamentos y miembros"),
+    ("library.", "Biblioteca"),
     ("audit.", "Exportaciones de la bitácora"),
 )
 

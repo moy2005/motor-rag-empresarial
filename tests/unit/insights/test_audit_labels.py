@@ -14,7 +14,7 @@ def test_plain_values_stay_the_same(value: object) -> None:
 
 
 def test_unknown_actions_show_their_code() -> None:
-    assert label_for("library.document_uploaded") == "library.document_uploaded"
+    assert label_for("chat.question_asked") == "chat.question_asked"
 
 
 def test_every_label_is_a_valid_action_code() -> None:

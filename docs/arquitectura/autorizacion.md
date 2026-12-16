@@ -10,6 +10,7 @@ Vive en `access/domain/policy.py` y es la única fuente de las reglas en Python.
 |---|---|
 | `scope_for(user_id)` | Alcance vigente: si la persona está activa, si administra la plataforma y su rol en cada departamento no archivado. Se calcula en cada petición; no se guarda en la sesión |
 | `read_filter(scope)` | Condición de lectura que la biblioteca traduce a su consulta. Nunca se filtra en Python después de consultar |
+| `list_filter(scope)` | Qué aparece en la biblioteca: lo legible más los documentos de los departamentos donde la persona es editora o responsable. Ver un título no da lectura del contenido |
 | `can_read`, `can_edit_documents`, `can_manage_members`, `can_manage_departments` | Decisiones puntuales |
 
 El rol de plataforma no da acceso al contenido. Un administrador lee solo lo que le toca como miembro o por un acceso explícito.
@@ -24,7 +25,14 @@ El rol de plataforma no da acceso al contenido. Un administrador lee solo lo que
 
 `acting_as(user_id)` abre una transacción y fija `app.user_id` con `SET LOCAL`. Sin ella, la base no devuelve contenido.
 
-Cada tabla de contenido (fase 4: documentos, versiones, páginas y fragmentos) activa y fuerza RLS con una política de lectura que llama a `access_can_read`, pasando solo los accesos vigentes.
+Cada tabla de contenido activa y fuerza RLS. Desde la fase 4:
+
+| Tabla | Ver | Crear, cambiar o borrar |
+|---|---|---|
+| `document` | `library_document_readable(...)` (llama a `access_can_read` con los accesos vigentes) o `access_can_manage_documents` | `access_can_manage_documents(persona, departamento)`: editor o responsable |
+| `document_version` | Si se ve su documento | Si se administra su documento |
+
+Páginas y fragmentos (fase 5) se leerán solo con `library_document_readable`: administrar no da lectura del contenido. `file_blob` y `document_grant` no tienen RLS; no son contenido y no salen de la aplicación sin pasar por un documento.
 
 ## Gestión
 

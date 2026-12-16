@@ -1,0 +1,31 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Biblioteca · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<div class="gestion-encabezado">
+  <h1>Biblioteca</h1>
+  {% if can_upload %}<a class="btn btn--primary" href="{% url 'library:upload' %}"><c-icon name="upload" /> Subir documento</a>{% endif %}
+</div>
+<p class="muted">Los documentos que puedes leer y los de los departamentos donde eres editor o responsable.</p>
+
+{% if documents %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Título</th><th scope="col">Departamento</th><th scope="col">Quién lo lee</th><th scope="col">Tipo</th><th scope="col">Subido</th></tr></thead>
+    <tbody>{% for item in documents %}
+      <tr>
+        <td>{{ item.row.title }}</td>
+        <td>{{ item.department }}</td>
+        <td>{{ item.visibility }}</td>
+        <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
+        <td><time datetime="{{ item.row.created_at|date:'c' }}">{{ item.row.created_at|date:"j M Y" }}</time></td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<c-empty icon="library" title="Todavía no hay documentos" level="h2">
+  {% if can_upload %}<p>Sube el primero con el botón «Subir documento».</p>{% else %}<p>Cuando alguien comparta un documento contigo, aparecerá aquí.</p>{% endif %}
+</c-empty>
+{% endif %}
+{% endblock %}

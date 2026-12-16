@@ -111,10 +111,12 @@ def test_unknown_department_is_404(admin: Client) -> None:
 
 
 class TestNavigation:
-    def test_member_sees_no_management_menu(self) -> None:
+    def test_member_sees_no_management_links(self) -> None:
         person("ana@empresa.mx")
         page = logged("ana@empresa.mx").get("/cuenta/seguridad/").content.decode()
-        assert 'aria-label="Cuenta y gestión"' not in page
+        assert "/biblioteca/" in page
+        for link in ("/gestion/departamentos/", "/gestion/personas/", "/gestion/bitacora/"):
+            assert link not in page
 
     def test_admin_sees_every_section(self, admin: Client) -> None:
         page = admin.get("/cuenta/seguridad/").content.decode()

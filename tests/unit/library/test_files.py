@@ -1,0 +1,74 @@
+import pytest
+
+from motor_rag.library.domain.documents import InvalidTitleError, clean_title, safe_filename
+from motor_rag.library.domain.files import (
+    MEGABYTE,
+    EmptyFileError,
+    FileKind,
+    FileTooLargeError,
+    SuspiciousArchiveError,
+    UnsupportedFileError,
+    UploadLimits,
+    check_docx_expansion,
+    check_size,
+    expected_kind,
+)
+
+LIMITS = UploadLimits(max_bytes=5 * MEGABYTE)
+
+
+@pytest.mark.parametrize(
+    ("name", "kind"),
+    [
+        ("informe.pdf", FileKind.PDF),
+        ("INFORME.PDF", FileKind.PDF),
+        ("contrato.docx", FileKind.DOCX),
+        ("notas.md", FileKind.MARKDOWN),
+        ("notas.markdown", FileKind.MARKDOWN),
+    ],
+)
+def test_expected_kind_comes_from_the_extension(name: str, kind: FileKind) -> None:
+    assert expected_kind(name) is kind
+
+
+@pytest.mark.parametrize("name", ["foto.png", "viejo.doc", "script.exe", "sin-extension", ""])
+def test_other_extensions_are_rejected(name: str) -> None:
+    with pytest.raises(UnsupportedFileError):
+        expected_kind(name)
+
+
+def test_size_limits() -> None:
+    check_size(1, LIMITS)
+    check_size(5 * MEGABYTE, LIMITS)
+    with pytest.raises(EmptyFileError):
+        check_size(0, LIMITS)
+    with pytest.raises(FileTooLargeError, match="5 MB"):
+        check_size(5 * MEGABYTE + 1, LIMITS)
+
+
+def test_docx_expansion_limits() -> None:
+    check_docx_expansion(
+        entries=20, compressed_bytes=MEGABYTE, expanded_bytes=10 * MEGABYTE, limits=LIMITS
+    )
+    with pytest.raises(SuspiciousArchiveError):
+        check_docx_expansion(20, MEGABYTE, 101 * MEGABYTE, LIMITS)
+    with pytest.raises(SuspiciousArchiveError):
+        check_docx_expansion(6000, MEGABYTE, MEGABYTE, LIMITS)
+    with pytest.raises(SuspiciousArchiveError):
+        check_docx_expansion(5, 1000, 300 * MEGABYTE, LIMITS)
+
+
+def test_title_defaults_to_the_filename() -> None:
+    assert clean_title("  Manual   de  ventas ", "x.pdf") == "Manual de ventas"
+    assert clean_title("", "Política de viajes 2026.pdf") == "Política de viajes 2026"
+    with pytest.raises(InvalidTitleError):
+        clean_title("x" * 201, "a.pdf")
+    with pytest.raises(InvalidTitleError):
+        clean_title(" ", "")
+
+
+def test_safe_filename_drops_paths_and_odd_characters() -> None:
+    assert safe_filename("C:\\Users\\ana\\informe.pdf") == "informe.pdf"
+    assert safe_filename("../../etc/passwd") == "passwd"
+    assert safe_filename('a"b<c>\x00.pdf') == "abc.pdf"
+    assert safe_filename("") == "documento"

@@ -76,6 +76,59 @@
     focusViewer = false;
   });
 
+  // Subida con progreso. Sin JavaScript, el formulario se envía igual, sin barra.
+  const mb = (n) => `${(n / 1048576).toLocaleString("es-MX", { maximumFractionDigits: 1 })} MB`;
+  document.addEventListener("submit", (event) => {
+    const form = event.target.closest("form[data-upload]");
+    const file = form?.querySelector("input[type=file]")?.files[0];
+    if (!form || !file || !window.FormData) return;
+    event.preventDefault();
+    const $ = (name) => form.querySelector(`[data-upload-${name}]`);
+    const error = $("error");
+    const show = (message) => { error.textContent = message; error.hidden = !message; };
+    if (file.size > Number(form.dataset.maxBytes)) {
+      return show(`El archivo pesa ${mb(file.size)}; el máximo es ${mb(Number(form.dataset.maxBytes))}.`);
+    }
+    show("");
+    const bar = $("bar"), percent = $("percent"), status = $("status"), detail = $("detail");
+    const busy = (on) => {
+      $("panel").hidden = !on; $("cancel").hidden = !on; $("back").hidden = on;
+      $("submit").disabled = on; $("submit").setAttribute("aria-busy", String(on));
+    };
+    $("name").textContent = file.name;
+    bar.value = 0; percent.textContent = "0 %"; status.textContent = "Subiendo…"; detail.textContent = "";
+    busy(true);
+    const xhr = new XMLHttpRequest();
+    const started = performance.now();
+    xhr.upload.addEventListener("progress", (e) => {
+      if (!e.lengthComputable) return;
+      const p = Math.min(100, Math.floor((e.loaded / e.total) * 100));
+      bar.value = p; percent.textContent = `${p}\u202f%`;
+      const rate = e.loaded / ((performance.now() - started) / 1000 || 1);
+      const left = Math.ceil((e.total - e.loaded) / (rate || 1));
+      detail.textContent = `${mb(e.loaded)} de ${mb(e.total)}${p < 100 && left > 1 ? ` · quedan unos ${left} s` : ""}`;
+    });
+    xhr.upload.addEventListener("load", () => {
+      bar.removeAttribute("value"); percent.textContent = "";
+      status.textContent = "Revisando el archivo…"; detail.textContent = mb(file.size);
+    });
+    xhr.addEventListener("load", () => {
+      const next = xhr.getResponseHeader("HX-Redirect");
+      if (next) return location.assign(next);
+      // Error de validación: la página trae el formulario con el mensaje.
+      const page = new DOMParser().parseFromString(xhr.responseText, "text/html").querySelector("main");
+      if (page) { document.querySelector("main").replaceWith(page); page.querySelector("[aria-invalid=true]")?.focus(); }
+      else { busy(false); show("No se pudo subir el archivo. Inténtalo de nuevo."); }
+    });
+    const fail = (message) => () => { busy(false); show(message); };
+    xhr.addEventListener("error", fail("Se perdió la conexión. Revisa tu red e inténtalo de nuevo."));
+    xhr.addEventListener("abort", fail("Cancelaste la subida."));
+    $("cancel").onclick = () => xhr.abort();
+    xhr.open("POST", form.action || location.href);
+    xhr.setRequestHeader("HX-Request", "true");
+    xhr.send(new FormData(form));
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     syncToggles();
     syncCites();

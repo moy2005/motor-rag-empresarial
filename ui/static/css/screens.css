@@ -490,6 +490,45 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   gap: var(--space-4);
   align-self: stretch;
 }
+.gestion-form--columna { grid-template-columns: minmax(0, 32rem); align-items: stretch; }
+.gestion-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.input[type="file"] { padding-block: var(--space-2); height: auto; cursor: pointer; }
+.subida {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  & progress {
+    appearance: none;
+    width: 100%;
+    height: 0.5rem;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--color-line);
+    color: var(--color-ink);
+  }
+  & progress::-webkit-progress-bar { background: var(--color-line); }
+  & progress::-webkit-progress-value { background: var(--color-ink); transition: width 0.2s ease-out; }
+  & progress::-moz-progress-bar { background: var(--color-ink); }
+  & progress:indeterminate { background: linear-gradient(90deg, var(--color-line) 30%, var(--color-ink) 50%, var(--color-line) 70%) 0 0 / 300% 100%; animation: subida-revisando 1.4s linear infinite; }
+  & progress:indeterminate::-webkit-progress-bar { background: transparent; }
+}
+.subida-fila { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.subida-nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.subida-porcentaje { font-weight: 600; font-variant-numeric: tabular-nums; }
+.subida-detalle { justify-content: space-between; flex-wrap: wrap; font-size: var(--text-sm); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+@keyframes subida-revisando { to { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .subida progress:indeterminate { animation: none; }
+}
 .gestion-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .gestion-filtros {
   display: grid;

@@ -22,7 +22,7 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 |---|---|---|---|---|
 | `document` | `id` | `id → title, department, visibility, created_by, archived_at` | FNBC | El estado no se guarda: se deriva de los trabajos |
 | `document_grant` | `id`; `(document, department)` y `(document, user)` parciales | `id → document, destinatario, granted_by, expires_at` | FNBC | CHECK: exactamente un destinatario |
-| `file_blob` | `id`; `sha256` | `sha256 → storage_key, size_bytes, mime_type` | FNBC | Separada de la versión para cumplir 3FN |
+| `file_blob` | `id`; `sha256` | `sha256 → storage_key, size_bytes, mime_type, page_count` | FNBC | Separada de la versión para cumplir 3FN. Tipo y páginas dependen del contenido, no de la versión |
 | `document_version` | `id`; `(document, version_number)` | `id → document, file_blob, version_number, original_filename, is_active, uploaded_by` | FNBC | "Una activa por documento" es un índice único parcial, no una columna en `document` |
 | `tag`, `document_tag` | `id`; `name` / `(document, tag)` | `id → name` | FNBC | Etiquetas como filas (1FN) |
 
