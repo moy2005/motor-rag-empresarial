@@ -1,6 +1,8 @@
 from typing import ClassVar
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVector, SearchVectorField
 from django.db import models
 from django.db.models import Q
 
@@ -8,6 +10,9 @@ from motor_rag.ai.api import DIMENSIONS
 from motor_rag.ingestion.domain.jobs import OPEN_STAGES, ErrorCode, RunStatus, Stage
 from motor_rag.ingestion.infrastructure.vector import VectorField
 from motor_rag.shared.domain.ids import uuid7
+
+# Configuración propia de búsqueda de texto; la crea la migración 0010.
+TEXT_SEARCH_CONFIG = "es_motor_rag"
 
 
 class IngestionJob(models.Model):
@@ -133,6 +138,13 @@ class Chunk(models.Model):
     token_count = models.PositiveIntegerField()
     # SHA-256 de `content`: reutiliza el vector de un texto idéntico y ahorra cuota.
     content_hash = models.CharField(max_length=64)
+    # Para la búsqueda léxica: español sin acentos (ADR 0018). La calcula PostgreSQL, así
+    # que no puede quedar desfasada del contenido.
+    content_tsv = models.GeneratedField(
+        expression=SearchVector("content", config=TEXT_SEARCH_CONFIG),
+        output_field=SearchVectorField(),
+        db_persist=True,
+    )
 
     class Meta:
         db_table = "chunk"
@@ -141,6 +153,9 @@ class Chunk(models.Model):
         ]
         indexes: ClassVar[list[models.Index]] = [
             models.Index(fields=["content_hash"], name="chunk_content_hash"),
+            GinIndex(fields=["content_tsv"], name="chunk_content_tsv"),
+            # Códigos exactos como `INC-2041`, que el diccionario parte o cambia.
+            GinIndex(fields=["content"], opclasses=["gin_trgm_ops"], name="chunk_content_trgm"),
         ]
 
     def __str__(self) -> str:

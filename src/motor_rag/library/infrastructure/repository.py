@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from django.db.models import Exists, Max, OuterRef, Q
@@ -6,7 +7,7 @@ from django.db.models.expressions import RawSQL
 from django.db.models.functions import Lower
 from django.utils import timezone
 
-from motor_rag.access.api import DocumentFacts, ListFilter, Visibility
+from motor_rag.access.api import DocumentFacts, ListFilter, ReadFilter, Visibility
 from motor_rag.library.application.ports import NewDocument
 from motor_rag.library.domain.documents import (
     DocumentDetail,
@@ -69,20 +70,38 @@ def _tags_by_document(document_ids: list[UUID]) -> dict[UUID, tuple[str, ...]]:
     return {key: tuple(names) for key, names in found.items()}
 
 
-def visible_q(visible: ListFilter) -> Q:
-    """`ListFilter` traducido a SQL: la primera barrera. RLS repite la misma regla."""
-    read = visible.read
+def readable_q(read: ReadFilter) -> Q:
+    """`ReadFilter` traducido a SQL: la primera barrera. RLS repite la misma regla."""
     if read.user_id is None:
         return Q(pk__in=[])
     current = Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
     grants = DocumentGrant.objects.filter(current, document=OuterRef("pk"))
-    readable = Q(archived_at__isnull=True) & (
+    return Q(archived_at__isnull=True) & (
         Q(visibility=Visibility.ORGANIZATION.value)
         | Q(visibility=Visibility.DEPARTMENT.value, department_id__in=read.department_ids)
         | Q(Exists(grants.filter(user_id=read.user_id)))
         | Q(Exists(grants.filter(department_id__in=read.department_ids)))
     )
-    return readable | Q(department_id__in=visible.managed_department_ids)
+
+
+def visible_q(visible: ListFilter) -> Q:
+    """`ListFilter` traducido a SQL: lo que se lee más lo que se administra."""
+    if visible.read.user_id is None:
+        return Q(pk__in=[])
+    return readable_q(visible.read) | Q(department_id__in=visible.managed_department_ids)
+
+
+def readable_versions_sql(
+    read: ReadFilter, department_ids: frozenset[UUID] | None = None
+) -> tuple[str, tuple[Any, ...]]:
+    """SQL que da los ids de las versiones activas que `read` puede leer, para usarlo dentro
+    de una consulta de otro módulo (ADR 0018). Con `department_ids`, solo de esos."""
+    documents = Document.objects.filter(readable_q(read), pk=OuterRef("document_id"))
+    if department_ids is not None:
+        documents = documents.filter(department_id__in=department_ids)
+    versions = DocumentVersion.objects.filter(Exists(documents), is_active=True).values("id")
+    sql, params = versions.query.sql_with_params()
+    return sql, tuple(params)
 
 
 class DjangoLibrary:

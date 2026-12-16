@@ -19,7 +19,7 @@ from motor_rag.library.application.upload import upload_document
 from motor_rag.library.domain.documents import VersionStatus
 from motor_rag.library.domain.files import FileKind
 from motor_rag.library.infrastructure.inspection import ContentInspector
-from motor_rag.library.infrastructure.repository import DjangoLibrary
+from motor_rag.library.infrastructure.repository import DjangoLibrary, readable_versions_sql
 from motor_rag.library.infrastructure.signals import ingestion_requested
 from motor_rag.library.infrastructure.storage import key_for
 from motor_rag.library.infrastructure.versions import (
@@ -42,6 +42,7 @@ __all__ = [
     "mark_version",
     "open_version_file",
     "publish_version",
+    "readable_versions_sql",
     "share_with_person",
     "version_file",
     "version_file_exists",

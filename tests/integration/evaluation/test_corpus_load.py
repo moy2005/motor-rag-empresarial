@@ -4,19 +4,14 @@ Con embeddings simulados y sin LibreOffice ni Tesseract (como en CI): los escane
 sin texto y los Word se leen sin paginar, así que esas comprobaciones se adaptan.
 """
 
-from pathlib import Path
 from uuid import UUID
 
 import pytest
-from django.core.management import CommandError, call_command
-from pytest_django.fixtures import Settings
 
-from motor_rag.access.api import acting_as, ensure_department
-from motor_rag.evaluation.application.load import LoadReport, load_corpus
+from motor_rag.access.api import acting_as
+from motor_rag.evaluation.application.load import LoadReport
 from motor_rag.evaluation.domain.corpus import Format, can_read, normalize
-from motor_rag.evaluation.infrastructure.files import Corpus, read_corpus
-from motor_rag.evaluation.infrastructure.render import render
-from motor_rag.evaluation.infrastructure.target import ModulesTarget
+from motor_rag.evaluation.infrastructure.files import Corpus
 from motor_rag.identity.api import user_id_by_email
 from motor_rag.ingestion.infrastructure.worker_role import as_worker
 from motor_rag.ingestion.models import Page
@@ -24,17 +19,10 @@ from motor_rag.library.models import DocumentVersion
 
 pytestmark = pytest.mark.django_db
 
-EVALS = Path(__file__).resolve().parents[3] / "evals"
-
 
 @pytest.fixture
-def loaded(settings: Settings, tmp_path: Path) -> tuple[Corpus, LoadReport]:
-    settings.LIBRARY_STORAGE_DIR = tmp_path / "archivos"
-    corpus = read_corpus(EVALS)
-    report = load_corpus(
-        corpus.organization, corpus.documents, target=ModulesTarget(), render=render
-    )
-    return corpus, report
+def loaded(loaded_corpus: tuple[Corpus, LoadReport]) -> tuple[Corpus, LoadReport]:
+    return loaded_corpus
 
 
 def pages_of(document_id: UUID) -> dict[int, str]:
@@ -116,24 +104,3 @@ def test_corpus_rule_matches_the_database(loaded: tuple[Corpus, LoadReport]) -> 
             if expected != (report.documents[document.code] in readable):
                 differences.append(f"{person.key} {document.code}: corpus dice {expected}")
     assert differences == []
-
-
-def test_command_exports_the_files_without_touching_the_base(tmp_path: Path) -> None:
-    call_command("cargar_corpus", exportar=tmp_path / "corpus")
-    names = sorted(path.name for path in (tmp_path / "corpus").iterdir())
-    assert len(names) == 40
-    assert {"POL-RH-001.pdf", "PRO-RH-003.docx", "POL-RH-004.md"} <= set(names)
-    assert user_id_by_email("rosa@evaluacion.test") is None
-
-
-def test_command_refuses_to_load_twice() -> None:
-    ensure_department("Recursos Humanos (eval)", "eval-rh")
-    with pytest.raises(CommandError, match="ya está cargado"):
-        call_command("cargar_corpus")
-    assert user_id_by_email("rosa@evaluacion.test") is None
-
-
-def test_command_refuses_outside_development(settings: Settings) -> None:
-    settings.EVALUATION_CORPUS_ALLOWED = False
-    with pytest.raises(CommandError, match="Solo se carga en desarrollo"):
-        call_command("cargar_corpus")

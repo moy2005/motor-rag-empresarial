@@ -9,6 +9,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Corpus de evaluación en `evals/`: una empresa ficticia con 6 departamentos, 12 personas, 40 documentos (PDF con texto, escaneados, Word y Markdown, con tablas y páginas a dos columnas) y 100 preguntas de referencia de seis tipos, cada una con la frase exacta que la respalda.
 - Comando `cargar_corpus`: sube el corpus como lo haría cada persona, con sus permisos. Con `--exportar` solo escribe los archivos.
 - Métricas de evaluación: Recall@10 por documento y por página, MRR, abstención correcta y fugas, por tipo de pregunta.
+- Búsqueda híbrida autorizada, sin LLM (ADR 0018): por significado con bge-m3, por palabras en español sin acentos y por código exacto (`INC-2041`, `FIN07`), fusionadas con RRF y con como mucho dos fragmentos por documento. Cada consulta filtra por lo que la persona puede leer y RLS lo vuelve a filtrar.
+- Si la IA no responde o se agota su cuota, la búsqueda sigue por palabras y por código, y avisa la causa.
 
 ## 0.5.0 - 2026-12-16
 
