@@ -11,6 +11,7 @@ Aplicación web para consultar documentos internos con preguntas en lenguaje nat
 - [Modelo de amenazas](docs/seguridad/amenazas.md)
 - [Decisiones de arquitectura](docs/adr/README.md)
 - [Modelo de datos y normalización](docs/arquitectura/datos.md)
+- [Autorización en dos barreras](docs/arquitectura/autorizacion.md)
 - [Arrancar el proyecto](docs/operacion/arranque.md)
 - [Preparar el entorno](docs/operacion/entorno.md)
 - [Cómo contribuir: commits, ramas y versiones](CONTRIBUTING.md)
