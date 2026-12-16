@@ -92,7 +92,7 @@
     show("");
     const bar = $("bar"), percent = $("percent"), status = $("status"), detail = $("detail");
     const busy = (on) => {
-      $("panel").hidden = !on; $("cancel").hidden = !on; $("back").hidden = on;
+      $("panel").hidden = !on; $("cancel").hidden = !on; if ($("back")) $("back").hidden = on;
       $("submit").disabled = on; $("submit").setAttribute("aria-busy", String(on));
     };
     $("name").textContent = file.name;

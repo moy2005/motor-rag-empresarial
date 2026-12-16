@@ -43,3 +43,18 @@ def test_listing_includes_everything_readable() -> None:
     )
     assert DocumentAccessPolicy.can_list(scope(), granted)
     assert DocumentAccessPolicy.can_list(scope(), DocumentFacts(HR, Visibility.ORGANIZATION))
+
+
+@pytest.mark.parametrize(
+    ("person", "expected"),
+    [
+        (scope({LEGAL: R}), False),
+        (scope({LEGAL: E}), False),
+        (scope({LEGAL: M}), True),
+        (scope({HR: M}), False),
+        (scope({LEGAL: M}, is_active=False), False),
+        (scope(is_platform_admin=True), False),
+    ],
+)
+def test_only_the_manager_handles_access_and_archiving(person: AccessScope, expected: bool) -> None:
+    assert DocumentAccessPolicy.can_manage_access(person, LEGAL) is expected

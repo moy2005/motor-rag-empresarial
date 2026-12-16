@@ -1,0 +1,128 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}{{ document.title }} · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<p class="doc-migas"><a href="{% url 'library:index' %}{% if document.archived_at %}?archivados=1{% endif %}">← {% if document.archived_at %}Archivados{% else %}Biblioteca{% endif %}</a></p>
+<div class="gestion-encabezado">
+  <h1>{{ document.title }}</h1>
+  {% if document.archived_at %}<c-status tone="warn">Archivado</c-status>{% endif %}
+</div>
+
+<dl class="doc-datos">
+  <div><dt>Departamento</dt><dd>{{ department }}</dd></div>
+  <div><dt>Quién lo lee</dt><dd>{{ visibility_label }}</dd></div>
+  <div><dt>Creado por</dt><dd>{{ created_by }} · <time datetime="{{ document.created_at|date:'c' }}">{{ document.created_at|date:"j M Y" }}</time></dd></div>
+  <div><dt>Etiquetas</dt><dd>{% for tag in document.tags %}<c-tag>{{ tag }}</c-tag> {% empty %}<span class="muted">Sin etiquetas</span>{% endfor %}</dd></div>
+</dl>
+{% if not page.can_read %}
+<c-notice tone="info" title="Administras este documento, pero no lees su contenido.">{% if page.can_manage %}<p>Para leerlo, compártelo contigo en «Accesos». Quedará en la bitácora.</p>{% else %}<p>Pide al responsable del departamento un acceso para leerlo.</p>{% endif %}</c-notice>
+{% endif %}
+
+<section class="cuenta-seccion" aria-labelledby="titulo-versiones">
+  <h2 id="titulo-versiones">Versiones</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Versión</th><th scope="col">Archivo</th><th scope="col">Tipo</th><th scope="col">Subió</th><th scope="col">Fecha</th></tr></thead>
+      <tbody>{% for item in versions %}
+        <tr>
+          <td>{{ item.row.number }}{% if item.row.is_active %} <c-status tone="ok">Activa</c-status>{% endif %}</td>
+          <td class="doc-archivo">{{ item.row.filename }}</td>
+          <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
+          <td>{{ item.uploaded_by }}</td>
+          <td><time datetime="{{ item.row.created_at|date:'c' }}">{{ item.row.created_at|date:"j M Y, H:i" }}</time></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.can_edit and not document.archived_at %}
+  <h3>Subir versión nueva</h3>
+  <p class="muted">Reemplaza a la activa. Las anteriores se conservan. Hasta {{ max_megabytes }} MB.</p>
+  {% if version_form.non_field_errors %}<c-notice tone="err" title="{{ version_form.non_field_errors.0 }}" />{% endif %}
+  <form method="post" action="{% url 'library:version' document.id %}" enctype="multipart/form-data" class="gestion-form gestion-form--columna" novalidate data-upload data-max-bytes="{{ max_bytes }}">
+    {% csrf_token %}
+    <c-field label="Archivo" name="file" id="archivo-version" type="file" accept="{{ accept }}" required="1" />
+    {% include "library/_upload_progress.html" %}
+    <div class="cuenta-acciones">
+      <c-button type="submit" variant="primary" icon="upload" data-upload-submit>Subir versión</c-button>
+      <button type="button" class="btn btn--quiet" data-upload-cancel hidden>Cancelar subida</button>
+    </div>
+  </form>
+  {% endif %}
+</section>
+
+{% if page.can_edit %}
+<section class="cuenta-seccion" aria-labelledby="titulo-datos">
+  <h2 id="titulo-datos">Datos</h2>
+  <form method="post" action="{% url 'library:details' document.id %}" class="gestion-form gestion-form--columna" novalidate>
+    {% csrf_token %}
+    <c-field label="Título" name="title" id="titulo-documento" value="{{ details_form.title.value|default:'' }}" :error="details_form.title.errors.0" required="1" />
+    <c-field label="Etiquetas" name="tags" id="etiquetas" value="{{ details_form.tags.value|default:'' }}" :error="details_form.tags.errors.0" hint="Separadas por comas. Por ejemplo: viajes, políticas, 2026." />
+    <div class="cuenta-acciones"><c-button type="submit" variant="primary">Guardar</c-button></div>
+  </form>
+</section>
+{% endif %}
+
+{% if page.can_manage %}
+<section class="cuenta-seccion" aria-labelledby="titulo-accesos">
+  <h2 id="titulo-accesos">Quién lo puede leer</h2>
+  <form method="post" action="{% url 'library:visibility' document.id %}" class="gestion-inline" novalidate>
+    {% csrf_token %}
+    <c-select label="Visibilidad" name="visibility" id="visibilidad" :options="visibility_choices" selected="{{ visibility_form.visibility.value|default:'' }}" />
+    <c-button type="submit">Cambiar</c-button>
+  </form>
+
+  <h3>Accesos</h3>
+  {% if grants %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Para</th><th scope="col">Hasta</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>{% for item in grants %}
+        <tr>
+          <td><span class="doc-destinatario">{% if item.is_person %}<c-icon name="user" />{% else %}<c-icon name="users" />{% endif %}{{ item.recipient }}</span></td>
+          <td>{% if item.row.expires_at %}{% if item.current %}<time datetime="{{ item.row.expires_at|date:'c' }}">{{ item.row.expires_at|date:"j M Y" }}</time>{% else %}<c-status tone="warn">Venció el {{ item.row.expires_at|date:"j M Y" }}</c-status>{% endif %}{% else %}Sin vencimiento{% endif %}</td>
+          <td class="gestion-celda-accion">
+            <form method="post" action="{% url 'library:revoke' document.id item.row.id %}">{% csrf_token %}<c-button type="submit" variant="quiet" size="sm">Quitar<span class="visually-hidden"> el acceso de {{ item.recipient }}</span></c-button></form>
+          </td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Nadie tiene un acceso explícito.</p>
+  {% endif %}
+
+  <h3>Compartir</h3>
+  {% if grant_form.non_field_errors %}<c-notice tone="err" title="{{ grant_form.non_field_errors.0 }}" />{% endif %}
+  <form method="post" action="{% url 'library:grant' document.id %}" class="gestion-form" novalidate>
+    {% csrf_token %}
+    <c-field label="Correo de la persona" name="email" id="acceso-correo" type="email" value="{{ grant_form.email.value|default:'' }}" :error="grant_form.email.errors.0" autocomplete="off" />
+    <c-select label="O un departamento" name="department" id="acceso-departamento" :options="department_choices" selected="{{ grant_form.department.value|default:'' }}" />
+    <c-field label="Hasta (opcional)" name="expires_on" id="acceso-hasta" type="date" value="{{ grant_form.expires_on.value|default:'' }}" :error="grant_form.expires_on.errors.0" hint="Sirve todo ese día. Vacío: sin vencimiento." />
+    <div class="cuenta-acciones"><c-button type="submit" variant="primary" icon="plus">Compartir</c-button></div>
+  </form>
+</section>
+
+<section class="cuenta-seccion" aria-labelledby="titulo-archivo">
+  <h2 id="titulo-archivo">{% if document.archived_at %}Documento archivado{% else %}Archivar{% endif %}</h2>
+  {% if purge_form.non_field_errors %}<c-notice tone="err" title="{{ purge_form.non_field_errors.0 }}" />{% endif %}
+  {% if document.archived_at %}
+  <p class="muted">Archivado el {{ document.archived_at|date:"j M Y" }}. No aparece en búsquedas ni respuestas.</p>
+  <form method="post" action="{% url 'library:restore' document.id %}">{% csrf_token %}<c-button type="submit">Restaurar</c-button></form>
+
+  <h3>Eliminar para siempre</h3>
+  <p class="muted">Se borran el documento, sus versiones y sus accesos. Los archivos se borran si ningún otro documento los usa. La bitácora conserva el registro.</p>
+  <form method="post" action="{% url 'library:purge' document.id %}" class="gestion-form gestion-form--columna" novalidate>
+    {% csrf_token %}
+    <div class="field">
+      <label class="check"><input type="checkbox" name="confirm" value="on"{% if purge_form.confirm.errors %} aria-invalid="true" aria-describedby="confirmar-desc"{% endif %}> {{ purge_form.confirm.label }}</label>
+      {% if purge_form.confirm.errors %}<p class="field-error" id="confirmar-desc"><c-icon name="error" />{{ purge_form.confirm.errors.0 }}</p>{% endif %}
+    </div>
+    <div class="cuenta-acciones"><c-button type="submit" variant="danger">Eliminar para siempre</c-button></div>
+  </form>
+  {% else %}
+  <p class="muted">Deja de aparecer en búsquedas y respuestas. Puedes restaurarlo cuando quieras.</p>
+  <form method="post" action="{% url 'library:archive' document.id %}">{% csrf_token %}<c-button type="submit">Archivar</c-button></form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

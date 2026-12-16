@@ -1,17 +1,27 @@
+from datetime import datetime
 from uuid import UUID
 
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, Max, OuterRef, Q
+from django.db.models.functions import Lower
 from django.utils import timezone
 
-from motor_rag.access.api import ListFilter, Visibility
+from motor_rag.access.api import DocumentFacts, ListFilter, Visibility
 from motor_rag.library.application.ports import NewDocument
-from motor_rag.library.domain.documents import DocumentRow, DocumentSummary
+from motor_rag.library.domain.documents import (
+    DocumentDetail,
+    DocumentRow,
+    DocumentSummary,
+    GrantRow,
+    VersionRow,
+)
 from motor_rag.library.domain.files import FileFacts, FileKind
 from motor_rag.library.infrastructure.models import (
     Document,
     DocumentGrant,
+    DocumentTag,
     DocumentVersion,
     FileBlob,
+    Tag,
 )
 
 
@@ -84,10 +94,17 @@ class DjangoLibrary:
             document_id=document_id, user_id=user_id, defaults={"granted_by_id": granted_by}
         )
 
-    def recent(self, visible: ListFilter, limit: int) -> list[DocumentRow]:
+    def recent(
+        self, visible: ListFilter, limit: int, *, archived_in: frozenset[UUID] = frozenset()
+    ) -> list[DocumentRow]:
         active = DocumentVersion.objects.filter(document=OuterRef("pk"), is_active=True)
+        state = (
+            Q(archived_at__isnull=False, department_id__in=archived_in)
+            if archived_in
+            else Q(archived_at__isnull=True)
+        )
         rows = (
-            Document.objects.filter(visible_q(visible), archived_at__isnull=True)
+            Document.objects.filter(visible_q(visible), state)
             .annotate(
                 mime_type=active.values("file_blob__mime_type")[:1],
                 size_bytes=active.values("file_blob__size_bytes")[:1],
@@ -108,3 +125,154 @@ class DjangoLibrary:
             )
             for row in rows
         ]
+
+    def detail(
+        self, document_id: UUID, now: datetime
+    ) -> tuple[DocumentDetail, DocumentFacts] | None:
+        document = Document.objects.filter(id=document_id).first()
+        if document is None:
+            return None
+        current = DocumentGrant.objects.filter(document=document).filter(
+            Q(expires_at__isnull=True) | Q(expires_at__gt=now)
+        )
+        tags = tuple(
+            DocumentTag.objects.filter(document=document)
+            .order_by(Lower("tag__name"))
+            .values_list("tag__name", flat=True)
+        )
+        detail = DocumentDetail(
+            id=document.id,
+            title=document.title,
+            department_id=document.department_id,
+            visibility=document.visibility,
+            created_by=document.created_by_id,
+            created_at=document.created_at,
+            archived_at=document.archived_at,
+            tags=tags,
+        )
+        facts = DocumentFacts(
+            department_id=document.department_id,
+            visibility=Visibility(document.visibility),
+            archived=document.archived_at is not None,
+            grant_user_ids=frozenset(
+                current.filter(user__isnull=False).values_list("user_id", flat=True)
+            ),
+            grant_department_ids=frozenset(
+                current.filter(department__isnull=False).values_list("department_id", flat=True)
+            ),
+        )
+        return detail, facts
+
+    def versions(self, document_id: UUID) -> list[VersionRow]:
+        rows = (
+            DocumentVersion.objects.filter(document_id=document_id)
+            .select_related("file_blob")
+            .order_by("-version_number")
+        )
+        return [
+            VersionRow(
+                id=row.id,
+                number=row.version_number,
+                filename=row.original_filename,
+                kind=_kind(row.file_blob.mime_type),
+                size_bytes=row.file_blob.size_bytes,
+                page_count=row.file_blob.page_count,
+                is_active=row.is_active,
+                uploaded_by=row.uploaded_by_id,
+                created_at=row.created_at,
+            )
+            for row in rows
+        ]
+
+    def grants(self, document_id: UUID) -> list[GrantRow]:
+        rows = DocumentGrant.objects.filter(document_id=document_id).order_by("created_at", "id")
+        return [_grant_row(row) for row in rows]
+
+    def add_version(
+        self, document_id: UUID, facts: FileFacts, filename: str, uploaded_by: UUID
+    ) -> int:
+        # Bloquea el documento: dos subidas a la vez no pueden tomar el mismo número.
+        document = Document.objects.select_for_update().get(id=document_id)
+        last = DocumentVersion.objects.filter(document=document).aggregate(n=Max("version_number"))
+        number = (last["n"] or 0) + 1
+        DocumentVersion.objects.filter(document=document, is_active=True).update(is_active=False)
+        DocumentVersion.objects.create(
+            document=document,
+            file_blob=FileBlob.objects.get(sha256=facts.sha256),
+            version_number=number,
+            original_filename=filename,
+            is_active=True,
+            uploaded_by_id=uploaded_by,
+        )
+        return number
+
+    def rename(self, document_id: UUID, title: str) -> None:
+        Document.objects.filter(id=document_id).update(title=title)
+
+    def set_tags(self, document_id: UUID, names: tuple[str, ...]) -> None:
+        tags = []
+        for name in names:
+            tag = Tag.objects.filter(name__iexact=name).first() or Tag.objects.create(name=name)
+            tags.append(tag)
+        DocumentTag.objects.filter(document_id=document_id).exclude(tag__in=tags).delete()
+        existing = set(
+            DocumentTag.objects.filter(document_id=document_id).values_list("tag_id", flat=True)
+        )
+        DocumentTag.objects.bulk_create(
+            DocumentTag(document_id=document_id, tag=tag) for tag in tags if tag.id not in existing
+        )
+
+    def set_visibility(self, document_id: UUID, visibility: Visibility) -> None:
+        Document.objects.filter(id=document_id).update(visibility=visibility.value)
+
+    def grant(
+        self,
+        document_id: UUID,
+        *,
+        user_id: UUID | None,
+        department_id: UUID | None,
+        expires_at: datetime | None,
+        granted_by: UUID,
+    ) -> UUID:
+        grant, _ = DocumentGrant.objects.update_or_create(
+            document_id=document_id,
+            user_id=user_id,
+            department_id=department_id,
+            defaults={"expires_at": expires_at, "granted_by_id": granted_by},
+        )
+        return grant.id
+
+    def revoke(self, document_id: UUID, grant_id: UUID) -> GrantRow | None:
+        grant = DocumentGrant.objects.filter(document_id=document_id, id=grant_id).first()
+        if grant is None:
+            return None
+        row = _grant_row(grant)
+        grant.delete()
+        return row
+
+    def set_archived(self, document_id: UUID, archived_at: datetime | None) -> None:
+        Document.objects.filter(id=document_id).update(archived_at=archived_at)
+
+    def purge(self, document_id: UUID) -> list[str]:
+        blob_ids = set(
+            DocumentVersion.objects.filter(document_id=document_id).values_list(
+                "file_blob_id", flat=True
+            )
+        )
+        Document.objects.filter(id=document_id).delete()
+        # El trigger ya restó las versiones borradas; cuenta también las de otros departamentos.
+        orphans = FileBlob.objects.select_for_update().filter(id__in=blob_ids, version_count=0)
+        keys = list(orphans.values_list("storage_key", flat=True))
+        orphans.delete()
+        return keys
+
+
+def _grant_row(grant: DocumentGrant) -> GrantRow:
+    return GrantRow(
+        id=grant.id,
+        user_id=grant.user_id,
+        department_id=grant.department_id,
+        granted_by=grant.granted_by_id,
+        expires_at=grant.expires_at,
+        created_at=grant.created_at,
+    )

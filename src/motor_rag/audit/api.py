@@ -22,6 +22,7 @@ __all__ = [
     "AuditFilter",
     "AuditRecord",
     "InvalidAuditEntryError",
+    "MetadataValue",
     "count_events",
     "export_events",
     "list_events",

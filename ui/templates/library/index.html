@@ -1,12 +1,22 @@
 {% extends "layouts/cuenta.html" %}
-{% block title %}Biblioteca · {{ product_name }}{% endblock %}
+{% block title %}{% if archived %}Archivados{% else %}Biblioteca{% endif %} · {{ product_name }}{% endblock %}
 {% block cuenta_class %} cuenta--ancha{% endblock %}
 {% block main %}
 <div class="gestion-encabezado">
-  <h1>Biblioteca</h1>
-  {% if can_upload %}<a class="btn btn--primary" href="{% url 'library:upload' %}"><c-icon name="upload" /> Subir documento</a>{% endif %}
+  <h1>{% if archived %}Documentos archivados{% else %}Biblioteca{% endif %}</h1>
+  {% if can_upload and not archived %}<a class="btn btn--primary" href="{% url 'library:upload' %}"><c-icon name="upload" class="btn-icon" /> Subir documento</a>{% endif %}
 </div>
+{% if archived %}
+<p class="muted">No aparecen en búsquedas ni respuestas. Puedes restaurarlos o eliminarlos para siempre.</p>
+{% else %}
 <p class="muted">Los documentos que puedes leer y los de los departamentos donde eres editor o responsable.</p>
+{% endif %}
+{% if manages %}
+<nav class="biblioteca-vistas" aria-label="Vista de la biblioteca">
+  <a href="{% url 'library:index' %}"{% if not archived %} aria-current="page"{% endif %}>Vigentes</a>
+  <a href="{% url 'library:index' %}?archivados=1"{% if archived %} aria-current="page"{% endif %}>Archivados</a>
+</nav>
+{% endif %}
 
 {% if documents %}
 <div class="table-wrap">
@@ -14,7 +24,7 @@
     <thead><tr><th scope="col">Título</th><th scope="col">Departamento</th><th scope="col">Quién lo lee</th><th scope="col">Tipo</th><th scope="col">Subido</th></tr></thead>
     <tbody>{% for item in documents %}
       <tr>
-        <td>{{ item.row.title }}</td>
+        <td><a href="{% url 'library:document' item.row.id %}">{{ item.row.title }}</a></td>
         <td>{{ item.department }}</td>
         <td>{{ item.visibility }}</td>
         <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
@@ -23,6 +33,8 @@
     </tbody>
   </table>
 </div>
+{% elif archived %}
+<c-empty icon="library" title="No hay documentos archivados" level="h2"><p>Cuando archives uno, aparecerá aquí.</p></c-empty>
 {% else %}
 <c-empty icon="library" title="Todavía no hay documentos" level="h2">
   {% if can_upload %}<p>Sube el primero con el botón «Subir documento».</p>{% else %}<p>Cuando alguien comparta un documento contigo, aparecerá aquí.</p>{% endif %}

@@ -36,3 +36,48 @@ class UploadForm(forms.Form):
 
     def clean_visibility(self) -> Visibility:
         return Visibility(self.cleaned_data["visibility"])
+
+
+class DetailsForm(forms.Form):
+    title = forms.CharField(
+        label="Título",
+        max_length=TITLE_MAX_LENGTH,
+        error_messages={"required": "Escribe un título."},
+    )
+    tags = forms.CharField(label="Etiquetas", required=False, max_length=500)
+
+
+class VisibilityForm(forms.Form):
+    visibility = forms.ChoiceField(label="Quién lo puede leer", choices=VISIBILITY_CHOICES)
+
+    def clean_visibility(self) -> Visibility:
+        return Visibility(self.cleaned_data["visibility"])
+
+
+class GrantForm(forms.Form):
+    email = forms.EmailField(
+        label="Correo de la persona",
+        required=False,
+        error_messages={"invalid": "Escribe un correo válido."},
+    )
+    department = forms.ChoiceField(label="O un departamento", required=False)
+    expires_on = forms.DateField(
+        label="Hasta",
+        required=False,
+        error_messages={"invalid": "Escribe una fecha válida."},
+    )
+
+    def __init__(self, *args: object, departments: list[tuple[str, str]], **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+        self.fields["department"].choices = [("", "Ninguno"), *departments]  # type: ignore[attr-defined]
+
+    def clean_department(self) -> UUID | None:
+        value = self.cleaned_data["department"]
+        return UUID(value) if value else None
+
+
+class PurgeForm(forms.Form):
+    confirm = forms.BooleanField(
+        label="Entiendo que se elimina para siempre y no se puede deshacer.",
+        error_messages={"required": "Marca la casilla para confirmar."},
+    )

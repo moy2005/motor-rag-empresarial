@@ -1,11 +1,13 @@
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, field
+from datetime import date, datetime, time, tzinfo
 from pathlib import PurePath
 from uuid import UUID
 
 from motor_rag.shared.domain.errors import DomainError, NotFoundError
 
 TITLE_MAX_LENGTH = 200
+TAG_MAX_LENGTH = 40
+MAX_TAGS = 10
 
 
 class InvalidTitleError(DomainError):
@@ -18,8 +20,47 @@ class DocumentNotFoundError(NotFoundError):
     """No existe o no tienes permiso: la respuesta es la misma."""
 
 
+class InvalidTagsError(DomainError):
+    code = "invalid_tags"
+    title = f"Usa hasta {MAX_TAGS} etiquetas de hasta {TAG_MAX_LENGTH} caracteres cada una."
+    status = 422
+
+
+class InvalidExpiryError(DomainError):
+    code = "invalid_expiry"
+    title = "La fecha de vencimiento debe ser hoy o posterior."
+    status = 422
+
+
+class RecipientNotFoundError(DomainError):
+    code = "recipient_not_found"
+    title = "No hay una cuenta activa con ese correo."
+    status = 422
+
+
+class NoRecipientError(DomainError):
+    code = "no_recipient"
+    title = "Elige una persona o un departamento, solo uno."
+    status = 422
+
+
+class NotArchivedError(DomainError):
+    code = "not_archived"
+    title = "Primero archiva el documento. Solo los archivados se pueden eliminar."
+    status = 409
+
+
 class Actions:
     DOCUMENT_UPLOADED = "library.document_uploaded"
+    VERSION_UPLOADED = "library.version_uploaded"
+    DOCUMENT_RENAMED = "library.document_renamed"
+    TAGS_CHANGED = "library.tags_changed"
+    VISIBILITY_CHANGED = "library.visibility_changed"
+    ACCESS_GRANTED = "library.access_granted"
+    ACCESS_REVOKED = "library.access_revoked"
+    DOCUMENT_ARCHIVED = "library.document_archived"
+    DOCUMENT_RESTORED = "library.document_restored"
+    DOCUMENT_PURGED = "library.document_purged"
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +82,80 @@ class DocumentRow:
     size_bytes: int
     page_count: int | None
     created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentDetail:
+    id: UUID
+    title: str
+    department_id: UUID
+    visibility: str
+    created_by: UUID
+    created_at: datetime
+    archived_at: datetime | None
+    tags: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class VersionRow:
+    id: UUID
+    number: int
+    filename: str
+    kind: str
+    size_bytes: int
+    page_count: int | None
+    is_active: bool
+    uploaded_by: UUID
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class GrantRow:
+    id: UUID
+    user_id: UUID | None
+    department_id: UUID | None
+    granted_by: UUID
+    expires_at: datetime | None
+    created_at: datetime
+
+    def is_current(self, now: datetime) -> bool:
+        return self.expires_at is None or self.expires_at > now
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentPage:
+    """Lo que la pantalla de un documento muestra a una persona."""
+
+    document: DocumentDetail
+    versions: list[VersionRow]
+    grants: list[GrantRow] = field(default_factory=list)
+    can_read: bool = False
+    can_edit: bool = False
+    can_manage: bool = False
+
+
+def clean_tags(text: str) -> tuple[str, ...]:
+    """Separadas por comas; sin repetir (sin importar mayúsculas) y en el orden escrito."""
+    seen: dict[str, str] = {}
+    for raw in text.split(","):
+        name = " ".join(raw.split())
+        if not name:
+            continue
+        if len(name) > TAG_MAX_LENGTH:
+            raise InvalidTagsError
+        seen.setdefault(name.casefold(), name)
+    if len(seen) > MAX_TAGS:
+        raise InvalidTagsError
+    return tuple(seen.values())
+
+
+def expiry_end_of_day(day: date | None, today: date, zone: tzinfo) -> datetime | None:
+    """Un acceso "hasta el 30 de junio" sirve todo ese día, en la zona de la organización."""
+    if day is None:
+        return None
+    if day < today:
+        raise InvalidExpiryError
+    return datetime.combine(day, time.max, tzinfo=zone)
 
 
 def clean_title(title: str, filename: str) -> str:

@@ -1,6 +1,17 @@
+from datetime import date
+from zoneinfo import ZoneInfo
+
 import pytest
 
-from motor_rag.library.domain.documents import InvalidTitleError, clean_title, safe_filename
+from motor_rag.library.domain.documents import (
+    InvalidExpiryError,
+    InvalidTagsError,
+    InvalidTitleError,
+    clean_tags,
+    clean_title,
+    expiry_end_of_day,
+    safe_filename,
+)
 from motor_rag.library.domain.files import (
     MEGABYTE,
     EmptyFileError,
@@ -72,3 +83,25 @@ def test_safe_filename_drops_paths_and_odd_characters() -> None:
     assert safe_filename("../../etc/passwd") == "passwd"
     assert safe_filename('a"b<c>\x00.pdf') == "abc.pdf"
     assert safe_filename("") == "documento"
+
+
+def test_tags_are_cleaned_and_deduplicated() -> None:
+    assert clean_tags(" Viajes ,políticas, viajes,, 2026 ") == ("Viajes", "políticas", "2026")
+    assert clean_tags("") == ()
+    with pytest.raises(InvalidTagsError):
+        clean_tags("x" * 41)
+    with pytest.raises(InvalidTagsError):
+        clean_tags(",".join(str(n) for n in range(11)))
+
+
+def test_expiry_lasts_the_whole_chosen_day() -> None:
+    zone = ZoneInfo("America/Mexico_City")
+    today = date(2026, 12, 15)
+    end = expiry_end_of_day(date(2026, 12, 31), today, zone)
+    assert end is not None
+    assert (end.date(), end.hour, end.minute) == (date(2026, 12, 31), 23, 59)
+    assert end.tzinfo == zone
+    assert expiry_end_of_day(today, today, zone) is not None
+    assert expiry_end_of_day(None, today, zone) is None
+    with pytest.raises(InvalidExpiryError):
+        expiry_end_of_day(date(2026, 12, 14), today, zone)

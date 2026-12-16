@@ -24,6 +24,8 @@ __all__ = [
     "ReadFilter",
     "Visibility",
     "acting_as",
+    "active_departments",
+    "active_person_by_email",
     "department_names",
     "scope_for",
 ]
@@ -39,3 +41,14 @@ def scope_for(user_id: UUID) -> AccessScope:
 def department_names(department_ids: Iterable[UUID]) -> dict[UUID, str]:
     """Nombres para mostrar, incluidos los archivados."""
     return dict(Department.objects.filter(id__in=set(department_ids)).values_list("id", "name"))
+
+
+def active_departments() -> list[tuple[UUID, str]]:
+    """Departamentos vigentes, por nombre, para elegir a quién compartir."""
+    rows = Department.objects.filter(archived_at__isnull=True).order_by("name")
+    return list(rows.values_list("id", "name"))
+
+
+def active_person_by_email(email: str) -> UUID | None:
+    """La persona activa con ese correo, o `None`."""
+    return _organization.active_person_by_email(email)

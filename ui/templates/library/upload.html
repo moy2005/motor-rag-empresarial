@@ -11,19 +11,7 @@
   <c-select label="Departamento" name="department" id="departamento" :options="department_choices" selected="{{ form.department.value|default:'' }}" />
   <c-select label="Quién lo puede leer" name="visibility" id="visibilidad" :options="visibility_choices" selected="{{ form.visibility.value|default:'department' }}" />
 
-  <div class="subida" data-upload-panel hidden>
-    <div class="subida-fila">
-      <c-icon name="file" />
-      <strong class="subida-nombre" data-upload-name></strong>
-      <span class="subida-porcentaje" data-upload-percent aria-hidden="true">0 %</span>
-    </div>
-    <progress max="100" value="0" aria-label="Avance de la subida" data-upload-bar></progress>
-    <div class="subida-fila subida-detalle">
-      <span role="status" data-upload-status>Preparando…</span>
-      <span data-upload-detail></span>
-    </div>
-  </div>
-  <p class="field-error" role="alert" data-upload-error hidden></p>
+  {% include "library/_upload_progress.html" %}
 
   <div class="cuenta-acciones">
     <c-button type="submit" variant="primary" icon="upload" data-upload-submit>Subir</c-button>

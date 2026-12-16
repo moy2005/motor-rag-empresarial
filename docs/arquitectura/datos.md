@@ -22,9 +22,9 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 |---|---|---|---|---|
 | `document` | `id` | `id → title, department, visibility, created_by, archived_at` | FNBC | El estado no se guarda: se deriva de los trabajos |
 | `document_grant` | `id`; `(document, department)` y `(document, user)` parciales | `id → document, destinatario, granted_by, expires_at` | FNBC | CHECK: exactamente un destinatario |
-| `file_blob` | `id`; `sha256` | `sha256 → storage_key, size_bytes, mime_type, page_count` | FNBC | Separada de la versión para cumplir 3FN. Tipo y páginas dependen del contenido, no de la versión |
+| `file_blob` | `id`; `sha256` | `sha256 → storage_key, size_bytes, mime_type, page_count, version_count` | 3FN con desnormalización controlada | Tipo y páginas dependen del contenido, no de la versión. `version_count` se deriva de `document_version`: ver abajo |
 | `document_version` | `id`; `(document, version_number)` | `id → document, file_blob, version_number, original_filename, is_active, uploaded_by` | FNBC | "Una activa por documento" es un índice único parcial, no una columna en `document` |
-| `tag`, `document_tag` | `id`; `name` / `(document, tag)` | `id → name` | FNBC | Etiquetas como filas (1FN) |
+| `tag`, `document_tag` | `id`; `lower(name)` / `(document, tag)` | `id → name` | FNBC | Etiquetas como filas (1FN) |
 
 ## Ingesta
 
@@ -64,3 +64,7 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | `*.parameters`, `*.metadata` (JSONB) | Configuración del momento | Historial que no se consulta por campo | Esquema Pydantic versionado |
 
 Cualquier desnormalización nueva requiere un ADR y una prueba que demuestre que no se desincroniza.
+
+### `file_blob.version_count`
+
+Cuenta cuántas versiones usan un archivo, de cualquier departamento. Se deriva de `document_version`, así que rompe 3FN a propósito: RLS oculta las versiones de otros departamentos y contarlas desde la aplicación daría menos de las reales, con el riesgo de borrar un archivo que alguien más usa. Un trigger (`library_count_blob_use`) lo mantiene en cada alta, baja o cambio de versión; la aplicación nunca lo escribe. La purga borra un archivo solo cuando llega a cero.

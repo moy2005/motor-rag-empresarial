@@ -134,6 +134,12 @@ class DocumentAccessPolicy:
         return role is not None and role.at_least(DepartmentRole.EDITOR)
 
     @staticmethod
+    def can_manage_access(scope: AccessScope, department_id: UUID) -> bool:
+        """Visibilidad, accesos explícitos, archivado y purga. Solo el responsable:
+        el administrador de la plataforma no administra contenido."""
+        return scope.role_in(department_id) is DepartmentRole.MANAGER
+
+    @staticmethod
     def can_manage_members(scope: AccessScope, department_id: UUID) -> bool:
         if not scope.is_active:
             return False
