@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.5.0 - 2026-12-16
+
+Fase 5: ingesta.
+
 ### Agregado
 
 - Ingesta en segundo plano: al subir un documento o una versión se crea su trabajo en la misma transacción, y Celery lo procesa al confirmarse. Etapas: validar, extraer y publicar.
@@ -32,6 +36,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Al subir una versión, el aviso dice que será la activa cuando termine de procesarse.
 - Con extractor aislado, la web ya no abre los PDF al subirlos: le pide el número de páginas al extractor.
 - Si ninguna versión se pudo procesar, el documento ya no dice que se está procesando.
+
+### Corregido
+
+- El cliente del extractor no cerraba la conexión cuando recibía un error.
+
+### Seguridad
+
+- Extractor aislado: LibreOffice, Tesseract y pdfium leen los archivos en un contenedor sin internet ni base de datos; con él, ni la web ni el worker abren archivos subidos.
+- Rol `motor_worker` con permisos tabla por tabla y RLS en páginas, fragmentos, vectores, trabajos e historial: solo los ve quien puede ver el documento, y nadie los escribe desde la web.
+- El WebSocket del avance exige sesión y un origen permitido, y deja de enviar si la persona pierde el acceso. La ruta de reintento entró a la matriz de permisos.
+- Revisión de seguridad de la fase 5 en el modelo de amenazas.
 
 ## 0.4.0 - 2026-12-15
 
