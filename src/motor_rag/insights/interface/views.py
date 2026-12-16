@@ -1,0 +1,87 @@
+"""Bitácora: consulta con filtros y exportación a CSV."""
+
+import csv
+from collections.abc import Iterator
+from uuid import UUID
+
+from django.contrib.auth.decorators import login_required
+from django.http import Http404, HttpRequest, HttpResponse, StreamingHttpResponse
+from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+
+from motor_rag.audit.api import AuditFilter
+from motor_rag.insights.application import audit_log
+from motor_rag.insights.interface.forms import AuditFilterForm
+from motor_rag.shared.domain.errors import NotFoundError
+from motor_rag.shared.interface.request_meta import client_ip
+
+
+def _viewer(request: HttpRequest) -> UUID:
+    user_id = request.user.pk
+    if not isinstance(user_id, UUID) or not audit_log.can_view(user_id):
+        raise Http404
+    return user_id
+
+
+def _before(request: HttpRequest) -> int | None:
+    value = request.GET.get("antes", "")
+    return int(value) if value.isdigit() else None
+
+
+@login_required
+@never_cache
+@require_GET
+def audit_log_page(request: HttpRequest) -> HttpResponse:
+    user_id = _viewer(request)
+    form = AuditFilterForm(request.GET or None)
+    criteria, known = AuditFilter(), True
+    if form.is_bound and form.is_valid():
+        criteria, known = form.criteria()
+    try:
+        page = audit_log.page(user_id, criteria, before_id=_before(request))
+    except NotFoundError as missing:
+        raise Http404 from missing
+    query = request.GET.copy()
+    query.pop("antes", None)
+    context = {
+        "form": form,
+        "page": page,
+        "unknown_person": not known,
+        "filters": query.urlencode(),
+        "is_first_page": _before(request) is None,
+    }
+    return render(request, "insights/audit_log.html", context)
+
+
+class _Echo:
+    def write(self, value: str) -> str:
+        return value
+
+
+@login_required
+@never_cache
+@require_GET
+def audit_log_csv(request: HttpRequest) -> StreamingHttpResponse:
+    user_id = _viewer(request)
+    form = AuditFilterForm(request.GET or None)
+    criteria = AuditFilter()
+    if form.is_bound:
+        if not form.is_valid():
+            raise Http404
+        criteria, _ = form.criteria()
+    rows = audit_log.export(user_id, criteria, ip=client_ip(request))
+    writer = csv.writer(_Echo())
+    stream: Iterator[str] = (writer.writerow(row) for row in rows)
+    stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
+    response = StreamingHttpResponse(_with_bom(stream), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="bitacora-{stamp}.csv"'
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+def _with_bom(stream: Iterator[str]) -> Iterator[str]:
+    """Con BOM, Excel abre el archivo en UTF-8 y respeta los acentos."""
+    yield "\ufeff"
+    yield from stream

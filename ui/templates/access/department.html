@@ -1,0 +1,62 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}{{ department.name }} · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<p><a href="{% url 'access:departments' %}">Departamentos</a></p>
+<h1>{{ department.name }}</h1>
+<p class="muted">Lector consulta y abre documentos. Editor además sube y versiona. Responsable además gestiona miembros y accesos.</p>
+
+<section class="cuenta-seccion" aria-labelledby="titulo-agregar">
+  <h2 id="titulo-agregar">Agregar o cambiar a un miembro</h2>
+  <form method="post" class="gestion-form" novalidate>
+    {% csrf_token %}
+    <c-field label="Correo de la persona" name="email" type="email" value="{{ form.email.value|default:'' }}" :error="form.email.errors.0" hint="Debe tener una cuenta activa." autocomplete="off" required="1" />
+    <c-select label="Rol" name="role" id="rol-nuevo" :options="role_choices" :selected="form.role.value" />
+    <c-button type="submit" variant="primary" icon="plus">Guardar</c-button>
+  </form>
+</section>
+
+<section class="cuenta-seccion" aria-labelledby="titulo-miembros">
+  <h2 id="titulo-miembros">Miembros <span class="muted">({{ members|length }})</span></h2>
+  {% if members %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Persona</th><th scope="col">Rol</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <tbody>{% for member in members %}
+        <tr>
+          <td>{{ member.full_name }}{% if member.user_id == me %} <span class="muted">(tú)</span>{% endif %}<br><span class="muted">{{ member.email }}</span>{% if not member.is_active %}<br><c-status tone="neutral">Cuenta desactivada</c-status>{% endif %}</td>
+          <td>{% if not member.is_active %}{{ member.role.label }}{% else %}
+            <form method="post" action="{% url 'access:change_role' department.id member.user_id %}" class="gestion-inline">
+              {% csrf_token %}
+              <c-select label="Rol de {{ member.full_name }}" hide_label="1" name="role" id="rol-{{ member.user_id }}" :options="role_choices" :selected="member.role" />
+              <c-button type="submit" size="sm">Guardar</c-button>
+            </form>{% endif %}
+          </td>
+          <td><form method="post" action="{% url 'access:remove' department.id member.user_id %}">{% csrf_token %}<c-button type="submit" size="sm" variant="danger" aria-label="Quitar a {{ member.full_name }} del departamento">Quitar</c-button></form></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <c-empty icon="users" title="Sin miembros" level="h3"><p>Agrega al menos a un responsable para que pueda gestionar el departamento.</p></c-empty>
+  {% endif %}
+</section>
+
+{% if is_admin %}
+<section class="cuenta-seccion" aria-labelledby="titulo-ajustes">
+  <h2 id="titulo-ajustes">Ajustes del departamento</h2>
+  <div class="cuenta-acciones">
+    <form method="post" action="{% url 'access:rename' department.id %}" class="gestion-inline">
+      {% csrf_token %}
+      <c-field label="Nombre" name="name" id="nombre-departamento" :value="department.name" required="1" />
+      <c-button type="submit">Renombrar</c-button>
+    </form>
+    <form method="post" action="{% url 'access:archive' department.id %}">
+      {% csrf_token %}
+      <c-button type="submit" variant="danger">Archivar departamento</c-button>
+    </form>
+  </div>
+  <p class="muted">Al archivarlo, sus miembros dejan de tener acceso por pertenecer a él. La historia queda en la bitácora.</p>
+</section>
+{% endif %}
+{% endblock %}

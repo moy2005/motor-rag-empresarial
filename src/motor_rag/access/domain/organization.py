@@ -21,6 +21,11 @@ class DepartmentNotFoundError(NotFoundError):
     """Inexistente, archivado o fuera del alcance de quien pregunta: la respuesta es la misma."""
 
 
+class PersonNotFoundError(NotFoundError):
+    code = "person_not_found"
+    title = "No hay una cuenta activa con ese correo. Invítala primero."
+
+
 class Actions:
     """Códigos de la bitácora para cambios de organización y acceso."""
 

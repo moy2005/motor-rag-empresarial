@@ -2,10 +2,10 @@ from datetime import datetime
 from uuid import UUID
 
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.db.models.functions import Lower
 
-from motor_rag.access.application.ports import DepartmentInfo
+from motor_rag.access.application.ports import DepartmentInfo, DepartmentRow, MemberRow
 from motor_rag.access.domain.policy import AccessScope
 from motor_rag.access.domain.roles import DepartmentRole
 from motor_rag.access.infrastructure.models import Department, Membership
@@ -18,6 +18,53 @@ def _info(department: Department) -> DepartmentInfo:
 
 
 class DjangoOrganization:
+    def list_departments(self, only: frozenset[UUID] | None) -> list[DepartmentRow]:
+        rows = Department.objects.filter(archived_at__isnull=True)
+        if only is not None:
+            rows = rows.filter(id__in=only)
+        rows = rows.annotate(
+            member_count=Count("memberships", filter=Q(memberships__user__is_active=True)),
+            manager_count=Count(
+                "memberships",
+                filter=Q(
+                    memberships__user__is_active=True,
+                    memberships__role=DepartmentRole.MANAGER.value,
+                ),
+            ),
+        ).order_by(Lower("name"))
+        return [
+            DepartmentRow(
+                id=row.id, name=row.name, members=row.member_count, managers=row.manager_count
+            )
+            for row in rows
+        ]
+
+    def list_members(self, department_id: UUID) -> list[MemberRow]:
+        rows = (
+            Membership.objects.filter(department_id=department_id)
+            .select_related("user")
+            .order_by("-user__is_active", Lower("user__full_name"))
+        )
+        return [
+            MemberRow(
+                user_id=row.user.pk,
+                full_name=row.user.full_name,
+                email=row.user.email,
+                role=DepartmentRole(row.role),
+                is_active=row.user.is_active,
+            )
+            for row in rows
+        ]
+
+    def active_person_by_email(self, email: str) -> UUID | None:
+        user_id: UUID | None = (
+            get_user_model()
+            .objects.filter(email=email.strip().lower(), is_active=True)
+            .values_list("id", flat=True)
+            .first()
+        )
+        return user_id
+
     def scope_for(self, user_id: UUID) -> AccessScope:
         user = (
             get_user_model().objects.filter(pk=user_id).values("is_active", "platform_role").first()

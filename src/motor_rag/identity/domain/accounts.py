@@ -15,6 +15,30 @@ class Account:
 
 
 @dataclass(frozen=True, slots=True)
+class PersonSummary:
+    """Una fila de la lista de personas que ve el administrador."""
+
+    id: UUID
+    email: str
+    full_name: str
+    platform_role: PlatformRole
+    is_active: bool
+    has_second_factor: bool
+    joined_at: datetime
+    last_login: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class InvitationSummary:
+    id: UUID
+    email: str
+    full_name: str
+    platform_role: PlatformRole
+    created_at: datetime
+    expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class SessionInfo:
     public_id: UUID
     started_at: datetime
@@ -42,4 +66,7 @@ class Actions:
     OTHER_SESSIONS_REVOKED = "identity.other_sessions_revoked"
     TWO_FACTOR_ENABLED = "identity.two_factor_enabled"
     TWO_FACTOR_DISABLED = "identity.two_factor_disabled"
+    ACCOUNT_DEACTIVATED = "identity.account_deactivated"
+    ACCOUNT_REACTIVATED = "identity.account_reactivated"
+    PLATFORM_ROLE_CHANGED = "identity.platform_role_changed"
     BACKUP_CODES_REGENERATED = "identity.backup_codes_regenerated"

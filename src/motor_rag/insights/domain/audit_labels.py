@@ -1,0 +1,98 @@
+"""Textos de la bitácora para personas, y celdas seguras para hojas de cálculo."""
+
+LABELS: dict[str, str] = {
+    "identity.login_succeeded": "Inició sesión",
+    "identity.login_failed": "Intento de inicio fallido",
+    "identity.login_blocked": "Inicio bloqueado por intentos",
+    "identity.password_verified": "Contraseña correcta, falta el segundo paso",
+    "identity.second_factor_failed": "Código de verificación incorrecto",
+    "identity.logout": "Cerró sesión",
+    "identity.password_reset_requested": "Pidió recuperar la contraseña",
+    "identity.password_reset_completed": "Recuperó la contraseña",
+    "identity.password_changed": "Cambió su contraseña",
+    "identity.invitation_sent": "Envió una invitación",
+    "identity.invitation_accepted": "Aceptó una invitación",
+    "identity.invitation_revoked": "Canceló una invitación",
+    "identity.session_revoked": "Cerró una sesión a distancia",
+    "identity.other_sessions_revoked": "Cerró sus demás sesiones",
+    "identity.two_factor_enabled": "Activó la verificación en dos pasos",
+    "identity.two_factor_disabled": "Desactivó la verificación en dos pasos",
+    "identity.backup_codes_regenerated": "Generó códigos de respaldo nuevos",
+    "identity.account_deactivated": "Desactivó una cuenta",
+    "identity.account_reactivated": "Reactivó una cuenta",
+    "identity.platform_role_changed": "Cambió el rol de plataforma",
+    "access.department_created": "Creó un departamento",
+    "access.department_renamed": "Renombró un departamento",
+    "access.department_archived": "Archivó un departamento",
+    "access.member_added": "Agregó a un miembro",
+    "access.member_role_changed": "Cambió el rol de un miembro",
+    "access.member_removed": "Quitó a un miembro",
+    "audit.log_exported": "Exportó la bitácora",
+}
+
+DETAIL_KEYS: dict[str, str] = {
+    "user_id": "Persona",
+    "role": "Rol",
+    "previous_role": "Rol anterior",
+    "platform_role": "Rol de plataforma",
+    "closed": "Sesiones cerradas",
+    "closed_sessions": "Sesiones cerradas",
+    "method": "Método",
+    "action_prefix": "Tipo",
+    "person_filter": "Filtró por persona",
+    "since": "Desde",
+    "until": "Hasta",
+}
+
+DETAIL_VALUES: dict[str, str] = {
+    "reader": "Lector",
+    "editor": "Editor",
+    "manager": "Responsable",
+    "member": "Miembro",
+    "admin": "Administrador",
+    "auditor": "Auditor",
+    "totp": "App de autenticación",
+    "backup_code": "Código de respaldo",
+    "True": "Sí",
+    "False": "No",
+}
+
+OBJECT_TYPES: dict[str, str] = {
+    "user": "Persona",
+    "department": "Departamento",
+    "invitation": "Invitación",
+    "session": "Sesión",
+}
+
+GROUPS: tuple[tuple[str, str], ...] = (
+    ("", "Todas"),
+    ("identity.login", "Inicios de sesión"),
+    ("identity.", "Cuentas y seguridad"),
+    ("access.", "Departamentos y miembros"),
+    ("audit.", "Exportaciones de la bitácora"),
+)
+
+# Una celda que empieza así se ejecuta como fórmula al abrir el CSV en una hoja de cálculo.
+_FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def label_for(action: str) -> str:
+    return LABELS.get(action, action)
+
+
+def detail_key(key: str) -> str:
+    return DETAIL_KEYS.get(key, key)
+
+
+def detail_value(value: object) -> str:
+    text = "" if value is None else str(value)
+    return DETAIL_VALUES.get(text, text)
+
+
+def object_type_label(object_type: str) -> str:
+    return OBJECT_TYPES.get(object_type, object_type)
+
+
+def safe_cell(value: object) -> str:
+    text = "" if value is None else str(value)
+    return f"'{text}" if text.startswith(_FORMULA_STARTS) else text

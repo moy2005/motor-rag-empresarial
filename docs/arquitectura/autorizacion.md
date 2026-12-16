@@ -26,6 +26,17 @@ El rol de plataforma no da acceso al contenido. Un administrador lee solo lo que
 
 Cada tabla de contenido (fase 4: documentos, versiones, páginas y fragmentos) activa y fuerza RLS con una política de lectura que llama a `access_can_read`, pasando solo los accesos vigentes.
 
+## Gestión
+
+| Acción | Quién |
+|---|---|
+| Crear, renombrar y archivar departamentos | Administración |
+| Agregar miembros, cambiar su rol y quitarlos | Administración y el responsable de ese departamento |
+| Invitar, desactivar y cambiar el rol de plataforma | Administración, nunca sobre su propia cuenta; así siempre queda alguien que administra |
+| Consultar y exportar la bitácora | Administración y auditoría |
+
+Quien no tiene permiso recibe 404, igual que si la página no existiera.
+
 ## Pruebas
 
 - `tests/unit/access/test_policy.py`: matriz escrita a mano, una fila por regla.

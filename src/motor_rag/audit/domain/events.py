@@ -3,6 +3,7 @@
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from types import MappingProxyType
 from uuid import UUID
 
@@ -59,3 +60,25 @@ class AuditEntry:
                 raise InvalidAuditEntryError(f"El valor de {key!r} debe ser simple.")
         # Copia de solo lectura: el evento no cambia después de crearse.
         object.__setattr__(self, "metadata", MappingProxyType(dict(self.metadata)))
+
+
+@dataclass(frozen=True, slots=True)
+class AuditFilter:
+    """Filtros de consulta. `person_id` encuentra lo que hizo y lo que le hicieron."""
+
+    action_prefix: str = ""
+    person_id: UUID | None = None
+    since: datetime | None = None
+    until: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class AuditRecord:
+    id: int
+    created_at: datetime
+    actor_id: UUID | None
+    action: str
+    object_type: str
+    object_id: str
+    metadata: Mapping[str, MetadataValue]
+    ip: str | None

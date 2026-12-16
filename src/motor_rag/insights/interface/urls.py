@@ -1,0 +1,10 @@
+from django.urls import path
+
+from motor_rag.insights.interface import views
+
+app_name = "insights"
+
+urlpatterns = [
+    path("gestion/bitacora/", views.audit_log_page, name="audit_log"),
+    path("gestion/bitacora.csv", views.audit_log_csv, name="audit_log_csv"),
+]

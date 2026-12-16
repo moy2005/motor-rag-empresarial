@@ -3,10 +3,18 @@
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <header class="cuenta-barra">
   <a class="brand" href="{% url 'home' %}" aria-label="{{ product_name }}, inicio"><span class="logo">{{ product_name|lower }}</span></a>
+  {% with items=account_nav %}{% if items|length > 1 %}
+  <nav class="cuenta-nav" aria-label="Cuenta y gestión">
+    <ul>{% for item in items %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}><c-icon :name="item.icon" />{{ item.label }}</a></li>{% endfor %}</ul>
+  </nav>
+  {% endif %}{% endwith %}
   <form method="post" action="{% url 'identity:logout' %}">
     {% csrf_token %}
     <c-button type="submit" variant="quiet" icon="logout">Salir</c-button>
   </form>
 </header>
-<main class="cuenta" id="contenido" tabindex="-1">{% block main %}{% endblock %}</main>
+<main class="cuenta{% block cuenta_class %}{% endblock %}" id="contenido" tabindex="-1">
+  {% for message in messages %}{% with tone=message.level_tag text=message.message %}<c-notice :tone="tone" :title="text" />{% endwith %}{% endfor %}
+  {% block main %}{% endblock %}
+</main>
 {% endblock %}

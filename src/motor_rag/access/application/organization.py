@@ -3,12 +3,18 @@
 from datetime import datetime
 from uuid import UUID
 
-from motor_rag.access.application.ports import DepartmentInfo, Organization
+from motor_rag.access.application.ports import (
+    DepartmentInfo,
+    DepartmentRow,
+    MemberRow,
+    Organization,
+)
 from motor_rag.access.domain.organization import (
     Actions,
     DepartmentExistsError,
     DepartmentNotFoundError,
     InvalidDepartmentNameError,
+    PersonNotFoundError,
     clean_name,
     slugify,
 )
@@ -141,3 +147,39 @@ def remove_member(
         metadata={"user_id": str(user_id), "previous_role": previous.value},
         ip=ip or None,
     )
+
+
+def visible_departments(actor: AccessScope, *, organization: Organization) -> list[DepartmentRow]:
+    """El administrador ve todos; el responsable, los que administra; los demás, ninguno."""
+    if DocumentAccessPolicy.can_manage_departments(actor):
+        return organization.list_departments(only=None)
+    managed = frozenset(
+        department_id
+        for department_id in actor.department_ids
+        if DocumentAccessPolicy.can_manage_members(actor, department_id)
+    )
+    return organization.list_departments(only=managed) if managed else []
+
+
+def department_members(
+    actor: AccessScope, department_id: UUID, *, organization: Organization
+) -> tuple[DepartmentInfo, list[MemberRow]]:
+    department = _managed_department(actor, department_id, organization)
+    return department, organization.list_members(department_id)
+
+
+def add_member_by_email(
+    actor: AccessScope,
+    department_id: UUID,
+    email: str,
+    role: DepartmentRole,
+    *,
+    ip: str,
+    organization: Organization,
+) -> None:
+    """Sin cuenta activa con ese correo, el error es el mismo que si no existiera."""
+    _managed_department(actor, department_id, organization)
+    user_id = organization.active_person_by_email(email)
+    if user_id is None:
+        raise PersonNotFoundError
+    set_member_role(actor, department_id, user_id, role, ip=ip, organization=organization)

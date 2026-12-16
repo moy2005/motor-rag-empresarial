@@ -1,0 +1,65 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Personas · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<h1>Personas</h1>
+<p class="muted">Nadie crea su propia cuenta: se entra por invitación. Los roles por departamento se asignan en cada departamento.</p>
+
+<section class="cuenta-seccion" aria-labelledby="titulo-invitar">
+  <h2 id="titulo-invitar">Invitar a una persona</h2>
+  <form method="post" class="gestion-form" novalidate>
+    {% csrf_token %}
+    <c-field label="Correo de trabajo" name="email" type="email" value="{{ form.email.value|default:'' }}" :error="form.email.errors.0" autocomplete="off" required="1" />
+    <c-field label="Nombre completo" name="full_name" value="{{ form.full_name.value|default:'' }}" :error="form.full_name.errors.0" autocomplete="off" required="1" />
+    <c-select label="Rol de plataforma" name="platform_role" :options="role_choices" :selected="form.platform_role.value" hint="Miembro para casi todas las personas." />
+    <c-button type="submit" variant="primary" icon="send">Enviar invitación</c-button>
+  </form>
+</section>
+
+{% if invitations %}
+<section class="cuenta-seccion" aria-labelledby="titulo-pendientes">
+  <h2 id="titulo-pendientes">Invitaciones pendientes</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Persona</th><th scope="col">Rol</th><th scope="col">Vence</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <tbody>{% for invitation in invitations %}
+        <tr>
+          <td>{{ invitation.full_name }}<br><span class="muted">{{ invitation.email }}</span></td>
+          <td>{{ invitation.platform_role.label }}</td>
+          <td>{{ invitation.expires_at|date:"j M Y, H:i" }}</td>
+          <td><form method="post" action="{% url 'identity:revoke_invitation' invitation.id %}">{% csrf_token %}<c-button type="submit" size="sm" aria-label="Cancelar la invitación de {{ invitation.email }}">Cancelar</c-button></form></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="cuenta-seccion" aria-labelledby="titulo-personas">
+  <h2 id="titulo-personas">Cuentas <span class="muted">({{ people|length }})</span></h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Persona</th><th scope="col">Estado</th><th scope="col">Rol de plataforma</th><th scope="col">Último acceso</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <tbody>{% for person in people %}
+        <tr>
+          <td>{{ person.full_name }}{% if person.id == me %} <span class="muted">(tú)</span>{% endif %}<br><span class="muted">{{ person.email }}</span></td>
+          <td>{% if person.is_active %}<c-status tone="ok">Activa</c-status>{% else %}<c-status tone="neutral">Desactivada</c-status>{% endif %}{% if person.has_second_factor %}<br><span class="muted">Con verificación en dos pasos</span>{% endif %}</td>
+          <td>{% if person.id == me %}{{ person.platform_role.label }}{% else %}
+            <form method="post" action="{% url 'identity:change_role' person.id %}" class="gestion-inline">
+              {% csrf_token %}
+              <c-select label="Rol de {{ person.full_name }}" hide_label="1" name="platform_role" id="rol-{{ person.id }}" :options="role_choices" :selected="person.platform_role" />
+              <c-button type="submit" size="sm">Guardar</c-button>
+            </form>{% endif %}</td>
+          <td>{{ person.last_login|date:"j M Y, H:i"|default:"Nunca" }}</td>
+          <td>{% if person.id != me %}
+            {% if person.is_active %}
+            <form method="post" action="{% url 'identity:deactivate' person.id %}">{% csrf_token %}<c-button type="submit" size="sm" variant="danger" aria-label="Desactivar a {{ person.full_name }}">Desactivar</c-button></form>
+            {% else %}
+            <form method="post" action="{% url 'identity:reactivate' person.id %}">{% csrf_token %}<c-button type="submit" size="sm" aria-label="Reactivar a {{ person.full_name }}">Reactivar</c-button></form>
+            {% endif %}{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

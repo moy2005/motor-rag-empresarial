@@ -62,6 +62,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "motor_rag.shared.interface.context_processors.product",
+                "motor_rag.insights.interface.navigation.navigation",
             ],
         },
     },
@@ -83,6 +84,9 @@ AUTH_USER_MODEL = "identity.User"
 # Nombre que ven los empleados. Provisional: se decide después (PRODUCT.md).
 PRODUCT_DISPLAY_NAME = "Docta"
 AUTHENTICATION_BACKENDS = ["motor_rag.identity.infrastructure.backends.EmailBackend"]
+# Los avisos usan los tonos del sistema de diseño.
+MESSAGE_TAGS = {10: "info", 20: "info", 25: "ok", 30: "warn", 40: "err"}
+
 LOGIN_URL = "identity:login"
 LOGIN_REDIRECT_URL = "identity:security"
 # El enlace para recuperar la contraseña vale una hora.
