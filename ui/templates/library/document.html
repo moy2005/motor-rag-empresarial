@@ -11,8 +11,10 @@
 {% if page.can_read and not document.archived_at %}
 {% if has_active %}
 <p><a class="btn btn--primary" href="{% url 'library:download' document.id %}"><c-icon name="download" class="btn-icon" /> Descargar versión activa</a></p>
-{% else %}
+{% elif processing %}
 <p class="muted">El documento se está procesando. Podrás descargarlo cuando termine.</p>
+{% else %}
+<p class="muted">Ninguna versión se pudo procesar. La causa está en «Versiones».</p>
 {% endif %}
 {% endif %}
 <dl class="doc-datos">
@@ -27,13 +29,15 @@
 
 <section class="cuenta-seccion" aria-labelledby="titulo-versiones">
   <h2 id="titulo-versiones">Versiones</h2>
+  {% if processing %}<div hx-ext="ws" ws-connect="/ws/documentos/{{ document.id }}/avance/"><div id="avance-ingesta" class="avance" role="status" aria-live="polite"></div></div>{% endif %}
+  {% if retry_form.non_field_errors %}<c-notice tone="err" title="{{ retry_form.non_field_errors.0 }}" />{% endif %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th scope="col">Versión</th><th scope="col">Archivo</th><th scope="col">Tipo</th><th scope="col">Subió</th><th scope="col">Fecha</th>{% if page.can_read and not document.archived_at %}<th scope="col"><span class="visually-hidden">Descargar</span></th>{% endif %}</tr></thead>
       <tbody>{% for item in versions %}
         <tr>
           <td>{{ item.row.number }}{% if item.row.is_active %} <c-status tone="ok">Activa</c-status>{% elif item.row.status == "processing" %} <c-status tone="progress">Procesando</c-status>{% elif item.row.status == "failed" %} <c-status tone="err">No se pudo procesar</c-status>{% endif %}</td>
-          <td class="doc-archivo">{{ item.row.filename }}{% if item.row.status == "failed" and item.row.status_detail %}<p class="field-error">{{ item.row.status_detail }}</p>{% endif %}</td>
+          <td class="doc-archivo">{{ item.row.filename }}{% if item.row.status == "failed" %}{% if item.row.status_detail %}<p class="field-error">{{ item.row.status_detail }}</p>{% endif %}{% if page.can_edit and not document.archived_at %}<form method="post" action="{% url 'library:retry' document.id item.row.number %}" class="doc-reintento">{% csrf_token %}<c-button type="submit" size="sm">Reintentar<span class="visually-hidden"> la versión {{ item.row.number }}</span></c-button></form>{% endif %}{% endif %}</td>
           <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
           <td>{{ item.uploaded_by }}</td>
           <td><time datetime="{{ item.row.created_at|date:'c' }}">{{ item.row.created_at|date:"j M Y, H:i" }}</time></td>

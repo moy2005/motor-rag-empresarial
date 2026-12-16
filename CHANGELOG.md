@@ -23,10 +23,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Word con páginas reales y coordenadas: LibreOffice lo convierte a PDF antes de leerlo.
 - OCR en español con Tesseract para las páginas escaneadas, con la posición de cada línea.
 - La imagen de producción descarga y comprueba el tokenizador al construirse.
+- Avance en vivo en la página del documento: etapa, paso y página que se está leyendo, por WebSocket. Al terminar, la página se actualiza sola.
+- Botón «Reintentar» en una versión que no se pudo procesar, por ejemplo cuando se agotó la cuota de IA. Solo para editores y responsables; queda en la bitácora.
+- Historial por etapa de cada trabajo: cuándo empezó y terminó cada intento, y si se completó, falló o se interrumpió.
 
 ### Cambiado
 
 - Al subir una versión, el aviso dice que será la activa cuando termine de procesarse.
+- Con extractor aislado, la web ya no abre los PDF al subirlos: le pide el número de páginas al extractor.
+- Si ninguna versión se pudo procesar, el documento ya no dice que se está procesando.
 
 ## 0.4.0 - 2026-12-15
 

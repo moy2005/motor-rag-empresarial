@@ -25,7 +25,7 @@ from motor_rag.access.api import (
 )
 from motor_rag.identity.api import names_by_id
 from motor_rag.library.application import documents as cases
-from motor_rag.library.domain.documents import DocumentPage
+from motor_rag.library.domain.documents import DocumentPage, VersionStatus
 from motor_rag.library.domain.files import MEGABYTE, FileKind, FileTooLargeError
 from motor_rag.library.infrastructure.storage import key_for
 from motor_rag.library.infrastructure.wiring import ingestion_queue, storage, upload_limits
@@ -77,6 +77,7 @@ def _context(page: DocumentPage, bound: Forms) -> dict[str, Any]:
         "grant_form": GrantForm(departments=_department_choices()),
         "purge_form": PurgeForm(),
         "version_form": forms.Form(),
+        "retry_form": forms.Form(),
     }
     return {
         "page": page,
@@ -106,6 +107,7 @@ def _context(page: DocumentPage, bound: Forms) -> dict[str, Any]:
             for grant in page.grants
         ],
         "has_active": any(version.is_active for version in page.versions),
+        "processing": any(version.status == VersionStatus.PROCESSING for version in page.versions),
         "visibility_choices": VISIBILITY_CHOICES,
         "department_choices": [("", "Ninguno"), *_department_choices()],
         "max_megabytes": limits.max_bytes // MEGABYTE,
@@ -207,6 +209,25 @@ def new_version(request: HttpRequest, document_id: UUID) -> HttpResponse:
             return go(request, _url(document_id))
     status = 413 if getattr(request, TOO_LARGE, False) else 422
     return _show(request, actor, document_id, {"version_form": form}, status=status)
+
+
+@login_required
+@never_cache
+@require_POST
+def retry(request: HttpRequest, document_id: UUID, number: int) -> HttpResponse:
+    def run(actor: AccessScope, _data: dict[str, Any]) -> str:
+        cases.retry_version(
+            actor,
+            document_id,
+            number,
+            now=timezone.now(),
+            ip=client_ip(request),
+            library=library,
+            queue=ingestion_queue(),
+        )
+        return f"Se volverá a procesar la versión {number}."
+
+    return _act(request, document_id, forms.Form(request.POST), "retry_form", run)
 
 
 @login_required

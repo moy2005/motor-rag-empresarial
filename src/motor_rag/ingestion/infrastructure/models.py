@@ -5,7 +5,7 @@ from django.db import models
 from django.db.models import Q
 
 from motor_rag.ai.api import DIMENSIONS
-from motor_rag.ingestion.domain.jobs import OPEN_STAGES, ErrorCode, Stage
+from motor_rag.ingestion.domain.jobs import OPEN_STAGES, ErrorCode, RunStatus, Stage
 from motor_rag.ingestion.infrastructure.vector import VectorField
 from motor_rag.shared.domain.ids import uuid7
 
@@ -216,3 +216,36 @@ class ChunkEmbedding(models.Model):
 
     def __str__(self) -> str:
         return f"{self.chunk_id}:{self.embedding_model_id}"
+
+
+class IngestionStageRun(models.Model):
+    """Un intento de un trabajo en una etapa: cuánto tardó y cómo terminó. Lo escribe el worker;
+    se ve si se ve su trabajo. La base lo borra con su trabajo."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    job = models.ForeignKey(IngestionJob, on_delete=models.DO_NOTHING, related_name="+")
+    stage = models.CharField(max_length=12, choices=[(s.value, s.value) for s in Stage])
+    attempt = models.PositiveSmallIntegerField()
+    status = models.CharField(
+        max_length=12,
+        choices=[(s.value, s.value) for s in RunStatus],
+        default=RunStatus.RUNNING.value,
+    )
+    error_code = models.CharField(
+        max_length=24, blank=True, default="", choices=[(c.value, c.value) for c in ErrorCode]
+    )
+    started_at = models.DateTimeField()
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "ingestion_stage_run"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint("job", "stage", "attempt", name="ingestion_stage_run_unique"),
+            models.CheckConstraint(
+                condition=Q(finished_at__isnull=True) | Q(finished_at__gte=models.F("started_at")),
+                name="ingestion_stage_run_times",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.job_id}:{self.stage}#{self.attempt}"

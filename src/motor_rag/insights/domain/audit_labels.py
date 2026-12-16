@@ -24,6 +24,7 @@ LABELS: dict[str, str] = {
     "access.department_created": "Creó un departamento",
     "library.document_uploaded": "Subió un documento",
     "library.version_uploaded": "Subió una versión nueva",
+    "library.version_retried": "Reintentó procesar una versión",
     "library.document_renamed": "Cambió el título de un documento",
     "library.tags_changed": "Cambió las etiquetas de un documento",
     "library.visibility_changed": "Cambió quién puede leer un documento",

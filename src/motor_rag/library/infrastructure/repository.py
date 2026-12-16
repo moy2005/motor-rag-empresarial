@@ -300,6 +300,23 @@ class DjangoLibrary:
         )
         return number, version.id
 
+    def retry_version(self, document_id: UUID, version_number: int) -> UUID | None:
+        version = (
+            DocumentVersion.objects.select_for_update()
+            .filter(
+                document_id=document_id,
+                version_number=version_number,
+                status=VersionStatus.FAILED.value,
+            )
+            .first()
+        )
+        if version is None:
+            return None
+        DocumentVersion.objects.filter(id=version.id).update(
+            status=VersionStatus.PROCESSING.value, status_detail=""
+        )
+        return version.id
+
     def rename(self, document_id: UUID, title: str) -> None:
         Document.objects.filter(id=document_id).update(title=title)
 

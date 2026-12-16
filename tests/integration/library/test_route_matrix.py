@@ -47,6 +47,7 @@ ROUTES: dict[str, tuple[str, Data]] = {
     "archive": ("post", dict),
     "restore": ("post", dict),
     "purge": ("post", lambda: {"confirm": "on"}),
+    "retry": ("post", dict),
 }
 
 # Quién intenta entrar: (correo, departamento, rol en él, rol de plataforma).
@@ -112,6 +113,7 @@ def url(name: str, document_id: uuid.UUID, grant_id: uuid.UUID) -> str:
         "archive": f"{base}archivar/",
         "restore": f"{base}restaurar/",
         "purge": f"{base}eliminar/",
+        "retry": f"{base}versiones/1/reintentar/",
     }[name]
 
 

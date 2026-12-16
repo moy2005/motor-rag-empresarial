@@ -2,9 +2,8 @@
 
 import hashlib
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
-
-import pypdfium2
 
 from motor_rag.library.application.ports import IncomingFile
 from motor_rag.library.domain.files import (
@@ -21,13 +20,14 @@ from motor_rag.library.domain.files import (
     check_size,
     expected_kind,
 )
+from motor_rag.library.infrastructure.pdf_pages import PdfPageCounter
+from motor_rag.library.infrastructure.wiring import pdf_pages
 
 PDF_MAGIC = b"%PDF-"
 ZIP_MAGIC = b"PK\x03\x04"
 # Contenedor OLE: así se guardan los Office cifrados con contraseña y los .doc antiguos.
 OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 DOCX_REQUIRED = frozenset({"[Content_Types].xml", "word/document.xml"})
-PDFIUM_PASSWORD_ERROR = 4
 
 
 def _sha256(path: Path) -> str:
@@ -50,17 +50,8 @@ def _sniff(head: bytes) -> FileKind | None:
     return None
 
 
-def _pdf_pages(path: Path, limits: UploadLimits) -> int:
-    try:
-        document = pypdfium2.PdfDocument(path)
-    except pypdfium2.PdfiumError as error:
-        if getattr(error, "err_code", None) == PDFIUM_PASSWORD_ERROR:
-            raise EncryptedFileError from error
-        raise CorruptFileError from error
-    try:
-        pages = len(document)
-    finally:
-        document.close()
+def _pdf_pages(path: Path, limits: UploadLimits, counter: PdfPageCounter) -> int:
+    pages = counter.count(path)
     if pages == 0:
         raise CorruptFileError
     if pages > limits.max_pdf_pages:
@@ -96,6 +87,9 @@ def _check_markdown(path: Path) -> None:
 
 
 class ContentInspector:
+    def __init__(self, pdf_pages: Callable[[], PdfPageCounter] = pdf_pages) -> None:
+        self._pdf_pages = pdf_pages
+
     def inspect(self, incoming: IncomingFile, limits: UploadLimits) -> FileFacts:
         expected = expected_kind(incoming.filename)
         size = incoming.path.stat().st_size
@@ -111,7 +105,7 @@ class ContentInspector:
             raise ExtensionMismatchError
         pages = None
         if actual is FileKind.PDF:
-            pages = _pdf_pages(incoming.path, limits)
+            pages = _pdf_pages(incoming.path, limits, self._pdf_pages())
         elif actual is FileKind.DOCX:
             _check_docx(incoming.path, size, limits)
         else:

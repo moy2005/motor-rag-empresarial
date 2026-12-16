@@ -20,7 +20,7 @@ from motor_rag.library.domain.files import (
     UnsupportedFileError,
     UploadLimits,
 )
-from motor_rag.library.infrastructure import inspection
+from motor_rag.library.infrastructure import pdf_pages
 from motor_rag.library.infrastructure.inspection import OLE_MAGIC, ContentInspector
 
 LIMITS = UploadLimits(max_bytes=5 * MEGABYTE)
@@ -103,10 +103,10 @@ def test_password_protected_pdf_is_encrypted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def locked(*_args: object) -> None:
-        raise pypdfium2.PdfiumError("password", err_code=inspection.PDFIUM_PASSWORD_ERROR)
+        raise pypdfium2.PdfiumError("password", err_code=pdf_pages.PDFIUM_PASSWORD_ERROR)
 
     data = pdf_bytes()
-    monkeypatch.setattr(f"{inspection.__name__}.pypdfium2.PdfDocument", locked)
+    monkeypatch.setattr(f"{pdf_pages.__name__}.pypdfium2.PdfDocument", locked)
     with pytest.raises(EncryptedFileError):
         check(tmp_path, "secreto.pdf", data)
 

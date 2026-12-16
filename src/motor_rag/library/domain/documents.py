@@ -54,6 +54,7 @@ class NotArchivedError(DomainError):
 class Actions:
     DOCUMENT_UPLOADED = "library.document_uploaded"
     VERSION_UPLOADED = "library.version_uploaded"
+    VERSION_RETRIED = "library.version_retried"
     DOCUMENT_RENAMED = "library.document_renamed"
     TAGS_CHANGED = "library.tags_changed"
     VISIBILITY_CHANGED = "library.visibility_changed"

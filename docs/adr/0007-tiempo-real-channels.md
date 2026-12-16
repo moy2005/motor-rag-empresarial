@@ -19,3 +19,5 @@ Django Channels con WebSocket, enviando fragmentos HTML. Redis como capa de cana
 
 - Validar `Origin` y permisos en la conexión y en cada mensaje.
 - La generación se cancela si la persona se desconecta.
+- El worker avisa por la capa de canales que algo cambió, sin datos: cada conexión vuelve a consultar con los permisos de su persona. Por eso el aviso del worker solo llega a la web si comparten Redis; sin él, la página muestra «Procesando» y se actualiza al recargar.
+- La extensión WebSocket de HTMX (`htmx-ext-ws`) se aloja en el proyecto, como HTMX.

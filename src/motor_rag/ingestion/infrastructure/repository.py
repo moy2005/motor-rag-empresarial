@@ -16,10 +16,13 @@ from motor_rag.ingestion.domain.jobs import (
     OPEN_STAGES,
     Claim,
     ErrorCode,
+    JobProgress,
+    RunStatus,
     Stage,
     check_transition,
 )
 from motor_rag.ingestion.domain.pages import ExtractedPage
+from motor_rag.ingestion.infrastructure.live import announce
 from motor_rag.ingestion.infrastructure.models import (
     Chunk,
     ChunkEmbedding,
@@ -27,6 +30,7 @@ from motor_rag.ingestion.infrastructure.models import (
     ChunkRegion,
     EmbeddingModel,
     IngestionJob,
+    IngestionStageRun,
     Page,
 )
 
@@ -51,20 +55,27 @@ class DjangoJobStore:
             return None
         if job.stage != Stage.QUEUED:
             check_transition(Stage(job.stage), Stage.QUEUED)
+            _close_runs(job.id, RunStatus.INTERRUPTED, now)
         job.stage = check_transition(Stage.QUEUED, Stage.VALIDATING)
         job.attempts += 1
         job.lease_until = lease_until
         job.started_at = job.started_at or now
         job.save(update_fields=["stage", "attempts", "lease_until", "started_at", "updated_at"])
+        _open_run(job.id, Stage.VALIDATING, job.attempts, now)
+        announce([job.id])
         return Claim(job_id=job.id, version_id=job.version_id, attempts=job.attempts)
 
-    def _move(self, job_id: UUID, stage: Stage, **fields: object) -> None:
+    def _move(self, job_id: UUID, stage: Stage, **fields: object) -> int:
         job = IngestionJob.objects.select_for_update().get(id=job_id)
         check_transition(Stage(job.stage), stage)
         IngestionJob.objects.filter(id=job_id).update(stage=stage.value, **fields)
+        announce([job_id])
+        return job.attempts
 
     def advance(self, job_id: UUID, stage: Stage, now: datetime, lease_until: datetime) -> None:
-        self._move(job_id, stage, lease_until=lease_until, updated_at=now)
+        attempt = self._move(job_id, stage, lease_until=lease_until, updated_at=now)
+        _close_runs(job_id, RunStatus.DONE, now)
+        _open_run(job_id, stage, attempt, now)
 
     def progress(
         self, job_id: UUID, done: int, total: int | None, now: datetime, lease_until: datetime
@@ -72,6 +83,7 @@ class DjangoJobStore:
         IngestionJob.objects.filter(id=job_id).update(
             pages_done=done, pages_total=total, lease_until=lease_until, updated_at=now
         )
+        announce([job_id])
 
     def renew(self, job_id: UUID, now: datetime, lease_until: datetime) -> None:
         IngestionJob.objects.filter(id=job_id, stage__in=OPEN_STAGES).update(
@@ -82,11 +94,15 @@ class DjangoJobStore:
         IngestionJob.objects.filter(id=job_id, stage__in=OPEN_STAGES).update(
             stage=Stage.QUEUED.value, lease_until=None, updated_at=now
         )
+        _close_runs(job_id, RunStatus.INTERRUPTED, now)
+        announce([job_id])
 
     def finish(self, job_id: UUID, now: datetime) -> None:
         self._move(job_id, Stage.INDEXED, lease_until=None, finished_at=now, updated_at=now)
+        _close_runs(job_id, RunStatus.DONE, now)
 
     def fail(self, job_id: UUID, code: ErrorCode, now: datetime) -> None:
+        _close_runs(job_id, RunStatus.FAILED, now, code)
         self._move(
             job_id,
             Stage.FAILED,
@@ -107,7 +123,40 @@ class DjangoJobStore:
         IngestionJob.objects.filter(id__in=ids).update(
             stage=Stage.QUEUED.value, lease_until=None, updated_at=now
         )
+        IngestionStageRun.objects.filter(job_id__in=ids, status=RunStatus.RUNNING).update(
+            status=RunStatus.INTERRUPTED.value, finished_at=now
+        )
+        announce(ids)
         return ids
+
+
+class DjangoProgress:
+    def open_for_document(self, document_id: UUID) -> list[JobProgress]:
+        rows = (
+            IngestionJob.objects.filter(version__document_id=document_id, stage__in=OPEN_STAGES)
+            .order_by("-version__version_number")
+            .values_list("version__version_number", "stage", "pages_done", "pages_total")
+        )
+        return [
+            JobProgress(
+                version_number=number, stage=Stage(stage), pages_done=done, pages_total=total
+            )
+            for number, stage, done, total in rows
+        ]
+
+
+def _open_run(job_id: UUID, stage: Stage, attempt: int, now: datetime) -> None:
+    IngestionStageRun.objects.get_or_create(
+        job_id=job_id, stage=stage.value, attempt=attempt, defaults={"started_at": now}
+    )
+
+
+def _close_runs(
+    job_id: UUID, status: RunStatus, now: datetime, code: ErrorCode | None = None
+) -> None:
+    IngestionStageRun.objects.filter(job_id=job_id, status=RunStatus.RUNNING).update(
+        status=status.value, finished_at=now, error_code=code.value if code else ""
+    )
 
 
 class DjangoPageStore:

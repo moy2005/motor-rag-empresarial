@@ -7,7 +7,7 @@ from uuid import UUID
 
 from motor_rag.ai.api import EmbeddingModel
 from motor_rag.ingestion.domain.chunking import Chunk, ChunkingProfile, Region
-from motor_rag.ingestion.domain.jobs import Claim, ErrorCode, Stage
+from motor_rag.ingestion.domain.jobs import Claim, ErrorCode, JobProgress, Stage
 from motor_rag.ingestion.domain.pages import ExtractedPage
 from motor_rag.library.api import FileKind, VersionFile
 
@@ -96,6 +96,13 @@ class Versions(Protocol):
 class Extractor(Protocol):
     def extract(self, source: BinaryIO, kind: FileKind) -> Iterator[ExtractedPage]:
         """Lanza `IngestionError` si el archivo no se puede leer."""
+
+
+class ProgressReader(Protocol):
+    def open_for_document(self, document_id: UUID) -> list[JobProgress]:
+        """Trabajos abiertos de las versiones del documento, la más nueva primero. Con RLS:
+        solo los que la persona ve."""
+        ...
 
 
 class Dispatcher(Protocol):

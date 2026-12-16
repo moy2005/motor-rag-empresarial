@@ -79,7 +79,21 @@ services:
 
   web:
     <<: *app
+    environment:
+      <<: *app-env
+      # Al subir, la web le pide al extractor las páginas de un PDF en vez de abrirlo (ADR 0017).
+      EXTRACTOR_URL: http://extractor:8001
     command: ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--reload", "--lifespan", "off"]
+    networks: [default, extraction]
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      extractor:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

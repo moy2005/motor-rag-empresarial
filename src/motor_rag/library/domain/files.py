@@ -75,6 +75,14 @@ class InvalidFileError(DomainError):
     status = 422
 
 
+class InspectionUnavailableError(DomainError):
+    """El extractor aislado no respondió: el archivo no se revisó y no se guarda."""
+
+    code = "inspection_unavailable"
+    title = "No se pudo revisar el archivo en este momento. Intenta de nuevo en unos minutos."
+    status = 503
+
+
 class UnsupportedFileError(InvalidFileError):
     code = "unsupported_file"
     title = "Solo se aceptan archivos PDF, Word (.docx) y Markdown (.md)."
