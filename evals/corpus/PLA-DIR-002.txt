@@ -1,0 +1,28 @@
++++
+codigo = "PLA-DIR-002"
+titulo = "Plan estratégico 2027-2029"
+departamento = "dir"
+visibilidad = "department"
+formato = "docx"
+sube = "diana"
++++
+# Plan estratégico 2027-2029 PLA-DIR-002
+
+## Visión
+
+Ser la distribuidora de materiales de construcción con la mejor experiencia de entrega en el centro del país.
+
+## Objetivos
+
+- Llegar a 650 millones de pesos de ventas anuales en 2029.
+- Reducir el tiempo promedio de entrega a menos de 24 horas en zonas metropolitanas.
+- Lograr una exactitud de inventario de 99 por ciento.
+- Bajar la rotación de personal de almacén a menos de 20 por ciento anual.
+
+## Iniciativas
+
+La venta en línea para clientes constructores será la iniciativa principal de 2027. En 2028 se abrirá el centro de distribución de Querétaro.
+
+## Seguimiento
+
+La Dirección General revisa los indicadores del plan cada trimestre con todas las direcciones de área.

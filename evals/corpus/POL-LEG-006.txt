@@ -1,0 +1,31 @@
++++
+codigo = "POL-LEG-006"
+titulo = "Política anticorrupción, regalos y atenciones"
+departamento = "legal"
+visibilidad = "organization"
+formato = "pdf"
+sube = "laura"
++++
+# Política anticorrupción POL-LEG-006
+
+## 1. Tolerancia cero
+
+Está prohibido ofrecer, prometer, dar, pedir o aceptar sobornos, directa o indirectamente, a servidores públicos o a particulares.
+
+## 2. Regalos y atenciones
+
+Se pueden aceptar regalos promocionales con un valor menor a 1,000 pesos, como plumas, agendas o tazas. Cualquier regalo de mayor valor se rechaza con amabilidad o se entrega a Legal para su rifa entre el personal.
+
+Nunca se aceptan regalos en efectivo, tarjetas de regalo ni viajes pagados por proveedores.
+
+## 3. Trato con autoridades
+
+En visitas de inspección de cualquier autoridad, siempre deben estar presentes dos personas de la empresa y se avisa a Legal el mismo día.
+
+## 4. Donativos
+
+Los donativos solo se hacen a instituciones autorizadas por el SAT y con aprobación del Comité de Ética. Están prohibidos los donativos a partidos o campañas políticas.
+
+## 5. Reporte
+
+Cualquier sospecha de corrupción se reporta en la Línea Ética. Ocultar un caso conocido también es una falta.

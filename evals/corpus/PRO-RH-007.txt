@@ -1,0 +1,29 @@
++++
+codigo = "PRO-RH-007"
+titulo = "Procedimiento de reclutamiento y selección"
+departamento = "rh"
+visibilidad = "department"
+formato = "docx"
+sube = "rosa"
++++
+# Procedimiento de reclutamiento y selección PRO-RH-007
+
+## Requisición de personal
+
+La persona responsable del área llena el formato RH-02 de requisición de personal y lo envía a Recursos Humanos con la autorización de su Dirección. Sin requisición autorizada no se publica ninguna vacante.
+
+## Publicación
+
+Las vacantes se publican primero de forma interna durante 5 días hábiles. Si nadie del personal cumple el perfil, se publican en bolsas de trabajo externas.
+
+## Entrevistas
+
+Cada candidatura pasa por una entrevista con Recursos Humanos y otra con la persona responsable del área. Para puestos de nivel N4 o superior se agrega una entrevista con la Dirección.
+
+## Referencias y antecedentes
+
+Recursos Humanos verifica al menos dos referencias laborales. No se solicitan cartas de antecedentes no penales salvo para puestos de manejo de valores o de seguridad.
+
+## Oferta
+
+La oferta se hace por escrito con el sueldo dentro del tabulador vigente. La persona candidata tiene 3 días hábiles para aceptarla.

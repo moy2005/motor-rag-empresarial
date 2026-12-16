@@ -11,7 +11,7 @@ from motor_rag.access.domain.policy import (
     ReadFilter,
 )
 from motor_rag.access.domain.roles import DepartmentRole, Visibility
-from motor_rag.access.infrastructure.models import Department
+from motor_rag.access.infrastructure.models import Department, Membership
 from motor_rag.access.infrastructure.organization import DjangoOrganization
 from motor_rag.access.infrastructure.rls import acting_as
 
@@ -27,6 +27,8 @@ __all__ = [
     "active_departments",
     "active_person_by_email",
     "department_names",
+    "ensure_department",
+    "ensure_role",
     "scope_for",
 ]
 
@@ -52,3 +54,16 @@ def active_departments() -> list[tuple[UUID, str]]:
 def active_person_by_email(email: str) -> UUID | None:
     """La persona activa con ese correo, o `None`."""
     return _organization.active_person_by_email(email)
+
+
+def ensure_department(name: str, slug: str) -> tuple[UUID, bool]:
+    """Para cargar datos de prueba: el departamento con ese identificador y si es nuevo."""
+    department, created = Department.objects.get_or_create(slug=slug, defaults={"name": name})
+    return department.id, created
+
+
+def ensure_role(user_id: UUID, department_id: UUID, role: DepartmentRole) -> None:
+    """Para cargar datos de prueba: deja a la persona con ese rol en el departamento."""
+    Membership.objects.update_or_create(
+        user_id=user_id, department_id=department_id, defaults={"role": role.value}
+    )

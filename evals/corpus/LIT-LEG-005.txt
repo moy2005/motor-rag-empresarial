@@ -1,0 +1,20 @@
++++
+codigo = "LIT-LEG-005"
+titulo = "Estado de litigios laborales 2026"
+departamento = "legal"
+visibilidad = "restricted"
+formato = "pdf"
+sube = "laura"
+compartir = ["diana"]
++++
+# Estado de litigios laborales 2026 LIT-LEG-005
+
+Documento confidencial y privilegiado. Corte al 30 de noviembre de 2026.
+
+| Expediente | Asunto | Contingencia estimada | Estado |
+|---|---|---|---|
+| JL-1187/2025 | Despido de supervisor de almacén | 420,000 pesos | Audiencia en enero 2027 |
+| JL-0342/2026 | Pago de horas extra | 185,000 pesos | Propuesta de convenio |
+| JL-0915/2026 | Reinstalación de analista | 610,000 pesos | En pruebas |
+
+La contingencia total estimada es de 1,215,000 pesos. Se recomienda provisionar el 60 por ciento en el cierre de diciembre.

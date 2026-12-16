@@ -1,0 +1,29 @@
++++
+codigo = "POL-TI-003"
+titulo = "Política de uso aceptable de recursos tecnológicos"
+departamento = "ti"
+visibilidad = "organization"
+formato = "docx"
+sube = "tomas"
++++
+# Política de uso aceptable POL-TI-003
+
+## Uso personal limitado
+
+Se permite un uso personal razonable del correo y de internet, siempre que no afecte el trabajo ni ponga en riesgo la seguridad.
+
+## Software
+
+Solo se instala software autorizado por Tecnología. Las peticiones de software nuevo se hacen por la mesa de ayuda y Tecnología revisa la licencia y la seguridad en 5 días hábiles.
+
+## Inteligencia artificial
+
+Está prohibido pegar información confidencial, de clientes o de personal en herramientas públicas de inteligencia artificial. Solo se usan las herramientas aprobadas por Tecnología.
+
+## Memorias USB
+
+Los puertos USB de almacenamiento están bloqueados. Para compartir archivos se usa la carpeta compartida institucional.
+
+## Monitoreo
+
+La empresa puede revisar el uso de sus equipos y cuentas cuando haya un incidente de seguridad, con autorización de Legal.

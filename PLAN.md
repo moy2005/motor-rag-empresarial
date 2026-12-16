@@ -159,7 +159,7 @@ Versiones comprobadas en PyPI y npm el 14/12/2026; se fijan con lockfile en la f
 | `ai` | Puertos y adaptadores de modelos | `shared` |
 | `retrieval` | Búsqueda híbrida autorizada | `access`, `library`, `ingestion`, `ai` |
 | `chat` | Conversaciones, generación, citas | `retrieval`, `ai` |
-| `evaluation` | Calidad del RAG | `retrieval`, `chat` |
+| `evaluation` | Calidad del RAG | `retrieval`, `chat`; para cargar el corpus ficticio, las API de `identity`, `access` y `library` |
 
 `insights` (paneles) solo lee de los demás módulos. Ninguno depende de él.
 

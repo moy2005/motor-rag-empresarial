@@ -1,0 +1,25 @@
++++
+codigo = "POL-DIR-003"
+titulo = "Política de calidad"
+departamento = "dir"
+visibilidad = "organization"
+formato = "pdf"
+sube = "diana"
++++
+# Política de calidad POL-DIR-003
+
+En Arcilla Soluciones nos comprometemos a entregar los materiales correctos, completos y a tiempo, cumpliendo los requisitos de nuestros clientes y la legislación aplicable, y a mejorar de forma continua nuestros procesos.
+
+## Objetivos de calidad
+
+- Entregas a tiempo y completas: al menos 95 por ciento cada mes.
+- Quejas de clientes atendidas en menos de 48 horas.
+- Satisfacción de clientes de al menos 8.5 en la encuesta anual.
+
+## Sistema de gestión
+
+El sistema de gestión de calidad sigue la norma ISO 9001:2015. La auditoría externa de recertificación es cada tres años; la próxima será en mayo de 2027.
+
+## Responsabilidad
+
+Cada área es responsable de la calidad de su proceso. La Coordinación de Calidad mide los indicadores y los presenta a la Dirección cada mes.

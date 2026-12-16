@@ -1,0 +1,21 @@
++++
+codigo = "COM-DIR-004"
+titulo = "Comunicado sobre la reorganización de áreas"
+departamento = "dir"
+visibilidad = "organization"
+formato = "markdown"
+sube = "diana"
++++
+# Comunicado sobre la reorganización de áreas COM-DIR-004
+
+A todo el personal:
+
+A partir del 1 de enero de 2027, el área de Compras dejará de depender de Finanzas y se integrará a la Dirección de Operaciones. El objetivo es acercar las compras a la planeación del almacén.
+
+La Coordinación de Calidad pasará a reportar directamente a la Dirección General.
+
+Las extensiones telefónicas, los correos y las ubicaciones de las personas no cambian. Los flujos de aprobación de compras se actualizarán en el portal la última semana de diciembre.
+
+Para cualquier duda, acércate a tu responsable o a Recursos Humanos.
+
+Atentamente, Diana Ledesma, Dirección General.

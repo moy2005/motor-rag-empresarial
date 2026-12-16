@@ -1,0 +1,33 @@
++++
+codigo = "POL-TI-001"
+titulo = "Política de contraseñas y control de acceso"
+departamento = "ti"
+visibilidad = "organization"
+formato = "pdf"
+sube = "tomas"
++++
+# Política de contraseñas y control de acceso POL-TI-001
+
+## 1. Contraseñas
+
+Las contraseñas tienen al menos 14 caracteres. Se recomienda usar una frase fácil de recordar. No se exige cambiarlas periódicamente, pero sí de inmediato si hay sospecha de que alguien más la conoce.
+
+## 2. Verificación en dos pasos
+
+La verificación en dos pasos es obligatoria para el correo, la VPN y todos los sistemas que guarden información de clientes o de personal.
+
+## 3. Bloqueo de cuenta
+
+Después de 5 intentos fallidos la cuenta se bloquea durante 15 minutos. Para desbloquearla antes, se abre un ticket en la mesa de ayuda.
+<<<página>>>
+## 4. Gestor de contraseñas
+
+La empresa ofrece un gestor de contraseñas institucional. Está prohibido guardar contraseñas en hojas de cálculo, notas adhesivas o en el navegador de equipos compartidos.
+
+## 5. Altas y bajas
+
+Recursos Humanos avisa a Tecnología de cada baja de personal. Los accesos se revocan el mismo día de la salida, antes de las 18:00 horas.
+
+## 6. Revisión de accesos
+
+Cada responsable de área revisa cada seis meses quién tiene acceso a los sistemas de su área y confirma o retira los permisos.

@@ -1,0 +1,33 @@
++++
+codigo = "POL-RH-004"
+titulo = "Política de trabajo remoto"
+departamento = "rh"
+visibilidad = "organization"
+formato = "markdown"
+sube = "rosa"
++++
+# Política de trabajo remoto POL-RH-004
+
+## Quién puede trabajar desde casa
+
+El trabajo remoto aplica a puestos cuyas tareas no requieren presencia física. Las áreas de Operaciones de almacén y Mantenimiento quedan excluidas.
+
+## Esquema híbrido
+
+El esquema general es de 3 días en oficina y 2 días remotos por semana. Los días remotos se acuerdan con la persona responsable del área y se registran en el portal de personal. Los martes son día presencial obligatorio para todos.
+
+## Apoyo para gastos
+
+La empresa entrega un apoyo mensual de 600 pesos para internet y energía eléctrica a quien trabaje de forma remota al menos 8 días al mes. El apoyo se paga en la nómina de la segunda quincena.
+
+## Equipo
+
+La empresa presta la computadora portátil y, si se solicita, una silla ergonómica y un monitor. El equipo se registra con una carta responsiva y se devuelve al terminar la relación laboral.
+
+## Horario y desconexión
+
+El horario de trabajo remoto es el mismo que el presencial. Fuera de ese horario nadie está obligado a responder mensajes ni llamadas de trabajo, salvo guardias acordadas por escrito.
+
+## Seguridad de la información
+
+Desde casa solo se trabaja conectado a la VPN de la empresa y nunca en redes públicas abiertas, como las de cafeterías o aeropuertos.

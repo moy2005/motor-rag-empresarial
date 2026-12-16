@@ -1,0 +1,22 @@
++++
+codigo = "FOR-FIN-007"
+titulo = "Instructivo del formato FIN-07 de anticipo"
+departamento = "fin"
+visibilidad = "organization"
+formato = "escaneado"
+sube = "fernando"
++++
+# Instructivo del formato FIN-07
+
+El formato FIN-07 sirve para pedir un anticipo de viáticos.
+
+## Cómo llenarlo
+
+- Escribe tu número de empleado y tu centro de costos.
+- Anota el destino, las fechas de salida y de regreso y el motivo del viaje.
+- Calcula el monto con los topes de la política de viáticos.
+- Firma y recaba la firma de tu responsable.
+
+## Entrega
+
+Entrega el formato firmado en la ventanilla de Tesorería, planta baja, de lunes a jueves de 9:00 a 14:00 horas. El anticipo se deposita en tu cuenta de nómina en 2 días hábiles.

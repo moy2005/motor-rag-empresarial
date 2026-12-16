@@ -1,0 +1,34 @@
++++
+codigo = "PRO-OPS-003"
+titulo = "Mantenimiento preventivo de montacargas"
+departamento = "ops"
+visibilidad = "department"
+formato = "pdf"
+sube = "olga"
++++
+# Mantenimiento preventivo de montacargas PRO-OPS-003
+
+## Revisión diaria
+
+Antes de cada turno, quien opera el montacargas llena la lista de verificación diaria: frenos, claxon, luces, nivel de batería o gas, horquillas y cadenas. Un montacargas con una falla no se usa y se etiqueta como fuera de servicio.
+
+## Programa de mantenimiento
+
+| Frecuencia | Actividad |
+|---|---|
+| Cada 250 horas | Cambio de aceite de motor y revisión de llantas |
+| Cada 500 horas | Cambio de filtros y ajuste de frenos |
+| Cada 1,000 horas | Revisión del sistema hidráulico y de las cadenas |
+| Cada 2,000 horas | Mantenimiento mayor por el taller externo |
+<<<página>>>
+## Montacargas eléctricos
+
+Las baterías se cargan solo en el área de carga ventilada. La carga completa tarda 8 horas y después la batería reposa al menos 30 minutos antes de usarse.
+
+## Registro
+
+Cada servicio se anota en la bitácora del equipo, con la fecha, el horómetro y la firma de quien lo hizo.
+
+## Operadores
+
+Solo opera un montacargas quien tenga la constancia de habilidades DC-3 vigente para ese tipo de equipo.

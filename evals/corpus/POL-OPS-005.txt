@@ -1,0 +1,29 @@
++++
+codigo = "POL-OPS-005"
+titulo = "Política de uso de vehículos utilitarios"
+departamento = "ops"
+visibilidad = "organization"
+formato = "markdown"
+sube = "olga"
++++
+# Política de uso de vehículos utilitarios POL-OPS-005
+
+## Quién puede manejar
+
+Solo manejan vehículos de la empresa las personas con licencia de conducir vigente registrada en Operaciones y que aprobaron el curso de manejo defensivo.
+
+## Uso personal
+
+Los vehículos utilitarios son solo para actividades de trabajo. No se usan en fines de semana sin autorización por escrito de Operaciones.
+
+## Combustible
+
+La carga de combustible se hace únicamente con la tarjeta de combustible asignada a cada unidad. El ticket se entrega semanalmente.
+
+## Multas
+
+Las infracciones de tránsito las paga la persona que conducía, salvo que se deban a una falla mecánica de la unidad.
+
+## Accidentes
+
+En caso de accidente, no se llega a ningún arreglo con terceros: se llama a la aseguradora al número de la póliza en la guantera y se avisa a Operaciones.

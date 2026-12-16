@@ -1,0 +1,30 @@
++++
+codigo = "INC-TI-005"
+titulo = "Informe del incidente de seguridad INC-2041"
+departamento = "ti"
+visibilidad = "restricted"
+formato = "pdf"
+sube = "tomas"
+compartir = ["diana"]
++++
+# Informe del incidente de seguridad INC-2041
+
+Documento restringido.
+
+## Resumen
+
+El 22 de septiembre de 2026, una persona del área Comercial abrió un correo de suplantación que imitaba a un proveedor y escribió su contraseña en una página falsa. La verificación en dos pasos impidió el acceso a su cuenta.
+
+## Cronología
+
+- 09:12 horas: se recibe el correo falso en 14 buzones.
+- 09:31 horas: la persona reporta el correo a la mesa de ayuda.
+- 09:48 horas: Tecnología bloquea el dominio del remitente y elimina el correo de todos los buzones.
+
+## Impacto
+
+No hubo acceso a datos. Se restableció la contraseña de la cuenta afectada.
+
+## Acciones
+
+Se reforzará la capacitación contra suplantación cada trimestre y se activará la etiqueta de correo externo en todos los mensajes que vengan de fuera.

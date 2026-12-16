@@ -4,6 +4,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Agregado
+
+- Corpus de evaluación en `evals/`: una empresa ficticia con 6 departamentos, 12 personas, 40 documentos (PDF con texto, escaneados, Word y Markdown, con tablas y páginas a dos columnas) y 100 preguntas de referencia de seis tipos, cada una con la frase exacta que la respalda.
+- Comando `cargar_corpus`: sube el corpus como lo haría cada persona, con sus permisos. Con `--exportar` solo escribe los archivos.
+- Métricas de evaluación: Recall@10 por documento y por página, MRR, abstención correcta y fugas, por tipo de pregunta.
+
 ## 0.5.0 - 2026-12-16
 
 Fase 5: ingesta.

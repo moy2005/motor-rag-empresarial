@@ -1,0 +1,25 @@
++++
+codigo = "POL-FIN-006"
+titulo = "Política de caja chica"
+departamento = "fin"
+visibilidad = "department"
+formato = "markdown"
+sube = "fernando"
++++
+# Política de caja chica POL-FIN-006
+
+## Monto del fondo
+
+Cada sucursal tiene un fondo fijo de caja chica de 8,000 pesos. Ningún gasto individual pagado con caja chica puede superar 1,000 pesos.
+
+## Usos permitidos
+
+Papelería, artículos de limpieza, transporte local urgente y alimentos para reuniones internas.
+
+## Reposición
+
+La persona custodia del fondo solicita la reposición cuando el saldo baja de 2,000 pesos, con los comprobantes originales.
+
+## Arqueos
+
+Contraloría hace arqueos sorpresa al menos una vez al mes. Un faltante mayor a 200 pesos se reporta a la Dirección de Finanzas.

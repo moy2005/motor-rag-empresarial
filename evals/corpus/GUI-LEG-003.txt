@@ -1,0 +1,31 @@
++++
+codigo = "GUI-LEG-003"
+titulo = "Guía para revisar y firmar contratos"
+departamento = "legal"
+visibilidad = "organization"
+formato = "markdown"
+sube = "laura"
++++
+# Guía para revisar y firmar contratos GUI-LEG-003
+
+## Antes de negociar
+
+Pide a Legal la plantilla del tipo de contrato. Si la contraparte propone su propio contrato, envíalo a Legal antes de comprometer fechas.
+
+## Plazos de revisión
+
+Legal revisa un contrato en 5 días hábiles. Los contratos de más de 5 millones de pesos o con cláusulas de exclusividad tardan hasta 10 días hábiles.
+
+## Quién firma
+
+- Hasta 1 millón de pesos: la Dirección del área.
+- Más de 1 millón de pesos: la Dirección General con apoderado legal.
+- Contratos laborales: Recursos Humanos.
+
+## Firma electrónica
+
+Se acepta la firma electrónica avanzada (e.firma) y las plataformas de firma autorizadas por Legal. No se aceptan firmas escaneadas pegadas como imagen.
+
+## Archivo
+
+El contrato firmado se sube al repositorio de contratos en un máximo de 3 días hábiles.

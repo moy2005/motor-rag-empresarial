@@ -1,0 +1,35 @@
++++
+codigo = "PLA-OPS-004"
+titulo = "Plan de respuesta a emergencias"
+departamento = "ops"
+visibilidad = "organization"
+formato = "pdf"
+sube = "olga"
++++
+# Plan de respuesta a emergencias PLA-OPS-004
+
+## 1. Sismo
+
+Si la alerta sísmica suena, aléjate de ventanas y estantes y dirígete a la zona de menor riesgo más cercana. Si da tiempo, evacua por la ruta señalizada sin correr y sin usar elevadores.
+
+## 2. Incendio
+
+Al detectar fuego, activa la alarma manual más cercana y avisa a la brigada. Solo si el fuego es pequeño y tienes capacitación, usa el extintor; si no, evacua.
+
+## 3. Puntos de reunión
+
+El punto de reunión del edificio Norte es el estacionamiento de visitantes. El del almacén es la explanada junto a la caseta de vigilancia 2.
+<<<página>>>
+## 4. Conteo de personas
+
+Cada brigada de evacuación pasa lista en el punto de reunión. Nadie regresa al edificio hasta que la brigada lo autorice.
+
+## 5. Teléfonos de emergencia
+
+- Emergencias: 911.
+- Caseta de vigilancia: extensión 2000.
+- Coordinación de Protección Civil interna: extensión 2045.
+
+## 6. Simulacros
+
+Se realizan al menos dos simulacros al año, uno de ellos sin previo aviso.

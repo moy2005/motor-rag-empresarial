@@ -1,0 +1,44 @@
++++
+codigo = "GUI-RH-005"
+titulo = "Guía de bienvenida para personal nuevo"
+departamento = "rh"
+visibilidad = "organization"
+formato = "pdf"
+sube = "rosa"
++++
+# Guía de bienvenida GUI-RH-005
+
+Te damos la bienvenida a Arcilla Soluciones. Esta guía resume lo que necesitas en tus primeras semanas.
+
+## Tu primer día
+
+Preséntate a las 9:00 horas en la recepción del edificio Norte con una identificación oficial. Recursos Humanos te entregará tu credencial, tu equipo de cómputo y la carta responsiva para firmar.
+
+## Curso de inducción
+
+El curso de inducción dura dos días y es obligatorio. Incluye el código de conducta, seguridad de la información, protección civil y el recorrido por las instalaciones.
+
+## Periodo de prueba
+
+Los contratos de nuevo ingreso tienen un periodo de prueba de 30 días, o de 180 días para puestos de dirección o de conocimientos técnicos especializados.
+<<<página>>>
+<<<columnas>>>
+## Comedor
+
+El comedor abre de 13:00 a 16:00 horas. La empresa subsidia el 70 por ciento del costo de la comida del día; tú pagas el resto con tu credencial.
+
+## Estacionamiento
+
+El estacionamiento es gratuito para el personal. Los lugares junto a la entrada están reservados para personas con discapacidad y para mujeres embarazadas.
+
+## Credencial perdida
+
+Si pierdes tu credencial, repórtala de inmediato a Seguridad Patrimonial. La reposición cuesta 150 pesos y se descuenta en la siguiente quincena.
+
+## Días de pago
+
+La nómina se paga los días 15 y último de cada mes. Si el día de pago es inhábil, se adelanta al día hábil anterior.
+
+## A quién preguntar
+
+Para dudas sobre nómina escribe a Recursos Humanos; para problemas con tu equipo, abre un ticket en la mesa de ayuda de Tecnología.

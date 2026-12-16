@@ -1,0 +1,31 @@
++++
+codigo = "PRO-RH-003"
+titulo = "Procedimiento de incapacidades médicas"
+departamento = "rh"
+visibilidad = "organization"
+formato = "docx"
+sube = "rosa"
++++
+# Procedimiento de incapacidades médicas PRO-RH-003
+
+## Aviso de ausencia
+
+Si una persona no puede presentarse a trabajar por enfermedad, debe avisar a su responsable directo antes de las 10:00 horas del primer día de ausencia, por teléfono o mensaje.
+
+## Entrega del certificado
+
+El certificado de incapacidad expedido por el IMSS debe entregarse a Recursos Humanos en original o en archivo digital dentro de las 48 horas siguientes a su expedición. Sin ese certificado, la ausencia se registra como falta injustificada.
+
+## Pago durante la incapacidad
+
+Por enfermedad general, el IMSS paga el 60 por ciento del salario a partir del cuarto día. Arcilla Soluciones complementa el 40 por ciento restante durante los primeros 30 días de cada incapacidad, de manera que la persona recibe su salario completo en ese periodo.
+
+Los primeros tres días de una incapacidad por enfermedad general los paga la empresa al 100 por ciento, hasta dos veces por año calendario.
+
+## Riesgo de trabajo
+
+Si la incapacidad se debe a un accidente o enfermedad de trabajo, la persona debe reportarlo además al área de Seguridad e Higiene con el formato RH-11, a más tardar el día hábil siguiente.
+
+## Regreso al trabajo
+
+Al terminar la incapacidad, la persona se presenta con el alta médica. Si su puesto implica manejo de maquinaria, el servicio médico de la empresa debe confirmar que está apta antes de reincorporarse.

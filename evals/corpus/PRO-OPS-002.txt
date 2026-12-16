@@ -1,0 +1,29 @@
++++
+codigo = "PRO-OPS-002"
+titulo = "Procedimiento de recepción de mercancía"
+departamento = "ops"
+visibilidad = "department"
+formato = "docx"
+sube = "olga"
++++
+# Procedimiento de recepción de mercancía PRO-OPS-002
+
+## Citas de descarga
+
+Los proveedores agendan su cita de descarga con al menos 24 horas de anticipación. El horario de recepción es de 7:00 a 15:00 horas, de lunes a sábado.
+
+## Revisión
+
+Al llegar el camión, la persona auxiliar de recepción revisa que los sellos estén intactos y compara la mercancía contra la orden de compra.
+
+## Diferencias
+
+Si faltan piezas o hay daños, se anotan en la remisión del proveedor antes de firmarla y se toman fotografías. La diferencia se reporta a Compras el mismo día.
+
+## Registro
+
+La entrada se registra en el sistema de almacén en menos de 2 horas después de terminar la descarga. Hasta entonces la mercancía no está disponible para venta.
+
+## Rechazos
+
+Se rechaza la mercancía con caducidad menor a 6 meses o con empaque mojado.
