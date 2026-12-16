@@ -105,3 +105,20 @@ def test_expiry_lasts_the_whole_chosen_day() -> None:
     assert expiry_end_of_day(None, today, zone) is None
     with pytest.raises(InvalidExpiryError):
         expiry_end_of_day(date(2026, 12, 14), today, zone)
+
+
+@pytest.mark.parametrize(
+    ("raw", "clean"),
+    [
+        ("..\\..\\windows\\a.pdf", "a.pdf"),
+        ("../../etc/passwd.md", "passwd.md"),
+        ('a"b<c>d|e:f*g?.md', "abcdefg.md"),
+        ("linea\r\nSet-Cookie: x.md", "lineaSet-Cookie x.md"),
+        ("\x00\x1b[31m.md", "[31m.md"),
+        ("", "documento"),
+        ("/", "documento"),
+        ("a" * 300, "a" * 255),
+    ],
+)
+def test_safe_filename_strips_paths_and_controls(raw: str, clean: str) -> None:
+    assert safe_filename(raw) == clean

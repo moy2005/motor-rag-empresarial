@@ -29,7 +29,7 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | ID | Amenaza (STRIDE) | Control | Prueba que lo demuestra | Fase |
 |---|---|---|---|---|
 | A1 | Leer fragmentos de otro departamento (I) | Política única y RLS ([autorización](../arquitectura/autorizacion.md)) | Matriz rol × visibilidad × ruta | 3, 6 |
-| A2 | Probar identificadores ajenos (I) | UUIDv7 y 404 idéntico | Misma respuesta para ajeno e inexistente | 4 |
+| A2 | Probar identificadores ajenos (I) | UUIDv7 y 404 idéntico | `test_route_matrix.py`: cada ruta de documento, con cada intruso, responde igual que con un documento inexistente | 4 |
 | A3 | Ver respuestas viejas tras perder acceso (I) | Revisar acceso al mostrar y al reenviar historial | Revocar y reabrir la conversación | 7 |
 | A4 | Caché compartida entre alcances (I) | Alcance dentro de la clave | Misma pregunta, dos personas | 7 |
 | A5 | Instrucciones ocultas en un documento (T, E) | Contenido delimitado, LLM sin herramientas, salida saneada | Corpus de documentos hostiles | 7 |
@@ -40,14 +40,26 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A10 | CSRF y WebSocket de otro sitio (S, T) | Token CSRF y `Origin` | Conexión con origen ajeno | 3, 5 |
 | A11 | Fuerza bruta (S) | Límite por cuenta e IP; errores uniformes | Intentos repetidos | 3 |
 | A12 | Administrador se concede acceso sin rastro (R, E) | Auditoría inmutable | `UPDATE` y `DELETE` rechazados por la base | 3 |
-| A13 | La deduplicación revela archivos ajenos (I) | Nunca informar la coincidencia | Subir un archivo existente en otro departamento | 4 |
+| A13 | La deduplicación revela archivos ajenos (I) | Nunca informar la coincidencia | `test_security.py`: misma respuesta, página y bitácora que con un archivo nuevo | 4 |
+| A18 | Un archivo descargado ejecuta código en el navegador (E) | Solo PDF, DOCX y Markdown validados por contenido; descarga como adjunto, `nosniff` y CSP `sandbox` | `test_security.py`: Markdown con `<script>`, HTML disfrazado de PDF | 4 |
+| A19 | Nombre de archivo que rompe rutas o encabezados (T) | Solo el nombre, sin rutas ni caracteres de control; el almacén usa el hash | `test_safe_filename_strips_paths_and_controls` y descarga con nombre hostil | 4 |
 | A14 | Contenido en logs o errores (I) | Enmascarado central | Buscar textos señuelo en los logs | 1, 9 |
 | A15 | Agotar la cuota de IA (D) | Cuota por usuario y global | Superar la cuota | 7 |
 | A16 | Secretos publicados en GitHub (I) | Gitleaks en pre-commit y CI | Secreto de prueba bloqueado | 1 |
 | A17 | Dependencia comprometida (T) | Lockfile con hashes y análisis | CI | 1 |
 
+## Revisión de la fase 4
+
+Se revisaron las 14 rutas de la biblioteca con cinco tipos de intruso: lector y responsable de otro departamento, administración, auditoría y lector del mismo departamento ante un documento restringido.
+
+- **Corregido:** un formulario inválido enviado a un documento ajeno o inexistente respondía 500 en vez de 404. No revelaba nada, porque ambos casos fallaban igual, pero era un error del servidor. Ahora responde 404 en los dos casos.
+- **Sin hallazgos:** inyección en la búsqueda (consultas parametrizadas y largo máximo), redirecciones abiertas (todas internas), CSRF (cada formulario y la subida con progreso llevan el token), acciones por lote (cada documento pasa por la misma regla) y caché de descargas (`private, no-store`).
+- **Pendiente con fase asignada:** pypdfium2 analiza PDF dentro del proceso web hasta que exista el contenedor de extracción (A8, fase 5). Antivirus, fase 9.
+
 ## Riesgos aceptados
 
 - Quien puede leer un documento puede copiarlo. No se intenta impedirlo; se registra el acceso.
 - En el plan gratuito, fragmentos y preguntas pasan por Cloudflare y los datos residen en Neon. Solo se permiten documentos no confidenciales.
+- Sin JavaScript, una petición puede traer hasta 20 archivos de 50 MB (1 GB) a disco temporal antes de validarse. Solo editores y responsables pueden subir; el límite por persona llega en la fase 9.
+- El formulario de compartir dice si un correo tiene cuenta activa. Solo lo puede usar el responsable de un departamento, para compartir con alguien de la organización.
 - El extractor de la fase gratuita en línea no tiene contenedor propio: se compensa con límites estrictos, proceso separado y solo PDF con texto y Markdown.
