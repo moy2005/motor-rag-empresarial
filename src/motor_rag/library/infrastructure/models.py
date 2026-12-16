@@ -3,6 +3,7 @@ from typing import ClassVar
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower
 
 from motor_rag.access.api import Visibility
 from motor_rag.library.domain.files import FileKind
@@ -17,6 +18,9 @@ class FileBlob(models.Model):
     size_bytes = models.BigIntegerField()
     mime_type = models.CharField(max_length=120)
     page_count = models.PositiveIntegerField(null=True, blank=True)
+    # Cuántas versiones lo usan, de cualquier departamento. Lo mantiene un trigger porque
+    # RLS oculta las versiones ajenas y contarlas desde la aplicación daría menos.
+    version_count = models.PositiveIntegerField(default=0, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -141,3 +145,33 @@ class DocumentGrant(models.Model):
 
     def __str__(self) -> str:
         return f"acceso a {self.document_id}"
+
+
+class Tag(models.Model):
+    """Etiqueta compartida por toda la organización. Solo un nombre: no es contenido."""
+
+    name = models.CharField(max_length=40)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "tag"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(Lower("name"), name="tag_name_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class DocumentTag(models.Model):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="+")
+    tag = models.ForeignKey(Tag, on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        db_table = "document_tag"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint("document", "tag", name="document_tag_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.document_id}:{self.tag_id}"

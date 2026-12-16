@@ -14,6 +14,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Row-Level Security en documentos y versiones: la base solo deja ver lo legible o lo que la persona administra, y solo editores y responsables crean documentos.
 - La bitácora registra cada subida, sin el título ni el contenido.
 - ADR 0014: almacenamiento de archivos (disco local; Cloudinary en línea) y validación.
+- Página de cada documento con sus datos, versiones y accesos.
+- Versiones: el editor sube una nueva y queda activa; las anteriores se conservan. En la fase 5 se activará al terminar de procesarse.
+- Título y etiquetas editables por editores y responsables.
+- Responsables: cambiar quién lo puede leer y compartir con una persona o un departamento hasta una fecha. Al vencer, el acceso deja de funcionar al instante, también en la base.
+- Archivar, restaurar y eliminar para siempre (solo documentos archivados, con confirmación). Un archivo se borra del almacén solo si ningún otro documento lo usa, de cualquier departamento.
+- Vista de archivados para responsables.
+- Cada acción queda en la bitácora con nombres legibles.
 
 ## 0.3.0 - 2026-12-15
 

@@ -79,9 +79,10 @@ class _Names:
             person = _uuid(record.metadata.get("user_id", ""))
             if person:
                 people.add(person)
-            department = _uuid(record.metadata.get("department_id", ""))
-            if department:
-                departments.add(department)
+            for key in ("department_id", "to_department_id"):
+                department = _uuid(record.metadata.get(key, ""))
+                if department:
+                    departments.add(department)
         self.people = names_by_id(people)
         self.departments = department_names(departments)
 
@@ -110,7 +111,11 @@ class _Names:
         return self.departments.get(department_id, str(value)) if department_id else str(value)
 
     def details(self, record: AuditRecord) -> list[tuple[str, str]]:
-        resolvers = {"user_id": self.person, "department_id": self.department}
+        resolvers = {
+            "user_id": self.person,
+            "department_id": self.department,
+            "to_department_id": self.department,
+        }
         return [
             (detail_key(key), resolvers.get(key, detail_value)(value))
             for key, value in sorted(record.metadata.items())

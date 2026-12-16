@@ -2,90 +2,32 @@ import io
 import zipfile
 from pathlib import Path
 
-import pypdfium2
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import DatabaseError, transaction
 from django.test import Client
-from pytest_django.fixtures import Settings
 
 from motor_rag.access.api import acting_as
-from motor_rag.access.models import Department, Membership
+from motor_rag.access.models import Department
 from motor_rag.audit.models import AuditEvent
-from motor_rag.identity.models import User
 from motor_rag.library.models import Document, DocumentGrant, DocumentVersion, FileBlob
+from tests.integration.library.support import (
+    all_documents,
+    logged,
+    pdf_bytes,
+    person,
+    send,
+)
 
 pytestmark = pytest.mark.django_db
-PASSWORD = "Prueba-larga-2026!"
-
-
-def pdf_bytes(pages: int = 1) -> bytes:
-    document = pypdfium2.PdfDocument.new()
-    for _ in range(pages):
-        document.new_page(200, 200)
-    buffer = io.BytesIO()
-    document.save(buffer)
-    document.close()
-    return buffer.getvalue()
-
-
-def person(email: str, department: Department | None = None, role: str = "") -> User:
-    user = User.objects.create_user(email, email.split("@")[0].title(), PASSWORD)
-    if department and role:
-        Membership.objects.create(user=user, department=department, role=role)
-    return user
-
-
-def logged(email: str) -> Client:
-    client = Client()
-    client.post("/entrar/", {"email": email, "password": PASSWORD})
-    return client
-
-
-@pytest.fixture(autouse=True)
-def storage_dir(settings: Settings, tmp_path: Path) -> Path:
-    settings.LIBRARY_STORAGE_DIR = tmp_path / "archivos"
-    settings.LIBRARY_MAX_UPLOAD_BYTES = 1024 * 1024
-    return tmp_path / "archivos"
-
-
-@pytest.fixture
-def legal() -> Department:
-    return Department.objects.create(name="Legal", slug="legal")
-
-
-@pytest.fixture
-def editor(legal: Department) -> Client:
-    person("eva@empresa.mx", legal, "editor")
-    return logged("eva@empresa.mx")
-
-
-def send(
-    client: Client, department: Department, data: bytes, name: str = "Contrato.pdf", **extra: str
-):
-    return client.post(
-        "/biblioteca/subir/",
-        {
-            "file": SimpleUploadedFile(name, data),
-            "department": str(department.id),
-            "visibility": extra.get("visibility", "department"),
-            "title": extra.get("title", ""),
-        },
-    )
-
-
-def all_documents() -> list[Document]:
-    """Como dueño de las tablas, pero con RLS forzado: hay que fijar a alguien que lo vea todo."""
-    with acting_as(User.objects.get(email="eva@empresa.mx").id):
-        return list(Document.objects.all())
 
 
 def test_editor_uploads_a_pdf(editor: Client, legal: Department, storage_dir: Path) -> None:
     data = pdf_bytes(2)
     response = send(editor, legal, data)
     assert response.status_code == 302
-    assert response["Location"] == "/biblioteca/"
     [document] = all_documents()
+    assert response["Location"] == f"/biblioteca/{document.id}/"
     assert document.title == "Contrato"
     with acting_as(document.created_by_id):
         version = DocumentVersion.objects.get(document=document)
@@ -97,7 +39,7 @@ def test_editor_uploads_a_pdf(editor: Client, legal: Department, storage_dir: Pa
     event = AuditEvent.objects.get(action="library.document_uploaded")
     assert event.object_id == str(document.id)
     assert event.metadata["pages"] == 2
-    page = editor.get("/biblioteca/").content.decode()
+    page = editor.get(response["Location"]).content.decode()
     assert "Se subió «Contrato»." in page
 
 
@@ -216,8 +158,9 @@ def test_upload_with_progress_redirects_through_a_header(editor: Client, legal: 
         headers={"HX-Request": "true"},
     )
     assert response.status_code == 204
-    assert response["HX-Redirect"] == "/biblioteca/"
-    assert "Se subió «Guia»." in editor.get("/biblioteca/").content.decode()
+    [document] = all_documents()
+    assert response["HX-Redirect"] == f"/biblioteca/{document.id}/"
+    assert "Se subió «Guia»." in editor.get(response["HX-Redirect"]).content.decode()
 
 
 def test_upload_page_carries_the_limit_for_the_browser(editor: Client) -> None:

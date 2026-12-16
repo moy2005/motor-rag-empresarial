@@ -1,11 +1,18 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import BinaryIO, Protocol
 from uuid import UUID
 
-from motor_rag.access.api import ListFilter, Visibility
-from motor_rag.library.domain.documents import DocumentRow, DocumentSummary
+from motor_rag.access.api import DocumentFacts, ListFilter, Visibility
+from motor_rag.library.domain.documents import (
+    DocumentDetail,
+    DocumentRow,
+    DocumentSummary,
+    GrantRow,
+    VersionRow,
+)
 from motor_rag.library.domain.files import FileFacts, UploadLimits
 
 # Clave de almacenamiento para un contenido, a partir de su hash.
@@ -55,5 +62,49 @@ class Library(Protocol):
 
     def grant_user(self, document_id: UUID, user_id: UUID, granted_by: UUID) -> None: ...
 
-    def recent(self, visible: ListFilter, limit: int) -> list[DocumentRow]:
-        """Documentos vigentes que cumplen el filtro, del más nuevo al más viejo."""
+    def recent(
+        self, visible: ListFilter, limit: int, *, archived_in: frozenset[UUID] = frozenset()
+    ) -> list[DocumentRow]:
+        """Documentos que cumplen el filtro, del más nuevo al más viejo.
+
+        Sin `archived_in`, solo los vigentes; con él, solo los archivados de esos departamentos.
+        """
+
+    def detail(
+        self, document_id: UUID, now: datetime
+    ) -> tuple[DocumentDetail, DocumentFacts] | None:
+        """El documento y los datos que deciden quién lo lee (solo accesos vigentes en `now`)."""
+
+    def versions(self, document_id: UUID) -> list[VersionRow]: ...
+
+    def grants(self, document_id: UUID) -> list[GrantRow]: ...
+
+    def add_version(
+        self, document_id: UUID, facts: FileFacts, filename: str, uploaded_by: UUID
+    ) -> int:
+        """Agrega la versión siguiente y la publica: queda como la única activa."""
+
+    def rename(self, document_id: UUID, title: str) -> None: ...
+
+    def set_tags(self, document_id: UUID, names: tuple[str, ...]) -> None: ...
+
+    def set_visibility(self, document_id: UUID, visibility: Visibility) -> None: ...
+
+    def grant(
+        self,
+        document_id: UUID,
+        *,
+        user_id: UUID | None,
+        department_id: UUID | None,
+        expires_at: datetime | None,
+        granted_by: UUID,
+    ) -> UUID:
+        """Crea el acceso o, si ya existía para ese destinatario, cambia su vencimiento."""
+
+    def revoke(self, document_id: UUID, grant_id: UUID) -> GrantRow | None: ...
+
+    def set_archived(self, document_id: UUID, archived_at: datetime | None) -> None: ...
+
+    def purge(self, document_id: UUID) -> list[str]:
+        """Borra el documento y lo que depende de él. Devuelve las claves de los archivos
+        que ya nadie usa, para borrarlos del almacén cuando la transacción termine."""
