@@ -24,5 +24,5 @@ La fase 3 necesita inicio de sesión, invitaciones, recuperación de contraseña
 ## Consecuencias
 
 - El secreto TOTP se guarda en claro, como en la mayoría de las implementaciones. Cifrarlo en reposo queda para la fase 9.
-- El código QR necesita la librería `segno`; sin ella, la página muestra la clave para escribirla a mano.
+- El código QR se genera en el servidor con `segno` (Python puro, licencia BSD, sin otras dependencias). La página también muestra la clave para escribirla a mano.
 - `auth.W004` se silencia: la unicidad del correo la garantiza el índice sobre `lower(email)`.
