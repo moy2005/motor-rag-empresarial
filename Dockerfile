@@ -19,12 +19,39 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked && chown -R app:a
 USER app
 CMD ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
 
+# Extractor aislado (ADR 0017): LibreOffice para Word y Tesseract para escaneos. Sin red ni
+# base de datos; recibe un archivo y devuelve sus páginas.
+FROM base AS extractor-tools
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       libreoffice-writer-nogui tesseract-ocr tesseract-ocr-spa fonts-liberation fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM extractor-tools AS extractor-dev
+COPY pyproject.toml uv.lock README.md ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-install-project
+COPY . .
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked && chown -R app:app /app
+USER app
+ENV HOME=/tmp
+
+FROM extractor-tools AS extractor
+COPY pyproject.toml uv.lock README.md ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
+COPY src ./src
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable
+USER app
+ENV HOME=/tmp
+EXPOSE 8001
+CMD ["python", "-m", "motor_rag.ingestion.interface.extractor_server"]
+
 FROM base AS production
 ENV DJANGO_SETTINGS_MODULE=config.settings.production
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable \
+    && python scripts/fetch_tokenizer.py \
     && DJANGO_SECRET_KEY=build-only DATABASE_URL=postgres://build@localhost/build \
        DJANGO_SETTINGS_MODULE=config.settings.local python manage.py collectstatic --noinput \
     && chown -R app:app /app

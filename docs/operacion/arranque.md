@@ -49,6 +49,12 @@ Apagar: `docker compose down`. Borrar también los datos: `docker compose down -
 docker compose run --rm tests
 ```
 
+Word y OCR con LibreOffice y Tesseract reales, en la imagen del extractor y sin red:
+
+```powershell
+docker compose --profile test run --rm extractor-tests
+```
+
 ## Calidad, igual que en CI
 
 ```powershell

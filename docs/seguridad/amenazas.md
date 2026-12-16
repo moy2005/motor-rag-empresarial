@@ -35,7 +35,7 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A5 | Instrucciones ocultas en un documento (T, E) | Contenido delimitado, LLM sin herramientas, salida saneada | Corpus de documentos hostiles | 7 |
 | A6 | Enlace o imagen en la respuesta que extrae datos (I) | Sin HTML ni recursos remotos; CSP | Respuesta simulada con imagen externa | 7 |
 | A7 | Archivo que agota recursos (D) | Límites de tamaño, páginas y tiempo; proceso aislado | Bomba ZIP, PDF enorme | 4, 5 |
-| A8 | Vulnerabilidad en el extractor (E) | Contenedor sin red ni root | Intento de salida de red desde el extractor | 5 |
+| A8 | Vulnerabilidad en el extractor (E) | Contenedor propio en red interna, sin internet ni base; solo lectura, sin root ni capacidades, con topes de memoria, CPU y procesos ([ADR 0017](../adr/0017-extractor-aislado.md)) | Salida a internet y conexión a la base desde el extractor, ambas rechazadas; pruebas de CI con `--network none` | 5 |
 | A9 | Robo o fijación de sesión (S) | Cookies seguras, rotación, 2FA | Atributos de cookie, rotación al entrar | 3 |
 | A10 | CSRF y WebSocket de otro sitio (S, T) | Token CSRF y `Origin` | Conexión con origen ajeno | 3, 5 |
 | A11 | Fuerza bruta (S) | Límite por cuenta e IP; errores uniformes | Intentos repetidos | 3 |
@@ -62,4 +62,4 @@ Se revisaron las 14 rutas de la biblioteca con cinco tipos de intruso: lector y 
 - En el plan gratuito, fragmentos y preguntas pasan por Cloudflare y los datos residen en Neon. Solo se permiten documentos no confidenciales.
 - Sin JavaScript, una petición puede traer hasta 20 archivos de 50 MB (1 GB) a disco temporal antes de validarse. Solo editores y responsables pueden subir; el límite por persona llega en la fase 9.
 - El formulario de compartir dice si un correo tiene cuenta activa. Solo lo puede usar el responsable de un departamento, para compartir con alguien de la organización.
-- El extractor de la fase gratuita en línea no tiene contenedor propio: se compensa con límites estrictos, proceso separado y solo PDF con texto y Markdown.
+- El extractor de la fase gratuita en línea no tiene contenedor propio: lee PDF con texto, Markdown y Word solo como texto dentro del worker, sin LibreOffice ni OCR ([ADR 0017](../adr/0017-extractor-aislado.md)).

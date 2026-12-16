@@ -19,6 +19,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Vectores de cada fragmento con bge-m3 en Cloudflare Workers AI, por lotes y con un índice HNSW para el modelo activo. Las pruebas usan un adaptador simulado, sin red ni cuota.
 - Un fragmento con el mismo texto que otro ya vectorizado reutiliza su vector: una versión nueva solo paga lo que cambió (ADR 0016).
 - Si se agota la cuota diaria de la IA, el documento lo dice y explica cuándo se renueva; los errores de red de la IA se reintentan solos.
+- Extractor aislado en su propio contenedor, sin internet ni base de datos, de solo lectura y con topes de memoria y CPU (ADR 0017).
+- Word con páginas reales y coordenadas: LibreOffice lo convierte a PDF antes de leerlo.
+- OCR en español con Tesseract para las páginas escaneadas, con la posición de cada línea.
+- La imagen de producción descarga y comprueba el tokenizador al construirse.
 
 ### Cambiado
 

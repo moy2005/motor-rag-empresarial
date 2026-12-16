@@ -98,3 +98,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - run: docker build --target production -t motor-rag:ci .
+
+  extractor:
+    name: Extractor aislado
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - run: docker build --target extractor-dev -t motor-rag-extractor:ci .
+      - name: Word y OCR con LibreOffice y Tesseract, sin red
+        run: >-
+          docker run --rm --network none --read-only --tmpfs /tmp:size=1g
+          -e DJANGO_SETTINGS_MODULE=config.settings.test
+          motor-rag-extractor:ci pytest tests/extractor -p no:cacheprovider
+      - run: docker build --target extractor -t motor-rag-extractor-prod:ci .

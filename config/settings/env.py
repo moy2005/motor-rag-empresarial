@@ -29,6 +29,8 @@ class Env(BaseSettings):
     cloudflare_api_token: SecretStr = SecretStr("")
     # «fake»: vectores simulados, sin red ni cuota. Las pruebas siempre lo usan.
     ai_provider: Literal["cloudflare", "fake"] = "cloudflare"
+    # Extractor aislado (ADR 0017). Vacío: se extrae en el worker, sin LibreOffice ni OCR.
+    extractor_url: str = ""
     # Correo saliente. Sin host, el correo no sale (ver config/settings/base.py).
     email_host: str = ""
     email_port: int = 1025

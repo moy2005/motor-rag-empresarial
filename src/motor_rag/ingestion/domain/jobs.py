@@ -75,6 +75,8 @@ class ErrorCode(StrEnum):
     UNREADABLE_TEXT = "unreadable_text"
     TOO_MANY_ATTEMPTS = "too_many_attempts"
     VERSION_GONE = "version_gone"
+    EXTRACTION_TIMEOUT = "extraction_timeout"
+    FILE_TOO_LARGE = "file_too_large"
     AI_QUOTA = "ai_quota"
     AI_NOT_CONFIGURED = "ai_not_configured"
     AI_BAD_RESPONSE = "ai_bad_response"
@@ -99,6 +101,13 @@ ERROR_DETAILS: dict[ErrorCode, str] = {
         "si se repite, avisa a soporte."
     ),
     ErrorCode.VERSION_GONE: "La versión se eliminó antes de terminar de procesarse.",
+    ErrorCode.EXTRACTION_TIMEOUT: (
+        "El archivo tardó demasiado en leerse. Si es muy grande o tiene muchas imágenes, "
+        "divídelo en partes y súbelas por separado."
+    ),
+    ErrorCode.FILE_TOO_LARGE: (
+        "El archivo es demasiado grande para leerlo. Divídelo en partes y súbelas por separado."
+    ),
     ErrorCode.AI_QUOTA: (
         "Se agotó la cuota diaria de la IA. Se renueva a las 00:00 UTC; vuelve a subir esta "
         "versión después."

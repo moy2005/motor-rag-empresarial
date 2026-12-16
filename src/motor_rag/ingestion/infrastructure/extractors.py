@@ -1,10 +1,20 @@
 """Lectores por formato (Strategy). Cada uno entrega páginas; si el archivo no se puede leer,
-lanza `IngestionError` con la causa. En el PR 4 de la fase 5 corren en un contenedor aislado."""
+lanza `IngestionError` con la causa.
+
+Corren dentro del extractor aislado (ADR 0017), que tiene LibreOffice y Tesseract. Sin ellos
+(pruebas, plan gratuito) Word se lee solo como texto y las páginas escaneadas quedan sin OCR.
+Este módulo no importa Django ni otros módulos: el extractor no los tiene configurados.
+"""
 
 import io
+import os
+import shutil
+import subprocess
+import tempfile
 import zipfile
 from collections.abc import Iterator
-from typing import BinaryIO
+from pathlib import Path
+from typing import BinaryIO, Protocol
 from xml.etree import ElementTree
 
 import pypdfium2
@@ -17,29 +27,47 @@ from motor_rag.ingestion.domain.pages import (
     clean_text,
     normalize_box,
 )
-from motor_rag.library.api import FileKind
+from motor_rag.ingestion.infrastructure.ocr import TesseractOcr
 
 _WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 # Tope de lectura del XML principal de un DOCX; la subida ya limitó la expansión total.
 DOCX_XML_MAX_BYTES = 64 * 1024 * 1024
+SOFFICE_TIMEOUT_SECONDS = 180
+
+
+class Reader(Protocol):
+    def extract(self, source: BinaryIO) -> Iterator[ExtractedPage]: ...
 
 
 class PdfExtractor:
+    def __init__(
+        self,
+        ocr: TesseractOcr | None = None,
+        *,
+        method: str = ExtractionMethod.PDF_TEXT,
+        error: ErrorCode = ErrorCode.UNREADABLE_PDF,
+    ) -> None:
+        self._ocr = ocr
+        self._method = method
+        self._error = error
+
     def extract(self, source: BinaryIO) -> Iterator[ExtractedPage]:
         try:
             pdf = pypdfium2.PdfDocument(source.read())
         except pypdfium2.PdfiumError as error:
-            raise IngestionError(ErrorCode.UNREADABLE_PDF) from error
+            raise IngestionError(self._error) from error
         try:
             for index in range(len(pdf)):
-                yield self._page(pdf, index)
+                page = self._page(pdf, index)
+                if page.needs_ocr and self._ocr is not None:
+                    page = self._ocr.read(pdf, index) or page
+                yield page
         except pypdfium2.PdfiumError as error:
-            raise IngestionError(ErrorCode.UNREADABLE_PDF) from error
+            raise IngestionError(self._error) from error
         finally:
             pdf.close()
 
-    @staticmethod
-    def _page(pdf: pypdfium2.PdfDocument, index: int) -> ExtractedPage:
+    def _page(self, pdf: pypdfium2.PdfDocument, index: int) -> ExtractedPage:
         page = pdf[index]
         textpage = page.get_textpage()
         try:
@@ -54,7 +82,7 @@ class PdfExtractor:
             return ExtractedPage(
                 number=index + 1,
                 text=text,
-                method=ExtractionMethod.PDF_TEXT,
+                method=self._method,
                 width=round(width, 2),
                 height=round(height, 2),
                 boxes=tuple(boxes),
@@ -74,8 +102,7 @@ class MarkdownExtractor:
 
 
 class DocxTextExtractor:
-    """Provisional: solo el texto, en una página. El PR 4 lo cambia por LibreOffice, que da
-    páginas y coordenadas como un PDF."""
+    """Sin LibreOffice: solo el texto, en una sola página y sin coordenadas."""
 
     def extract(self, source: BinaryIO) -> Iterator[ExtractedPage]:
         try:
@@ -94,15 +121,70 @@ class DocxTextExtractor:
         yield ExtractedPage(number=1, text=clean_text(text), method=ExtractionMethod.DOCX_TEXT)
 
 
-class ExtractorByKind:
-    """`Extractor` que elige el lector según el tipo real del archivo."""
+class OfficeExtractor:
+    """Word con LibreOffice sin interfaz: se convierte a PDF y se lee como tal, así cada página
+    y cada línea tienen su lugar, igual que en lo que imprime Word."""
 
-    def __init__(self) -> None:
-        self._readers: dict[FileKind, PdfExtractor | MarkdownExtractor | DocxTextExtractor] = {
-            FileKind.PDF: PdfExtractor(),
-            FileKind.MARKDOWN: MarkdownExtractor(),
-            FileKind.DOCX: DocxTextExtractor(),
+    def __init__(self, soffice: str, ocr: TesseractOcr | None = None) -> None:
+        self._soffice = soffice
+        self._pdf = PdfExtractor(
+            ocr, method=ExtractionMethod.DOCX_PDF, error=ErrorCode.UNREADABLE_DOCX
+        )
+
+    def extract(self, source: BinaryIO) -> Iterator[ExtractedPage]:
+        yield from self._pdf.extract(io.BytesIO(self.to_pdf(source.read())))
+
+    def to_pdf(self, data: bytes) -> bytes:
+        with tempfile.TemporaryDirectory(prefix="docx-") as folder:
+            work = Path(folder)
+            (work / "documento.docx").write_bytes(data)
+            try:
+                subprocess.run(  # noqa: S603 (comando fijo, sin shell)
+                    [
+                        self._soffice,
+                        "--headless",
+                        "--norestore",
+                        "--nolockcheck",
+                        f"-env:UserInstallation={(work / 'perfil').as_uri()}",
+                        "--convert-to",
+                        "pdf",
+                        "--outdir",
+                        str(work),
+                        str(work / "documento.docx"),
+                    ],
+                    check=False,
+                    capture_output=True,
+                    timeout=SOFFICE_TIMEOUT_SECONDS,
+                    env={"HOME": folder, "PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+                )
+            except subprocess.TimeoutExpired as error:
+                raise IngestionError(ErrorCode.EXTRACTION_TIMEOUT) from error
+            converted = work / "documento.pdf"
+            if not converted.is_file() or converted.stat().st_size == 0:
+                raise IngestionError(ErrorCode.UNREADABLE_DOCX)
+            return converted.read_bytes()
+
+
+class LocalExtractor:
+    """`Extractor` que elige el lector según el tipo real del archivo y aprovecha LibreOffice y
+    Tesseract si están instalados."""
+
+    def __init__(self, *, soffice: str | None = None, tesseract: str | None = None) -> None:
+        ocr = TesseractOcr(tesseract) if tesseract else None
+        self.has_office = soffice is not None
+        self.has_ocr = ocr is not None
+        docx: OfficeExtractor | DocxTextExtractor = (
+            OfficeExtractor(soffice, ocr) if soffice else DocxTextExtractor()
+        )
+        self._readers: dict[str, Reader] = {
+            "pdf": PdfExtractor(ocr),
+            "markdown": MarkdownExtractor(),
+            "docx": docx,
         }
 
-    def extract(self, source: BinaryIO, kind: FileKind) -> Iterator[ExtractedPage]:
-        return self._readers[kind].extract(source)
+    @classmethod
+    def with_installed_tools(cls) -> "LocalExtractor":
+        return cls(soffice=shutil.which("soffice"), tesseract=shutil.which("tesseract"))
+
+    def extract(self, source: BinaryIO, kind: str) -> Iterator[ExtractedPage]:
+        return self._readers[str(kind)].extract(source)
