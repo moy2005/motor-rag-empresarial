@@ -61,6 +61,7 @@ class Actions:
     DOCUMENT_ARCHIVED = "library.document_archived"
     DOCUMENT_RESTORED = "library.document_restored"
     DOCUMENT_PURGED = "library.document_purged"
+    DOCUMENT_DOWNLOADED = "library.document_downloaded"
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +83,33 @@ class DocumentRow:
     size_bytes: int
     page_count: int | None
     created_at: datetime
+    tags: tuple[str, ...] = ()
+
+
+SEARCH_MAX_LENGTH = 100
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentSearch:
+    """Filtros del listado. Vacíos, no filtran. `before` pide la página siguiente."""
+
+    text: str = ""
+    department_id: UUID | None = None
+    tag: str = ""
+    kind: str = ""
+    visibility: str = ""
+    archived: bool = False
+    before: UUID | None = None
+
+    @property
+    def is_filtered(self) -> bool:
+        return bool(self.text or self.department_id or self.tag or self.kind or self.visibility)
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentResults:
+    rows: list[DocumentRow]
+    next_before: UUID | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +160,17 @@ class DocumentPage:
     can_read: bool = False
     can_edit: bool = False
     can_manage: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Download:
+    """Archivo listo para entregar a quien puede leerlo."""
+
+    storage_key: str
+    filename: str
+    mime_type: str
+    size_bytes: int
+    version_number: int
 
 
 def clean_tags(text: str) -> tuple[str, ...]:

@@ -89,17 +89,17 @@ def test_editor_cannot_upload_to_another_department(editor: Client) -> None:
 def test_list_follows_the_read_rules(editor: Client, legal: Department) -> None:
     send(editor, legal, pdf_bytes(1), title="Para el departamento")
     send(editor, legal, pdf_bytes(2), title="Para todos", visibility="organization")
-    send(editor, legal, pdf_bytes(3), title="Restringido", visibility="restricted")
+    send(editor, legal, pdf_bytes(3), title="Secreto", visibility="restricted")
     person("rita@empresa.mx", legal, "reader")
     person("omar@empresa.mx")
     reader = logged("rita@empresa.mx").get("/biblioteca/").content.decode()
     outsider = logged("omar@empresa.mx").get("/biblioteca/").content.decode()
     assert "Para el departamento" in reader
     assert "Para todos" in reader
-    assert "Restringido" not in reader
+    assert "Secreto" not in reader
     assert "Para todos" in outsider
     assert "Para el departamento" not in outsider
-    assert "Restringido" not in outsider
+    assert "Secreto" not in outsider
 
 
 def test_database_refuses_documents_from_non_editors(legal: Department) -> None:

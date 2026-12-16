@@ -32,6 +32,7 @@ LABELS: dict[str, str] = {
     "library.document_archived": "Archivó un documento",
     "library.document_restored": "Restauró un documento",
     "library.document_purged": "Eliminó un documento para siempre",
+    "library.document_downloaded": "Descargó un documento",
     "access.department_renamed": "Renombró un departamento",
     "access.department_archived": "Archivó un departamento",
     "access.member_added": "Agregó a un miembro",

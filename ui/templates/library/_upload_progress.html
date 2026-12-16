@@ -1,13 +1,16 @@
-<div class="subida" data-upload-panel hidden>
-  <div class="subida-fila">
-    <c-icon name="file" />
-    <strong class="subida-nombre" data-upload-name></strong>
-    <span class="subida-porcentaje" data-upload-percent aria-hidden="true">0 %</span>
-  </div>
-  <progress max="100" value="0" aria-label="Avance de la subida" data-upload-bar></progress>
-  <div class="subida-fila subida-detalle">
-    <span role="status" data-upload-status>Preparando…</span>
-    <span data-upload-detail></span>
-  </div>
-</div>
-<p class="field-error" role="alert" data-upload-error hidden></p>
+<ol class="subida-lista" data-upload-list aria-label="Archivos en subida"></ol>
+<template data-upload-item>
+  <li class="subida">
+    <div class="subida-fila">
+      <c-icon name="file" />
+      <strong class="subida-nombre" data-name></strong>
+      <span class="subida-porcentaje" data-percent aria-hidden="true"></span>
+    </div>
+    <progress max="100" value="0" aria-label="Avance" data-bar></progress>
+    <div class="subida-fila subida-detalle">
+      <span data-status>En espera</span>
+      <span data-detail></span>
+    </div>
+  </li>
+</template>
+<p class="subida-resumen" role="status" data-upload-summary></p>

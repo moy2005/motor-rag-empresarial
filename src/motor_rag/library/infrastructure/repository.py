@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID
 
 from django.db.models import Exists, Max, OuterRef, Q
+from django.db.models.expressions import RawSQL
 from django.db.models.functions import Lower
 from django.utils import timezone
 
@@ -10,7 +11,9 @@ from motor_rag.library.application.ports import NewDocument
 from motor_rag.library.domain.documents import (
     DocumentDetail,
     DocumentRow,
+    DocumentSearch,
     DocumentSummary,
+    Download,
     GrantRow,
     VersionRow,
 )
@@ -28,6 +31,41 @@ from motor_rag.library.infrastructure.models import (
 def _kind(mime_type: str | None) -> str:
     kind = FileKind.from_mime_type(mime_type or "")
     return kind.value if kind else ""
+
+
+def _criteria_q(criteria: DocumentSearch) -> Q:
+    q = Q()
+    if criteria.text:
+        tagged = DocumentTag.objects.filter(
+            document=OuterRef("pk"), tag__name__icontains=criteria.text
+        )
+        q &= Q(title__icontains=criteria.text) | Q(Exists(tagged))
+    if criteria.department_id:
+        q &= Q(department_id=criteria.department_id)
+    if criteria.tag:
+        q &= Q(
+            Exists(
+                DocumentTag.objects.filter(document=OuterRef("pk"), tag__name__iexact=criteria.tag)
+            )
+        )
+    kind = FileKind.from_value(criteria.kind)
+    if kind:
+        q &= Q(mime_type=kind.mime_type)
+    if criteria.visibility in {v.value for v in Visibility}:
+        q &= Q(visibility=criteria.visibility)
+    return q
+
+
+def _tags_by_document(document_ids: list[UUID]) -> dict[UUID, tuple[str, ...]]:
+    found: dict[UUID, list[str]] = {}
+    rows = (
+        DocumentTag.objects.filter(document_id__in=document_ids)
+        .order_by(Lower("tag__name"))
+        .values_list("document_id", "tag__name")
+    )
+    for document_id, name in rows:
+        found.setdefault(document_id, []).append(name)
+    return {key: tuple(names) for key, names in found.items()}
 
 
 def visible_q(visible: ListFilter) -> Q:
@@ -94,8 +132,13 @@ class DjangoLibrary:
             document_id=document_id, user_id=user_id, defaults={"granted_by_id": granted_by}
         )
 
-    def recent(
-        self, visible: ListFilter, limit: int, *, archived_in: frozenset[UUID] = frozenset()
+    def search(
+        self,
+        visible: ListFilter,
+        criteria: DocumentSearch,
+        limit: int,
+        *,
+        archived_in: frozenset[UUID] = frozenset(),
     ) -> list[DocumentRow]:
         active = DocumentVersion.objects.filter(document=OuterRef("pk"), is_active=True)
         state = (
@@ -103,15 +146,17 @@ class DjangoLibrary:
             if archived_in
             else Q(archived_at__isnull=True)
         )
-        rows = (
-            Document.objects.filter(visible_q(visible), state)
-            .annotate(
-                mime_type=active.values("file_blob__mime_type")[:1],
-                size_bytes=active.values("file_blob__size_bytes")[:1],
-                page_count=active.values("file_blob__page_count")[:1],
-            )
-            .order_by("-created_at", "-id")[:limit]
+        documents = Document.objects.filter(visible_q(visible), state).annotate(
+            mime_type=active.values("file_blob__mime_type")[:1],
+            size_bytes=active.values("file_blob__size_bytes")[:1],
+            page_count=active.values("file_blob__page_count")[:1],
         )
+        documents = documents.filter(_criteria_q(criteria))
+        if criteria.before:
+            # Los id son UUIDv7: ordenarlos es ordenar por fecha de creación.
+            documents = documents.filter(id__lt=criteria.before)
+        rows = list(documents.order_by("-id")[:limit])
+        tags = _tags_by_document([row.id for row in rows])
         return [
             DocumentRow(
                 id=row.id,
@@ -122,9 +167,20 @@ class DjangoLibrary:
                 size_bytes=row.size_bytes or 0,
                 page_count=row.page_count,
                 created_at=row.created_at,
+                tags=tags.get(row.id, ()),
             )
             for row in rows
         ]
+
+    def tags_in_use(self, visible: ListFilter) -> list[str]:
+        names = (
+            DocumentTag.objects.filter(
+                document__in=Document.objects.filter(visible_q(visible), archived_at__isnull=True)
+            )
+            .values_list("tag__name", flat=True)
+            .distinct()
+        )
+        return sorted(set(names), key=str.casefold)
 
     def detail(
         self, document_id: UUID, now: datetime
@@ -183,6 +239,35 @@ class DjangoLibrary:
             )
             for row in rows
         ]
+
+    def readable_in_database(self, document_id: UUID) -> bool:
+        readable = RawSQL(
+            "library_document_readable(document.id, document.department_id, "
+            "document.visibility, document.archived_at IS NOT NULL)",
+            [],
+        )
+        return (
+            Document.objects.filter(id=document_id).annotate(ok=readable).filter(ok=True).exists()
+        )
+
+    def download(self, document_id: UUID, version_number: int | None) -> Download | None:
+        versions = DocumentVersion.objects.filter(document_id=document_id).select_related(
+            "file_blob"
+        )
+        version = (
+            versions.filter(is_active=True).first()
+            if version_number is None
+            else versions.filter(version_number=version_number).first()
+        )
+        if version is None:
+            return None
+        return Download(
+            storage_key=version.file_blob.storage_key,
+            filename=version.original_filename,
+            mime_type=version.file_blob.mime_type,
+            size_bytes=version.file_blob.size_bytes,
+            version_number=version.version_number,
+        )
 
     def grants(self, document_id: UUID) -> list[GrantRow]:
         rows = DocumentGrant.objects.filter(document_id=document_id).order_by("created_at", "id")

@@ -18,6 +18,7 @@ from motor_rag.library.domain.documents import (
     Actions,
     DocumentDetail,
     DocumentPage,
+    Download,
     NoRecipientError,
     NotArchivedError,
     RecipientNotFoundError,
@@ -26,7 +27,7 @@ from motor_rag.library.domain.documents import (
     expiry_end_of_day,
     safe_filename,
 )
-from motor_rag.library.domain.files import UploadLimits
+from motor_rag.library.domain.files import FileKind, UploadLimits
 from motor_rag.shared.domain.errors import NotFoundError
 
 type AfterCommit = Callable[[Callable[[], None]], None]
@@ -87,6 +88,39 @@ def document_page(
         can_edit=DocumentAccessPolicy.can_edit_documents(actor, detail.department_id),
         can_manage=can_manage,
     )
+
+
+def prepare_download(
+    actor: AccessScope,
+    document_id: UUID,
+    version_number: int | None,
+    *,
+    now: datetime,
+    ip: str,
+    library: Library,
+) -> Download:
+    """Solo quien puede leer el contenido. Administrar no basta.
+
+    Las dos barreras deciden por separado: la política en Python y la función de la base.
+    Ver una versión anterior también es leer el documento.
+    """
+    detail, facts = _load(actor, document_id, library, now)
+    if not DocumentAccessPolicy.can_read(actor, facts):
+        raise NotFoundError
+    if not library.readable_in_database(document_id):
+        raise NotFoundError
+    found = library.download(document_id, version_number)
+    if found is None:
+        raise NotFoundError
+    _record(
+        actor,
+        Actions.DOCUMENT_DOWNLOADED,
+        detail,
+        ip,
+        version=found.version_number,
+        kind=kind.value if (kind := FileKind.from_mime_type(found.mime_type)) else "",
+    )
+    return found
 
 
 def upload_version(
@@ -280,3 +314,29 @@ def purge(
 
     after_commit(delete_files)
     return detail.title
+
+
+def archive_many(
+    actor: AccessScope,
+    document_ids: list[UUID],
+    *,
+    restore_them: bool,
+    now: datetime,
+    ip: str,
+    library: Library,
+) -> tuple[int, int]:
+    """Archiva o restaura cada documento que la persona administra. Devuelve (hechos, omitidos).
+
+    Cada uno pasa por la misma regla que la acción individual; los que no administra se omiten
+    sin decir por qué, igual que si no existieran.
+    """
+    action = restore if restore_them else archive
+    done = skipped = 0
+    for document_id in dict.fromkeys(document_ids):
+        try:
+            action(actor, document_id, now=now, ip=ip, library=library)
+        except NotFoundError:
+            skipped += 1
+        else:
+            done += 1
+    return done, skipped

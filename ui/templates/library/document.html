@@ -8,6 +8,9 @@
   {% if document.archived_at %}<c-status tone="warn">Archivado</c-status>{% endif %}
 </div>
 
+{% if page.can_read and not document.archived_at %}
+<p><a class="btn btn--primary" href="{% url 'library:download' document.id %}"><c-icon name="download" class="btn-icon" /> Descargar versión activa</a></p>
+{% endif %}
 <dl class="doc-datos">
   <div><dt>Departamento</dt><dd>{{ department }}</dd></div>
   <div><dt>Quién lo lee</dt><dd>{{ visibility_label }}</dd></div>
@@ -22,7 +25,7 @@
   <h2 id="titulo-versiones">Versiones</h2>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th scope="col">Versión</th><th scope="col">Archivo</th><th scope="col">Tipo</th><th scope="col">Subió</th><th scope="col">Fecha</th></tr></thead>
+      <thead><tr><th scope="col">Versión</th><th scope="col">Archivo</th><th scope="col">Tipo</th><th scope="col">Subió</th><th scope="col">Fecha</th>{% if page.can_read and not document.archived_at %}<th scope="col"><span class="visually-hidden">Descargar</span></th>{% endif %}</tr></thead>
       <tbody>{% for item in versions %}
         <tr>
           <td>{{ item.row.number }}{% if item.row.is_active %} <c-status tone="ok">Activa</c-status>{% endif %}</td>
@@ -30,6 +33,7 @@
           <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
           <td>{{ item.uploaded_by }}</td>
           <td><time datetime="{{ item.row.created_at|date:'c' }}">{{ item.row.created_at|date:"j M Y, H:i" }}</time></td>
+          {% if page.can_read and not document.archived_at %}<td class="gestion-celda-accion"><a href="{% url 'library:download_version' document.id item.row.number %}">Descargar<span class="visually-hidden"> la versión {{ item.row.number }}</span></a></td>{% endif %}
         </tr>{% endfor %}
       </tbody>
     </table>

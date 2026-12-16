@@ -21,6 +21,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Archivar, restaurar y eliminar para siempre (solo documentos archivados, con confirmación). Un archivo se borra del almacén solo si ningún otro documento lo usa, de cualquier departamento.
 - Vista de archivados para responsables.
 - Cada acción queda en la bitácora con nombres legibles.
+- Búsqueda en la biblioteca por título o etiqueta, con filtros por departamento, etiqueta, tipo y visibilidad. Los filtros quedan en la dirección de la página y nunca amplían lo que la persona puede ver. Paginación de 50 en 50.
+- Subida de hasta 20 archivos a la vez, cada uno con su barra de progreso. Si uno falla, los demás siguen y al final se ve cuáles entraron. Sin JavaScript también acepta varios.
+- Archivar o restaurar varios documentos marcados en el listado, para responsables.
+- Descarga autorizada de la versión activa o de una anterior: revisa las dos barreras, entrega el archivo como adjunto sin caché y deja registro en la bitácora.
 
 ## 0.3.0 - 2026-12-15
 

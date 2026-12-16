@@ -9,6 +9,8 @@ from typing import Any
 from django.conf import settings
 from django.core.files.uploadhandler import FileUploadHandler, StopUpload
 
+from motor_rag.library.interface.forms import MAX_FILES_PER_UPLOAD
+
 TOO_LARGE = "upload_too_large"
 # Margen para los demás campos del formulario.
 FORM_OVERHEAD = 64 * 1024
@@ -23,8 +25,10 @@ class SizeLimitUploadHandler(FileUploadHandler):
         boundary: str,  # noqa: ARG002
         encoding: str | None = None,  # noqa: ARG002
     ) -> None:
+        # El límite es por archivo; sin JavaScript pueden llegar varios en una petición.
         self.limit: int = settings.LIBRARY_MAX_UPLOAD_BYTES
-        self.declared_too_large = content_length > self.limit + FORM_OVERHEAD
+        total = self.limit * MAX_FILES_PER_UPLOAD + FORM_OVERHEAD
+        self.declared_too_large = content_length > total
 
     def _stop(self) -> None:
         if self.request is not None:

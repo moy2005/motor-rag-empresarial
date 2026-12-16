@@ -34,6 +34,8 @@ Cada tabla de contenido activa y fuerza RLS. Desde la fase 4:
 | `document_grant` | Siempre (las reglas de lectura lo consultan) | `access_can_manage_access`: solo el responsable. Quien sube un documento restringido recibe su propio acceso |
 | `document_tag` | Si se ve su documento | Editor o responsable |
 
+La descarga pregunta a las dos barreras por separado antes de abrir el archivo: `can_read` en Python y `library_document_readable` en la base. Si cualquiera dice que no, responde 404 y no queda registro de descarga. El archivo sale siempre como adjunto, con `Content-Security-Policy: sandbox` y sin caché, para que el navegador no lo interprete dentro de la aplicación.
+
 Páginas y fragmentos (fase 5) se leerán solo con `library_document_readable`: administrar no da lectura del contenido. `file_blob` y `tag` no tienen RLS: no son contenido y no salen de la aplicación sin pasar por un documento.
 
 ## Gestión
@@ -46,6 +48,8 @@ Páginas y fragmentos (fase 5) se leerán solo con `library_document_readable`: 
 | Consultar y exportar la bitácora | Administración y auditoría |
 | Subir versiones, cambiar título y etiquetas de un documento | Editor y responsable de su departamento |
 | Cambiar la visibilidad, compartir con vencimiento, archivar, restaurar y eliminar para siempre | Solo el responsable de su departamento. La administración de la plataforma no administra contenido |
+| Archivar o restaurar varios documentos a la vez | Igual que la acción individual: cada documento se revisa por separado y los que la persona no administra se omiten |
+| Descargar cualquier versión | Quien puede leer el documento. Administrarlo no basta |
 
 Quien no tiene permiso recibe 404, igual que si la página no existiera.
 
