@@ -27,3 +27,10 @@ class InvalidLinkError(DomainError):
 class AccountExistsError(ConflictError):
     code = "account_exists"
     title = "Ya existe una cuenta con ese correo."
+
+
+class OwnAccountError(ConflictError):
+    """Evita que alguien se bloquee a sí mismo; además garantiza que quede un administrador."""
+
+    code = "own_account"
+    title = "No puedes desactivar tu propia cuenta ni cambiar tu propio rol."

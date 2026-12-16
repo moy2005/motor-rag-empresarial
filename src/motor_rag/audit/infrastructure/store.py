@@ -1,6 +1,9 @@
+from collections.abc import Iterator
 from datetime import datetime
 
-from motor_rag.audit.domain.events import AuditEntry
+from django.db.models import Q, QuerySet
+
+from motor_rag.audit.domain.events import AuditEntry, AuditFilter, AuditRecord
 from motor_rag.audit.infrastructure.models import AuditEvent
 
 
@@ -25,3 +28,44 @@ def count_entries(
     if ip:
         events = events.filter(ip=ip)
     return events.count()
+
+
+def _filtered(criteria: AuditFilter) -> "QuerySet[AuditEvent]":
+    events = AuditEvent.objects.all()
+    if criteria.action_prefix:
+        events = events.filter(action__startswith=criteria.action_prefix)
+    if criteria.person_id is not None:
+        person = str(criteria.person_id)
+        events = events.filter(
+            Q(actor_id=criteria.person_id) | Q(object_id=person) | Q(metadata__user_id=person)
+        )
+    if criteria.since is not None:
+        events = events.filter(created_at__gte=criteria.since)
+    if criteria.until is not None:
+        events = events.filter(created_at__lt=criteria.until)
+    return events.order_by("-id")
+
+
+def _record(event: AuditEvent) -> AuditRecord:
+    return AuditRecord(
+        id=event.id,
+        created_at=event.created_at,
+        actor_id=event.actor_id,
+        action=event.action,
+        object_type=event.object_type,
+        object_id=event.object_id,
+        metadata=event.metadata or {},
+        ip=event.ip,
+    )
+
+
+def list_entries(criteria: AuditFilter, *, before_id: int | None, limit: int) -> list[AuditRecord]:
+    events = _filtered(criteria)
+    if before_id is not None:
+        events = events.filter(id__lt=before_id)
+    return [_record(event) for event in events[:limit]]
+
+
+def iter_entries(criteria: AuditFilter, *, limit: int) -> Iterator[AuditRecord]:
+    for event in _filtered(criteria)[:limit].iterator(chunk_size=500):
+        yield _record(event)

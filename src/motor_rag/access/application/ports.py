@@ -14,7 +14,31 @@ class DepartmentInfo:
     slug: str
 
 
+@dataclass(frozen=True, slots=True)
+class DepartmentRow:
+    id: UUID
+    name: str
+    members: int
+    managers: int
+
+
+@dataclass(frozen=True, slots=True)
+class MemberRow:
+    user_id: UUID
+    full_name: str
+    email: str
+    role: DepartmentRole
+    is_active: bool
+
+
 class Organization(Protocol):
+    def list_departments(self, only: frozenset[UUID] | None) -> list[DepartmentRow]:
+        """No archivados, por nombre. `only` limita a esos departamentos."""
+
+    def list_members(self, department_id: UUID) -> list[MemberRow]: ...
+
+    def active_person_by_email(self, email: str) -> UUID | None: ...
+
     def scope_for(self, user_id: UUID) -> AccessScope: ...
 
     def find_department(self, department_id: UUID) -> DepartmentInfo | None:

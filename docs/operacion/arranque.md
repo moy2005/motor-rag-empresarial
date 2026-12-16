@@ -27,6 +27,14 @@ docker compose run --rm web python manage.py invitar tu-correo@ejemplo.test "Tu 
 
 El correo llega a Mailpit; abre el enlace y elige una contraseña.
 
+Después, desde el menú de la cuenta:
+
+| Pantalla | Quién la ve | Para qué |
+|---|---|---|
+| Personas | Administración | Invitar, desactivar, reactivar y cambiar el rol de plataforma |
+| Departamentos | Administración y responsables | Crear, renombrar y archivar; agregar miembros con su rol |
+| Bitácora | Administración y auditoría | Consultar con filtros y exportar a CSV |
+
 Apagar: `docker compose down`. Borrar también los datos: `docker compose down -v`.
 
 ## Pruebas

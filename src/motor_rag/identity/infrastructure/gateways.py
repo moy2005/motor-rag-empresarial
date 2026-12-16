@@ -10,13 +10,19 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
+from django.db.models.functions import Lower
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
-from motor_rag.identity.domain.accounts import Account, SessionInfo
+from motor_rag.identity.domain.accounts import (
+    Account,
+    InvitationSummary,
+    PersonSummary,
+    SessionInfo,
+)
 from motor_rag.identity.domain.roles import PlatformRole
 from motor_rag.identity.domain.user_agent import describe
 from motor_rag.identity.infrastructure.models import (
@@ -40,7 +46,43 @@ def to_account(user: User) -> Account:
     )
 
 
+def to_person(user: User, with_second_factor: set[UUID]) -> PersonSummary:
+    return PersonSummary(
+        id=user.id,
+        email=user.email,
+        full_name=user.full_name,
+        platform_role=PlatformRole(user.platform_role),
+        is_active=user.is_active,
+        has_second_factor=user.id in with_second_factor,
+        joined_at=user.date_joined,
+        last_login=user.last_login,
+    )
+
+
+def _with_second_factor(user_ids: list[UUID]) -> set[UUID]:
+    return set(
+        TotpDevice.objects.filter(user_id__in=user_ids, confirmed_at__isnull=False).values_list(
+            "user_id", flat=True
+        )
+    )
+
+
 class DjangoAccounts:
+    def list_people(self) -> list[PersonSummary]:
+        users = list(User.objects.order_by("-is_active", Lower("full_name"), "email"))
+        enabled = _with_second_factor([user.id for user in users])
+        return [to_person(user, enabled) for user in users]
+
+    def find_person(self, user_id: UUID) -> PersonSummary | None:
+        user = User.objects.filter(id=user_id).first()
+        return to_person(user, _with_second_factor([user.id])) if user else None
+
+    def set_active(self, user_id: UUID, active: bool) -> None:
+        User.objects.filter(id=user_id).update(is_active=active)
+
+    def set_platform_role(self, user_id: UUID, role: PlatformRole) -> None:
+        User.objects.filter(id=user_id).update(platform_role=role.value)
+
     def check_password(self, email: str, password: str) -> Account | None:
         # `authenticate` ejecuta el hash aunque el correo no exista: no revela cuáles existen.
         user = authenticate(username=email, password=password)
@@ -126,6 +168,30 @@ class DjangoInvitations:
 
     def mark_accepted(self, invitation_id: UUID, when: datetime) -> None:
         Invitation.objects.filter(id=invitation_id).update(accepted_at=when)
+
+    def list_pending(self, now: datetime) -> list[InvitationSummary]:
+        rows = Invitation.objects.filter(
+            accepted_at__isnull=True, revoked_at__isnull=True, expires_at__gt=now
+        ).order_by("-created_at")
+        return [
+            InvitationSummary(
+                id=row.id,
+                email=row.email,
+                full_name=row.full_name,
+                platform_role=PlatformRole(row.platform_role),
+                created_at=row.created_at,
+                expires_at=row.expires_at,
+            )
+            for row in rows
+        ]
+
+    def revoke(self, invitation_id: UUID, when: datetime) -> bool:
+        return (
+            Invitation.objects.filter(
+                id=invitation_id, accepted_at__isnull=True, revoked_at__isnull=True
+            ).update(revoked_at=when)
+            > 0
+        )
 
 
 class DjangoSecondFactors:

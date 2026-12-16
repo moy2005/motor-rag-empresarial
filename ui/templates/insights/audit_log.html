@@ -1,0 +1,44 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Bitácora · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<h1>Bitácora</h1>
+<p class="muted">Quién hizo qué y cuándo. Nadie puede editar ni borrar estos registros.</p>
+
+<form method="get" class="gestion-filtros" aria-label="Filtrar la bitácora">
+  <c-select label="Tipo" name="accion" id="filtro-accion" :options="form.fields.accion.choices" selected="{{ form.accion.value|default:'' }}" />
+  <c-field label="Persona (correo)" name="persona" type="email" id="filtro-persona" value="{{ form.persona.value|default:'' }}" :error="form.persona.errors.0" autocomplete="off" />
+  <c-field label="Desde" name="desde" type="date" id="filtro-desde" value="{{ form.desde.value|default:'' }}" :error="form.desde.errors.0" />
+  <c-field label="Hasta" name="hasta" type="date" id="filtro-hasta" value="{{ form.hasta.value|default:'' }}" :error="form.hasta.errors.0" />
+  <div class="cuenta-acciones">
+    <c-button type="submit" icon="search">Filtrar</c-button>
+    <a href="{% url 'insights:audit_log' %}">Quitar filtros</a>
+    <c-button href="{% url 'insights:audit_log_csv' %}{% if filters %}?{{ filters }}{% endif %}" icon="download" variant="quiet">Exportar CSV</c-button>
+  </div>
+</form>
+
+{% if unknown_person %}<c-notice tone="info" title="No hay nadie con ese correo." />{% endif %}
+
+{% if page.rows %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Qué pasó</th><th scope="col">Quién</th><th scope="col">Sobre qué</th><th scope="col">IP</th></tr></thead>
+    <tbody>{% for row in page.rows %}
+      <tr>
+        <td><time datetime="{{ row.record.created_at|date:'c' }}">{{ row.record.created_at|date:"j M Y, H:i:s" }}</time></td>
+        <td>{{ row.label }}<br><code class="muted">{{ row.record.action }}</code></td>
+        <td>{{ row.actor }}</td>
+        <td>{{ row.subject }}{% for key, value in row.details %}<br><span class="muted">{{ key }}: {{ value }}</span>{% endfor %}</td>
+        <td>{{ row.record.ip|default:"—" }}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<nav class="cuenta-acciones" aria-label="Páginas de la bitácora">
+  {% if not is_first_page %}<a href="?{{ filters }}">Más recientes</a>{% endif %}
+  {% if page.next_before %}<c-button href="?{% if filters %}{{ filters }}&amp;{% endif %}antes={{ page.next_before }}" icon="next">Anteriores</c-button>{% endif %}
+</nav>
+{% else %}
+<c-empty icon="clock" title="No hay registros con estos filtros" level="h3"><p>Prueba con otras fechas o quita los filtros.</p></c-empty>
+{% endif %}
+{% endblock %}

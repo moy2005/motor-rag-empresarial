@@ -1,0 +1,38 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Departamentos · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<h1>Departamentos</h1>
+<p class="muted">{% if is_admin %}Cada departamento tiene miembros con un rol: lector, editor o responsable.{% else %}Los departamentos que administras como responsable.{% endif %}</p>
+
+{% if is_admin %}
+<section class="cuenta-seccion" aria-labelledby="titulo-nuevo">
+  <h2 id="titulo-nuevo">Nuevo departamento</h2>
+  <form method="post" class="gestion-form" novalidate>
+    {% csrf_token %}
+    <c-field label="Nombre" name="name" value="{{ form.name.value|default:'' }}" :error="form.name.errors.0" hint="Por ejemplo: Recursos Humanos." required="1" />
+    <c-button type="submit" variant="primary" icon="plus">Crear</c-button>
+  </form>
+</section>
+{% endif %}
+
+<section class="cuenta-seccion" aria-labelledby="titulo-lista">
+  <h2 id="titulo-lista">{% if is_admin %}Todos los departamentos{% else %}Tus departamentos{% endif %}</h2>
+  {% if departments %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Departamento</th><th scope="col">Miembros activos</th><th scope="col">Responsables</th></tr></thead>
+      <tbody>{% for department in departments %}
+        <tr>
+          <td><a href="{% url 'access:department' department.id %}">{{ department.name }}</a></td>
+          <td>{{ department.members }}</td>
+          <td>{% if department.managers %}{{ department.managers }}{% else %}<c-status tone="warn">Sin responsable</c-status>{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <c-empty icon="users" title="Todavía no hay departamentos" level="h3"><p>Crea el primero con el formulario de arriba.</p></c-empty>
+  {% endif %}
+</section>
+{% endblock %}

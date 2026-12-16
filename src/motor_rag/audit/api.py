@@ -1,13 +1,32 @@
 """Interfaz pública del módulo. Otros módulos solo importan desde aquí."""
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from datetime import datetime
 from uuid import UUID
 
-from motor_rag.audit.domain.events import AuditEntry, InvalidAuditEntryError, MetadataValue
-from motor_rag.audit.infrastructure.store import count_entries, save_entry
+from motor_rag.audit.domain.events import (
+    AuditEntry,
+    AuditFilter,
+    AuditRecord,
+    InvalidAuditEntryError,
+    MetadataValue,
+)
+from motor_rag.audit.infrastructure.store import (
+    count_entries,
+    iter_entries,
+    list_entries,
+    save_entry,
+)
 
-__all__ = ["InvalidAuditEntryError", "count_events", "record_event"]
+__all__ = [
+    "AuditFilter",
+    "AuditRecord",
+    "InvalidAuditEntryError",
+    "count_events",
+    "export_events",
+    "list_events",
+    "record_event",
+]
 
 
 def record_event(
@@ -41,3 +60,15 @@ def count_events(
 ) -> int:
     """Cuenta eventos recientes. Sirve, por ejemplo, para limitar intentos fallidos."""
     return count_entries(action, since=since, object_type=object_type, object_id=object_id, ip=ip)
+
+
+def list_events(
+    criteria: AuditFilter, *, before_id: int | None = None, limit: int = 50
+) -> list[AuditRecord]:
+    """Más recientes primero. Para la página siguiente, `before_id` es el último id recibido."""
+    return list_entries(criteria, before_id=before_id, limit=limit)
+
+
+def export_events(criteria: AuditFilter, *, limit: int) -> Iterator[AuditRecord]:
+    """Recorre hasta `limit` eventos sin cargarlos todos en memoria."""
+    return iter_entries(criteria, limit=limit)

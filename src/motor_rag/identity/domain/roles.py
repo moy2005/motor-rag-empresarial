@@ -7,3 +7,7 @@ class PlatformRole(StrEnum):
     MEMBER = "member"
     ADMIN = "admin"
     AUDITOR = "auditor"
+
+    @property
+    def label(self) -> str:
+        return {"member": "Miembro", "admin": "Administrador", "auditor": "Auditor"}[self.value]

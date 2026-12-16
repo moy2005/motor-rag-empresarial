@@ -50,3 +50,16 @@ class NewPasswordForm(forms.Form):
 
 class ChangePasswordForm(NewPasswordForm):
     current = forms.CharField(label="Contraseña actual", strip=False, max_length=200)
+
+
+ROLE_CHOICES = [(choice.value, choice.label) for choice in User.Role]
+
+
+class InviteForm(forms.Form):
+    email = forms.EmailField(max_length=254)
+    full_name = forms.CharField(min_length=2, max_length=150)
+    platform_role = forms.ChoiceField(choices=ROLE_CHOICES)
+
+
+class PlatformRoleForm(forms.Form):
+    platform_role = forms.ChoiceField(choices=ROLE_CHOICES)

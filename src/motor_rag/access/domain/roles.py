@@ -9,6 +9,10 @@ class DepartmentRole(StrEnum):
     MANAGER = "manager"
 
     @property
+    def label(self) -> str:
+        return {"reader": "Lector", "editor": "Editor", "manager": "Responsable"}[self.value]
+
+    @property
     def rank(self) -> int:
         return list(DepartmentRole).index(self)
 
