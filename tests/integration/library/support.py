@@ -1,6 +1,7 @@
 """Utilidades de las pruebas de la biblioteca. Los archivos se fabrican aquí: nada real."""
 
 import io
+from typing import Any
 
 import pypdfium2
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -55,3 +56,11 @@ def all_documents(as_email: str = "eva@empresa.mx") -> list[Document]:
     """Como dueño de las tablas, pero con RLS forzado: hay que fijar a alguien que lo vea todo."""
     with acting_as(User.objects.get(email=as_email).id):
         return list(Document.objects.all())
+
+
+def drain(response: Any) -> bytes:
+    """Lee una descarga y cierra el archivo, sin `response.close()`: ese cierra la conexión."""
+    body = b"".join(response.streaming_content)
+    for close in response._resource_closers:
+        close()
+    return body

@@ -16,7 +16,7 @@ from motor_rag.identity.models import User
 from motor_rag.library.application import catalog
 from motor_rag.library.domain.documents import DocumentResults
 from motor_rag.library.models import Document, DocumentGrant
-from tests.integration.library.support import all_documents, logged, pdf_bytes, person, send
+from tests.integration.library.support import all_documents, drain, logged, pdf_bytes, person, send
 
 pytestmark = pytest.mark.django_db
 
@@ -29,12 +29,6 @@ def manager(legal: Department) -> Client:
 
 def titled(title: str) -> Document:
     return next(d for d in all_documents() if d.title == title)
-
-
-def release(response: Any) -> None:
-    """Cierra el archivo sin `response.close()`: ese cierra también la conexión de la prueba."""
-    for close in response._resource_closers:
-        close()
 
 
 def tag(manager: Client, document: Document, tags: str) -> None:
@@ -113,7 +107,7 @@ class TestDownload:
         assert "no-store" in response["Cache-Control"]
         assert "private" in response["Cache-Control"]
         assert b"".join(response.streaming_content).startswith(b"%PDF-")  # type: ignore[attr-defined]
-        release(response)
+        drain(response)
         event = AuditEvent.objects.get(action="library.document_downloaded")
         assert event.metadata["version"] == 1
         assert "Política" not in str(event.metadata)
@@ -129,8 +123,8 @@ class TestDownload:
         assert active["Content-Type"].startswith("text/markdown")
         old = editor.get(f"/biblioteca/{doc.id}/versiones/1/descargar/")
         assert old["Content-Type"] == "application/pdf"
-        release(active)
-        release(old)
+        drain(active)
+        drain(old)
         assert editor.get(f"/biblioteca/{doc.id}/versiones/9/descargar/").status_code == 404
 
     def test_outsider_gets_not_found(self, doc: Document) -> None:
@@ -154,7 +148,7 @@ class TestDownload:
         otto = logged("otto@empresa.mx")
         allowed = otto.get(f"/biblioteca/{doc.id}/descargar/")
         assert allowed.status_code == 200
-        release(allowed)
+        drain(allowed)
         with acting_as(User.objects.get(email="mario@empresa.mx").id):
             DocumentGrant.objects.filter(document=doc).update(
                 expires_at=timezone.now() - timedelta(minutes=1)

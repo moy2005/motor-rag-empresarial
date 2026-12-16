@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.4.0 - 2026-12-15
+
+Fase 4: biblioteca.
+
 ### Agregado
 
 - Biblioteca: listado de los documentos que cada persona puede ver y subida de PDF, Word y Markdown para editores y responsables, con título, departamento y visibilidad.
@@ -25,6 +29,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Subida de hasta 20 archivos a la vez, cada uno con su barra de progreso. Si uno falla, los demás siguen y al final se ve cuáles entraron. Sin JavaScript también acepta varios.
 - Archivar o restaurar varios documentos marcados en el listado, para responsables.
 - Descarga autorizada de la versión activa o de una anterior: revisa las dos barreras, entrega el archivo como adjunto sin caché y deja registro en la bitácora.
+
+### Corregido
+
+- Un formulario inválido enviado a un documento ajeno o inexistente respondía con error del servidor; ahora responde «no encontrado», igual en los dos casos.
+
+### Seguridad
+
+- Matriz de permisos por ruta: cada ruta de documento, con cinco tipos de intruso y con datos válidos o vacíos, responde igual que con un documento inexistente y no cambia nada. Una ruta nueva sin revisar hace fallar la prueba.
+- Pruebas de archivos hostiles: Markdown con `<script>`, HTML disfrazado de PDF, nombres con rutas o saltos de línea, y deduplicación que no revela archivos de otros departamentos.
+- Revisión de seguridad de la fase 4 en el modelo de amenazas, con los riesgos aceptados.
 
 ## 0.3.0 - 2026-12-15
 

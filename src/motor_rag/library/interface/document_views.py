@@ -118,8 +118,12 @@ def _context(page: DocumentPage, bound: Forms) -> dict[str, Any]:
 def _show(
     request: HttpRequest, actor: AccessScope, document_id: UUID, bound: Forms, status: int
 ) -> HttpResponse:
-    with acting_as(actor.user_id):
-        page = cases.document_page(actor, document_id, library=library, now=timezone.now())
+    """Un formulario inválido también vuelve aquí: sin acceso, 404 igual que al entrar."""
+    try:
+        with acting_as(actor.user_id):
+            page = cases.document_page(actor, document_id, library=library, now=timezone.now())
+    except NotFoundError as error:
+        raise Http404 from error
     return render(request, "library/document.html", _context(page, bound), status=status)
 
 
@@ -159,11 +163,7 @@ def _act(
 @never_cache
 @require_GET
 def document(request: HttpRequest, document_id: UUID) -> HttpResponse:
-    actor = user_scope(request)
-    try:
-        return _show(request, actor, document_id, {}, status=200)
-    except NotFoundError as error:
-        raise Http404 from error
+    return _show(request, user_scope(request), document_id, {}, status=200)
 
 
 @login_required
