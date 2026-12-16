@@ -1,1 +1,47 @@
 """Interfaz pública del módulo. Otros módulos solo importan desde aquí."""
+
+from uuid import UUID
+
+from motor_rag.access.api import acting_as, scope_for
+from motor_rag.ai.api import embedding_provider
+from motor_rag.retrieval.application.search import MAX_LIMIT, SearchSettings
+from motor_rag.retrieval.application.search import search as _search
+from motor_rag.retrieval.domain.fusion import Ranked, Source
+from motor_rag.retrieval.domain.query import MAX_LENGTH, EmptyQueryError, QueryTooLongError
+from motor_rag.retrieval.domain.results import Degradation, Passage, SearchResult
+from motor_rag.retrieval.infrastructure.queries import PostgresChunkIndex
+
+__all__ = [
+    "MAX_LENGTH",
+    "MAX_LIMIT",
+    "Degradation",
+    "EmptyQueryError",
+    "Passage",
+    "QueryTooLongError",
+    "Ranked",
+    "SearchResult",
+    "SearchSettings",
+    "Source",
+    "search",
+]
+
+
+def search(
+    user_id: UUID,
+    text: str,
+    *,
+    limit: int = 10,
+    department_ids: frozenset[UUID] | None = None,
+    settings: SearchSettings | None = None,
+) -> SearchResult:
+    """Busca en lo que esa persona puede leer, con su alcance vigente. Sin LLM."""
+    with acting_as(user_id):
+        return _search(
+            scope_for(user_id),
+            text,
+            limit=limit,
+            department_ids=department_ids,
+            index=PostgresChunkIndex(),
+            embedder=embedding_provider(),
+            settings=settings or SearchSettings(),
+        )

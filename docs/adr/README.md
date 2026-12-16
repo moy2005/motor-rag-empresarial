@@ -19,3 +19,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0015. Ingesta: trabajos en la base y rol propio del worker](0015-ingesta-y-rol-del-worker.md)
 - [0016. Vectores: almacenamiento, reutilización y fallas de la IA](0016-vectores-y-cache.md)
 - [0017. Extractor aislado con LibreOffice y Tesseract](0017-extractor-aislado.md)
+- [0018. Búsqueda híbrida autorizada](0018-busqueda-hibrida.md)
