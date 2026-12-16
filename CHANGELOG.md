@@ -4,21 +4,25 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.3.0 - 2026-12-15
+
+Fase 3: identidad y acceso.
+
 ### Agregado
 
-- Pantalla de personas: invitar, cancelar invitaciones, desactivar (cierra sus sesiones al instante), reactivar y cambiar el rol de plataforma.
-- Pantallas de departamentos: crear, renombrar, archivar y gestionar miembros y roles. El responsable solo ve los suyos.
-- Pantalla de bitácora para administración y auditoría, con filtros por tipo, persona y fechas, nombres legibles y exportación a CSV protegida contra fórmulas. Cada exportación queda registrada.
-- Menú de la cuenta según el rol de cada persona.
-- Departamentos y membresías con rol por departamento: lector, editor y responsable. Cada cambio queda en la bitácora.
-- `DocumentAccessPolicy`: la regla única de quién lee y quién administra, con su matriz de pruebas.
-- Base de la segunda barrera: funciones de PostgreSQL para Row-Level Security y `acting_as`, que fija a la persona en la transacción. Una prueba comprueba que ambas barreras deciden igual en 360 combinaciones.
+- Bitácora de auditoría (`audit_event`): solo admite inserciones, también para el dueño de la tabla, y rechaza secretos o contenido en el detalle.
 - Inicio de sesión real con límite de intentos por cuenta y por IP, y cierre de sesión.
 - Alta por invitación (`manage.py invitar`) y recuperación de contraseña por correo.
 - Verificación en dos pasos opcional con app de autenticación (código QR o clave) y códigos de respaldo.
 - Página de seguridad de la cuenta: sesiones abiertas con cierre a distancia y cambio de contraseña.
 - Mailpit en Docker para ver los correos de desarrollo (ADR 0013).
-- Bitácora de auditoría (`audit_event`): solo admite inserciones, también para el dueño de la tabla, y rechaza secretos o contenido en el detalle.
+- Departamentos y membresías con rol por departamento: lector, editor y responsable. Cada cambio queda en la bitácora.
+- `DocumentAccessPolicy`: la regla única de quién lee y quién administra, con su matriz de pruebas.
+- Base de la segunda barrera: funciones de PostgreSQL para Row-Level Security y `acting_as`, que fija a la persona en la transacción. Una prueba comprueba que ambas barreras deciden igual en 360 combinaciones.
+- Pantalla de personas: invitar, cancelar invitaciones, desactivar (cierra sus sesiones al instante), reactivar y cambiar el rol de plataforma.
+- Pantallas de departamentos: crear, renombrar, archivar y gestionar miembros y roles. El responsable solo ve los suyos.
+- Pantalla de bitácora para administración y auditoría, con filtros por tipo, persona y fechas, nombres legibles y exportación a CSV protegida contra fórmulas. Cada exportación queda registrada.
+- Menú de la cuenta según el rol de cada persona.
 
 ### Cambiado
 
