@@ -1,5 +1,9 @@
 """PDF con texto real, fabricados a mano para las pruebas: nada viene de documentos reales."""
 
+import zlib
+
+import pypdfium2
+
 
 def _escape(line: str) -> bytes:
     return line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)").encode("latin-1")
@@ -28,6 +32,10 @@ def text_pdf(pages: list[list[str]]) -> bytes:
         objects.append(
             f"<< /Length {len(content)} >>\nstream\n".encode() + content + b"\nendstream"
         )
+    return _assemble(objects)
+
+
+def _assemble(objects: list[bytes]) -> bytes:
     out = bytearray(b"%PDF-1.4\n")
     offsets = []
     for number, body in enumerate(objects, start=1):
@@ -39,3 +47,35 @@ def text_pdf(pages: list[list[str]]) -> bytes:
     size = len(objects) + 1
     out += f"trailer\n<< /Size {size} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
     return bytes(out)
+
+
+def scanned_pdf(lines: list[str], dpi: int = 200) -> bytes:
+    """Una página que solo es una imagen del texto, como un escaneo: no tiene capa de texto."""
+    source = pypdfium2.PdfDocument(text_pdf([lines]))
+    try:
+        page = source[0]
+        bitmap = page.render(scale=dpi / 72, grayscale=True)
+        width, height, stride = bitmap.width, bitmap.height, bitmap.stride
+        raw = bytes(bitmap.buffer)
+        bitmap.close()
+        page.close()
+    finally:
+        source.close()
+    pixels = zlib.compress(b"".join(raw[y * stride : y * stride + width] for y in range(height)))
+    content = b"q 612 0 0 792 0 0 cm /Im1 Do Q"
+    return _assemble(
+        [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>",
+            f"<< /Length {len(content)} >>\nstream\n".encode() + content + b"\nendstream",
+            (
+                f"<< /Type /XObject /Subtype /Image /Width {width} /Height {height} "
+                f"/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode "
+                f"/Length {len(pixels)} >>\nstream\n"
+            ).encode()
+            + pixels
+            + b"\nendstream",
+        ]
+    )

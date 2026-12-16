@@ -93,7 +93,51 @@ services:
     environment:
       <<: *app-env
       DATABASE_URL: postgres://motor_worker:${MOTOR_WORKER_PASSWORD:-motor_worker_local}@db:5432/motor_rag
+      EXTRACTOR_URL: http://extractor:8001
     command: ["celery", "-A", "config", "worker", "-Q", "default,ingestion", "--loglevel", "INFO", "--concurrency", "2"]
+    networks: [default, extraction]
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      extractor:
+        condition: service_healthy
+
+  # Extractor aislado (ADR 0017): LibreOffice y Tesseract leen archivos que no son de confianza.
+  # Sin internet ni base de datos (red interna), sistema de archivos de solo lectura, sin
+  # privilegios y con tope de memoria, CPU y procesos.
+  extractor:
+    build:
+      context: .
+      target: extractor
+    networks: [extraction]
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Pruebas que necesitan LibreOffice y Tesseract, en la imagen del extractor.
+  extractor-tests:
+    build:
+      context: .
+      target: extractor-dev
+    profiles: ["test"]
+    network_mode: none
+    volumes:
+      - .:/app
+    command: ["pytest", "tests/extractor", "-p", "no:cacheprovider"]
 
   beat:
     <<: *app
@@ -110,6 +154,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+networks:
+  default: {}
+  extraction:
+    internal: true
 
 volumes:
   pgdata:

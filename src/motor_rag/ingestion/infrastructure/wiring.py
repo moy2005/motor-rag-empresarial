@@ -9,9 +9,10 @@ from django.utils import timezone
 
 from motor_rag.ai.api import embedding_provider
 from motor_rag.ingestion.application.pipeline import Pipeline
-from motor_rag.ingestion.application.ports import Dispatcher
+from motor_rag.ingestion.application.ports import Dispatcher, Extractor
 from motor_rag.ingestion.domain.chunking import default_profile
-from motor_rag.ingestion.infrastructure.extractors import ExtractorByKind
+from motor_rag.ingestion.infrastructure.extractors import LocalExtractor
+from motor_rag.ingestion.infrastructure.remote_extractor import RemoteExtractor
 from motor_rag.ingestion.infrastructure.repository import (
     DjangoChunkStore,
     DjangoJobStore,
@@ -26,13 +27,20 @@ RUN_TASK = "ingestion.run"
 jobs = DjangoJobStore()
 
 
+def extractor() -> Extractor:
+    """Con `EXTRACTOR_URL`, el contenedor aislado (ADR 0017); si no, en el mismo proceso."""
+    if settings.EXTRACTOR_URL:
+        return RemoteExtractor(settings.EXTRACTOR_URL)
+    return LocalExtractor.with_installed_tools()
+
+
 def pipeline() -> Pipeline:
     return Pipeline(
         jobs=jobs,
         pages=DjangoPageStore(),
         chunks=DjangoChunkStore(),
         versions=LibraryVersions(),
-        extractor=ExtractorByKind(),
+        extractor=extractor(),
         counter=token_counter(),
         profile=default_profile(),
         vectors=DjangoVectorStore(),
