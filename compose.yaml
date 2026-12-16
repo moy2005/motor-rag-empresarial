@@ -35,6 +35,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres_local}
       MOTOR_MIGRATOR_PASSWORD: ${MOTOR_MIGRATOR_PASSWORD:-motor_migrator_local}
       MOTOR_APP_PASSWORD: ${MOTOR_APP_PASSWORD:-motor_app_local}
+      MOTOR_WORKER_PASSWORD: ${MOTOR_WORKER_PASSWORD:-motor_worker_local}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -89,6 +90,9 @@ services:
 
   worker:
     <<: *app
+    environment:
+      <<: *app-env
+      DATABASE_URL: postgres://motor_worker:${MOTOR_WORKER_PASSWORD:-motor_worker_local}@db:5432/motor_rag
     command: ["celery", "-A", "config", "worker", "-Q", "default,ingestion", "--loglevel", "INFO", "--concurrency", "2"]
 
   beat:

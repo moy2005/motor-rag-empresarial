@@ -30,6 +30,12 @@ class IncomingFile:
     size_bytes: int
 
 
+class IngestionQueue(Protocol):
+    """Pide procesar una versión. La biblioteca no conoce la ingesta (ADR 0015)."""
+
+    def request(self, version_id: UUID, requested_by: UUID) -> None: ...
+
+
 class FileStorage(Protocol):
     """Dónde viven los archivos: disco local en desarrollo; Cloudinary en línea (ADR 0014)."""
 
@@ -97,8 +103,11 @@ class Library(Protocol):
 
     def add_version(
         self, document_id: UUID, facts: FileFacts, filename: str, uploaded_by: UUID
-    ) -> int:
-        """Agrega la versión siguiente y la publica: queda como la única activa."""
+    ) -> tuple[int, UUID]:
+        """Agrega la versión siguiente, en proceso. La activa sigue siéndolo hasta publicarla.
+
+        Devuelve el número y el id de la versión nueva.
+        """
 
     def rename(self, document_id: UUID, title: str) -> None: ...
 

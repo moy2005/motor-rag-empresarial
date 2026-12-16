@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Agregado
+
+- Ingesta en segundo plano: al subir un documento o una versión se crea su trabajo en la misma transacción, y Celery lo procesa al confirmarse. Etapas: validar, extraer y publicar.
+- Extracción de texto por página con coordenadas en PDF, y de texto en Markdown y Word. Las páginas sin texto quedan marcadas para OCR.
+- Una versión nueva se activa solo al terminar de procesarse; mientras tanto, la anterior sigue disponible. Si dos versiones terminan en desorden, queda activa la más nueva.
+- La biblioteca muestra «Procesando» y, si algo falla, la causa y qué hacer: archivo dañado, faltante o demasiados intentos.
+- Recuperación: un trabajo cuyo worker murió, o cuyo mensaje se perdió, se retoma solo cada 5 minutos, sin duplicar páginas. Tres intentos como máximo; los errores de red se reintentan con espera creciente.
+- Rol `motor_worker` en PostgreSQL para el worker, con permisos tabla por tabla (ADR 0015). Las páginas solo las lee quien puede leer el documento.
+
 ## 0.4.0 - 2026-12-15
 
 Fase 4: biblioteca.

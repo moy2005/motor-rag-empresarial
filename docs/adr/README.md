@@ -16,3 +16,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0012. Estilos con CSS propio, sin Tailwind](0012-estilos-css-propio.md)
 - [0013. Identidad: sesiones, verificación en dos pasos y límite de intentos](0013-identidad-y-acceso.md)
 - [0014. Biblioteca: almacenamiento y validación de archivos](0014-biblioteca-archivos.md)
+- [0015. Ingesta: trabajos en la base y rol propio del worker](0015-ingesta-y-rol-del-worker.md)

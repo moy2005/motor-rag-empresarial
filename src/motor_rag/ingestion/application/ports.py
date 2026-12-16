@@ -1,0 +1,66 @@
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import AbstractContextManager
+from datetime import datetime
+from typing import BinaryIO, Protocol
+from uuid import UUID
+
+from motor_rag.ingestion.domain.jobs import Claim, ErrorCode, Stage
+from motor_rag.ingestion.domain.pages import ExtractedPage
+from motor_rag.library.api import FileKind, VersionFile
+
+# Abre una transacción con el rol del worker (ADR 0015).
+type WorkerTransaction = Callable[[], AbstractContextManager[None]]
+type Clock = Callable[[], datetime]
+
+
+class JobStore(Protocol):
+    def create(self, version_id: UUID, requested_by: UUID) -> UUID | None:
+        """Crea el trabajo en cola. None si la versión ya tiene uno abierto."""
+
+    def claim(self, job_id: UUID, now: datetime, lease_until: datetime) -> Claim | None:
+        """Toma el trabajo si nadie lo tiene: está en cola o su plazo venció.
+
+        Suma un intento y lo pasa a validación. None si está tomado o terminado.
+        """
+
+    def advance(self, job_id: UUID, stage: Stage, now: datetime, lease_until: datetime) -> None: ...
+
+    def progress(
+        self, job_id: UUID, done: int, total: int | None, now: datetime, lease_until: datetime
+    ) -> None:
+        """Avance de la etapa y renovación del plazo."""
+
+    def release(self, job_id: UUID, now: datetime) -> None:
+        """Error transitorio: vuelve a la cola para que el reintento lo pueda tomar."""
+
+    def finish(self, job_id: UUID, now: datetime) -> None: ...
+
+    def fail(self, job_id: UUID, code: ErrorCode, now: datetime) -> None: ...
+
+    def requeue_stalled(self, now: datetime) -> list[UUID]:
+        """Devuelve a la cola los trabajos cuyo plazo venció o cuyo mensaje se perdió."""
+
+
+class PageStore(Protocol):
+    def replace(self, version_id: UUID, pages: Iterable[ExtractedPage]) -> int:
+        """Reemplaza todas las páginas de la versión: repetir no duplica."""
+
+
+class Versions(Protocol):
+    """La biblioteca, vista desde la ingesta."""
+
+    def file(self, version_id: UUID) -> VersionFile | None: ...
+    def exists(self, storage_key: str) -> bool: ...
+    def open(self, storage_key: str) -> BinaryIO: ...
+    def failed(self, version_id: UUID, detail: str) -> None: ...
+    def publish(self, version_id: UUID) -> bool: ...
+
+
+class Extractor(Protocol):
+    def extract(self, source: BinaryIO, kind: FileKind) -> Iterator[ExtractedPage]:
+        """Lanza `IngestionError` si el archivo no se puede leer."""
+
+
+class Dispatcher(Protocol):
+    def enqueue(self, job_id: UUID) -> None:
+        """Manda el trabajo a ejecutarse cuando la transacción actual se confirme."""

@@ -9,7 +9,11 @@
 </div>
 
 {% if page.can_read and not document.archived_at %}
+{% if has_active %}
 <p><a class="btn btn--primary" href="{% url 'library:download' document.id %}"><c-icon name="download" class="btn-icon" /> Descargar versión activa</a></p>
+{% else %}
+<p class="muted">El documento se está procesando. Podrás descargarlo cuando termine.</p>
+{% endif %}
 {% endif %}
 <dl class="doc-datos">
   <div><dt>Departamento</dt><dd>{{ department }}</dd></div>
@@ -28,19 +32,19 @@
       <thead><tr><th scope="col">Versión</th><th scope="col">Archivo</th><th scope="col">Tipo</th><th scope="col">Subió</th><th scope="col">Fecha</th>{% if page.can_read and not document.archived_at %}<th scope="col"><span class="visually-hidden">Descargar</span></th>{% endif %}</tr></thead>
       <tbody>{% for item in versions %}
         <tr>
-          <td>{{ item.row.number }}{% if item.row.is_active %} <c-status tone="ok">Activa</c-status>{% endif %}</td>
-          <td class="doc-archivo">{{ item.row.filename }}</td>
+          <td>{{ item.row.number }}{% if item.row.is_active %} <c-status tone="ok">Activa</c-status>{% elif item.row.status == "processing" %} <c-status tone="progress">Procesando</c-status>{% elif item.row.status == "failed" %} <c-status tone="err">No se pudo procesar</c-status>{% endif %}</td>
+          <td class="doc-archivo">{{ item.row.filename }}{% if item.row.status == "failed" and item.row.status_detail %}<p class="field-error">{{ item.row.status_detail }}</p>{% endif %}</td>
           <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
           <td>{{ item.uploaded_by }}</td>
           <td><time datetime="{{ item.row.created_at|date:'c' }}">{{ item.row.created_at|date:"j M Y, H:i" }}</time></td>
-          {% if page.can_read and not document.archived_at %}<td class="gestion-celda-accion"><a href="{% url 'library:download_version' document.id item.row.number %}">Descargar<span class="visually-hidden"> la versión {{ item.row.number }}</span></a></td>{% endif %}
+          {% if page.can_read and not document.archived_at %}<td class="gestion-celda-accion">{% if item.row.status == "ready" %}<a href="{% url 'library:download_version' document.id item.row.number %}">Descargar<span class="visually-hidden"> la versión {{ item.row.number }}</span></a>{% endif %}</td>{% endif %}
         </tr>{% endfor %}
       </tbody>
     </table>
   </div>
   {% if page.can_edit and not document.archived_at %}
   <h3>Subir versión nueva</h3>
-  <p class="muted">Reemplaza a la activa. Las anteriores se conservan. Hasta {{ max_megabytes }} MB.</p>
+  <p class="muted">Reemplaza a la activa cuando termina de procesarse; mientras tanto, la actual sigue disponible. Las anteriores se conservan. Hasta {{ max_megabytes }} MB.</p>
   {% if version_form.non_field_errors %}<c-notice tone="err" title="{{ version_form.non_field_errors.0 }}" />{% endif %}
   <form method="post" action="{% url 'library:version' document.id %}" enctype="multipart/form-data" class="gestion-form gestion-form--columna" novalidate data-upload data-max-bytes="{{ max_bytes }}">
     {% csrf_token %}

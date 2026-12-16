@@ -77,9 +77,16 @@ uv run pre-commit install
 |---|---|
 | `motor_migrator` | Dueño de las tablas. Migraciones y pruebas |
 | `motor_app` | La aplicación. Lee y escribe, pero no cambia la estructura ni omite RLS |
+| `motor_worker` | El worker de ingesta. Omite RLS, con permisos tabla por tabla ([ADR 0015](../adr/0015-ingesta-y-rol-del-worker.md)) |
 | `postgres` | Solo para crear roles y extensiones al iniciar el contenedor |
 
 Los roles se crean en `infra/postgres/init/01-roles.sh` la primera vez que arranca el volumen. Para recrearlos hay que borrar el volumen.
+
+Si tu volumen es anterior a la fase 5, crea el rol del worker una vez, antes de migrar:
+
+```powershell
+docker compose exec db psql -U postgres -c "CREATE ROLE motor_worker LOGIN BYPASSRLS PASSWORD 'motor_worker_local'; GRANT motor_worker TO motor_migrator;" -c "GRANT USAGE ON SCHEMA public TO motor_worker;" -d motor_rag
+```
 
 ## Changelog
 

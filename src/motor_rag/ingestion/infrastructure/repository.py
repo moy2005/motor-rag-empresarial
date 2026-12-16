@@ -1,0 +1,105 @@
+from collections.abc import Iterable
+from datetime import datetime
+from uuid import UUID
+
+from django.db import IntegrityError, transaction
+from django.db.models import Q
+
+from motor_rag.ingestion.domain.jobs import LOST_AFTER, Claim, ErrorCode, Stage, check_transition
+from motor_rag.ingestion.domain.pages import ExtractedPage
+from motor_rag.ingestion.infrastructure.models import IngestionJob, Page
+
+_OPEN = [Stage.QUEUED, Stage.VALIDATING, Stage.EXTRACTING, Stage.PUBLISHING]
+
+
+class DjangoJobStore:
+    def create(self, version_id: UUID, requested_by: UUID) -> UUID | None:
+        try:
+            with transaction.atomic():
+                job = IngestionJob.objects.create(
+                    version_id=version_id, requested_by_id=requested_by
+                )
+        except IntegrityError:
+            return None
+        return job.id
+
+    def claim(self, job_id: UUID, now: datetime, lease_until: datetime) -> Claim | None:
+        free = Q(stage=Stage.QUEUED) | Q(stage__in=_OPEN, lease_until__lt=now)
+        job = (
+            IngestionJob.objects.select_for_update(skip_locked=True).filter(free, id=job_id).first()
+        )
+        if job is None:
+            return None
+        if job.stage != Stage.QUEUED:
+            check_transition(Stage(job.stage), Stage.QUEUED)
+        job.stage = check_transition(Stage.QUEUED, Stage.VALIDATING)
+        job.attempts += 1
+        job.lease_until = lease_until
+        job.started_at = job.started_at or now
+        job.save(update_fields=["stage", "attempts", "lease_until", "started_at", "updated_at"])
+        return Claim(job_id=job.id, version_id=job.version_id, attempts=job.attempts)
+
+    def _move(self, job_id: UUID, stage: Stage, **fields: object) -> None:
+        job = IngestionJob.objects.select_for_update().get(id=job_id)
+        check_transition(Stage(job.stage), stage)
+        IngestionJob.objects.filter(id=job_id).update(stage=stage.value, **fields)
+
+    def advance(self, job_id: UUID, stage: Stage, now: datetime, lease_until: datetime) -> None:
+        self._move(job_id, stage, lease_until=lease_until, updated_at=now)
+
+    def progress(
+        self, job_id: UUID, done: int, total: int | None, now: datetime, lease_until: datetime
+    ) -> None:
+        IngestionJob.objects.filter(id=job_id).update(
+            pages_done=done, pages_total=total, lease_until=lease_until, updated_at=now
+        )
+
+    def release(self, job_id: UUID, now: datetime) -> None:
+        IngestionJob.objects.filter(id=job_id, stage__in=_OPEN).update(
+            stage=Stage.QUEUED.value, lease_until=None, updated_at=now
+        )
+
+    def finish(self, job_id: UUID, now: datetime) -> None:
+        self._move(job_id, Stage.INDEXED, lease_until=None, finished_at=now, updated_at=now)
+
+    def fail(self, job_id: UUID, code: ErrorCode, now: datetime) -> None:
+        self._move(
+            job_id,
+            Stage.FAILED,
+            error_code=code.value,
+            lease_until=None,
+            finished_at=now,
+            updated_at=now,
+        )
+
+    def requeue_stalled(self, now: datetime) -> list[UUID]:
+        expired = Q(stage__in=_OPEN, lease_until__lt=now)
+        lost = Q(stage=Stage.QUEUED, lease_until__isnull=True, updated_at__lt=now - LOST_AFTER)
+        ids = list(
+            IngestionJob.objects.select_for_update(skip_locked=True)
+            .filter(expired | lost)
+            .values_list("id", flat=True)
+        )
+        IngestionJob.objects.filter(id__in=ids).update(
+            stage=Stage.QUEUED.value, lease_until=None, updated_at=now
+        )
+        return ids
+
+
+class DjangoPageStore:
+    def replace(self, version_id: UUID, pages: Iterable[ExtractedPage]) -> int:
+        Page.objects.filter(version_id=version_id).delete()
+        rows = Page.objects.bulk_create(
+            Page(
+                version_id=version_id,
+                page_number=page.number,
+                text=page.text,
+                width=page.width,
+                height=page.height,
+                extraction_method=page.method,
+                needs_ocr=page.needs_ocr,
+                boxes=[[b.text, b.x0, b.y0, b.x1, b.y1] for b in page.boxes],
+            )
+            for page in pages
+        )
+        return len(rows)

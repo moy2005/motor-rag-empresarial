@@ -8,6 +8,7 @@ from motor_rag.library.application.ports import (
     FileInspector,
     FileStorage,
     IncomingFile,
+    IngestionQueue,
     KeyBuilder,
     Library,
     NewDocument,
@@ -35,6 +36,7 @@ def upload_document(
     storage: FileStorage,
     library: Library,
     key_for: KeyBuilder,
+    queue: IngestionQueue,
 ) -> DocumentSummary:
     """Solo editores y responsables del departamento. Debe correr dentro de `acting_as`.
 
@@ -64,6 +66,8 @@ def upload_document(
     )
     if visibility is Visibility.RESTRICTED:
         library.grant_user(document.id, actor.user_id, granted_by=actor.user_id)
+    if document.version_id is not None:
+        queue.request(document.version_id, actor.user_id)
     record_event(
         Actions.DOCUMENT_UPLOADED,
         actor_id=actor.user_id,
