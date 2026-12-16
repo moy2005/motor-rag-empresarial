@@ -33,10 +33,14 @@ Cada tabla de contenido activa y fuerza RLS. Desde la fase 4:
 | `document_version` | Si se ve su documento | Si se administra su documento |
 | `document_grant` | Siempre (las reglas de lectura lo consultan) | `access_can_manage_access`: solo el responsable. Quien sube un documento restringido recibe su propio acceso |
 | `document_tag` | Si se ve su documento | Editor o responsable |
+| `page` | `library_document_readable` del documento: administrar no da lectura | Nadie desde la web; solo el worker |
+| `ingestion_job` | Si se ve su versión | Crear: quien sube la versión (editor o responsable), a su nombre. Avanzar: solo el worker |
 
 La descarga pregunta a las dos barreras por separado antes de abrir el archivo: `can_read` en Python y `library_document_readable` en la base. Si cualquiera dice que no, responde 404 y no queda registro de descarga. El archivo sale siempre como adjunto, con `Content-Security-Policy: sandbox` y sin caché, para que el navegador no lo interprete dentro de la aplicación.
 
-Páginas y fragmentos (fase 5) se leerán solo con `library_document_readable`: administrar no da lectura del contenido. `file_blob` y `tag` no tienen RLS: no son contenido y no salen de la aplicación sin pasar por un documento.
+Páginas y fragmentos se leen solo con `library_document_readable`: administrar no da lectura del contenido.
+
+El worker de ingesta usa su propio rol, `motor_worker`, que omite RLS y solo tiene los permisos que le dan las migraciones, tabla por tabla. Entra con `SET LOCAL ROLE` dentro de su transacción; la aplicación web no es miembro de ese rol y la base le negaría el cambio ([ADR 0015](../adr/0015-ingesta-y-rol-del-worker.md)). `file_blob` y `tag` no tienen RLS: no son contenido y no salen de la aplicación sin pasar por un documento.
 
 ## Gestión
 

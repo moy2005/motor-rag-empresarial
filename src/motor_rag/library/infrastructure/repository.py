@@ -16,6 +16,7 @@ from motor_rag.library.domain.documents import (
     Download,
     GrantRow,
     VersionRow,
+    VersionStatus,
 )
 from motor_rag.library.domain.files import FileFacts, FileKind
 from motor_rag.library.infrastructure.models import (
@@ -111,12 +112,11 @@ class DjangoLibrary:
             visibility=new.visibility.value,
             created_by_id=new.created_by,
         )
-        DocumentVersion.objects.create(
+        version = DocumentVersion.objects.create(
             document=document,
             file_blob=FileBlob.objects.get(sha256=facts.sha256),
             version_number=1,
             original_filename=new.original_filename,
-            is_active=True,
             uploaded_by_id=new.created_by,
         )
         return DocumentSummary(
@@ -125,6 +125,7 @@ class DjangoLibrary:
             department_id=new.department_id,
             visibility=document.visibility,
             created_at=document.created_at,
+            version_id=version.id,
         )
 
     def grant_user(self, document_id: UUID, user_id: UUID, granted_by: UUID) -> None:
@@ -140,16 +141,21 @@ class DjangoLibrary:
         *,
         archived_in: frozenset[UUID] = frozenset(),
     ) -> list[DocumentRow]:
-        active = DocumentVersion.objects.filter(document=OuterRef("pk"), is_active=True)
+        # La activa o, mientras se procesa la primera, la última. El estado es el de la última.
+        shown = DocumentVersion.objects.filter(document=OuterRef("pk")).order_by(
+            "-is_active", "-version_number"
+        )
+        newest = DocumentVersion.objects.filter(document=OuterRef("pk")).order_by("-version_number")
         state = (
             Q(archived_at__isnull=False, department_id__in=archived_in)
             if archived_in
             else Q(archived_at__isnull=True)
         )
         documents = Document.objects.filter(visible_q(visible), state).annotate(
-            mime_type=active.values("file_blob__mime_type")[:1],
-            size_bytes=active.values("file_blob__size_bytes")[:1],
-            page_count=active.values("file_blob__page_count")[:1],
+            mime_type=shown.values("file_blob__mime_type")[:1],
+            size_bytes=shown.values("file_blob__size_bytes")[:1],
+            page_count=shown.values("file_blob__page_count")[:1],
+            newest_status=newest.values("status")[:1],
         )
         documents = documents.filter(_criteria_q(criteria))
         if criteria.before:
@@ -168,6 +174,7 @@ class DjangoLibrary:
                 page_count=row.page_count,
                 created_at=row.created_at,
                 tags=tags.get(row.id, ()),
+                status=row.newest_status or VersionStatus.READY.value,
             )
             for row in rows
         ]
@@ -236,6 +243,8 @@ class DjangoLibrary:
                 is_active=row.is_active,
                 uploaded_by=row.uploaded_by_id,
                 created_at=row.created_at,
+                status=row.status,
+                status_detail=row.status_detail,
             )
             for row in rows
         ]
@@ -257,7 +266,9 @@ class DjangoLibrary:
         version = (
             versions.filter(is_active=True).first()
             if version_number is None
-            else versions.filter(version_number=version_number).first()
+            else versions.filter(
+                version_number=version_number, status=VersionStatus.READY.value
+            ).first()
         )
         if version is None:
             return None
@@ -275,21 +286,19 @@ class DjangoLibrary:
 
     def add_version(
         self, document_id: UUID, facts: FileFacts, filename: str, uploaded_by: UUID
-    ) -> int:
+    ) -> tuple[int, UUID]:
         # Bloquea el documento: dos subidas a la vez no pueden tomar el mismo número.
         document = Document.objects.select_for_update().get(id=document_id)
         last = DocumentVersion.objects.filter(document=document).aggregate(n=Max("version_number"))
         number = (last["n"] or 0) + 1
-        DocumentVersion.objects.filter(document=document, is_active=True).update(is_active=False)
-        DocumentVersion.objects.create(
+        version = DocumentVersion.objects.create(
             document=document,
             file_blob=FileBlob.objects.get(sha256=facts.sha256),
             version_number=number,
             original_filename=filename,
-            is_active=True,
             uploaded_by_id=uploaded_by,
         )
-        return number
+        return number, version.id
 
     def rename(self, document_id: UUID, title: str) -> None:
         Document.objects.filter(id=document_id).update(title=title)

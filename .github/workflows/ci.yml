@@ -61,6 +61,7 @@ jobs:
           POSTGRES_USER: postgres
           MOTOR_MIGRATOR_PASSWORD: motor_migrator_ci
           MOTOR_APP_PASSWORD: motor_app_ci
+          MOTOR_WORKER_PASSWORD: motor_worker_ci
         run: sh infra/postgres/init/01-roles.sh
       - name: Migraciones completas
         run: uv run python manage.py makemigrations --check --dry-run

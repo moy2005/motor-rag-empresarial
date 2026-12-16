@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, tzinfo
+from enum import StrEnum
 from pathlib import PurePath
 from uuid import UUID
 
@@ -64,6 +65,14 @@ class Actions:
     DOCUMENT_DOWNLOADED = "library.document_downloaded"
 
 
+class VersionStatus(StrEnum):
+    """Una versión se activa solo cuando la ingesta termina (ADR 0015)."""
+
+    PROCESSING = "processing"
+    READY = "ready"
+    FAILED = "failed"
+
+
 @dataclass(frozen=True, slots=True)
 class DocumentSummary:
     id: UUID
@@ -71,6 +80,7 @@ class DocumentSummary:
     department_id: UUID
     visibility: str
     created_at: datetime
+    version_id: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +94,7 @@ class DocumentRow:
     page_count: int | None
     created_at: datetime
     tags: tuple[str, ...] = ()
+    status: str = VersionStatus.READY.value
 
 
 SEARCH_MAX_LENGTH = 100
@@ -135,6 +146,8 @@ class VersionRow:
     is_active: bool
     uploaded_by: UUID
     created_at: datetime
+    status: str = VersionStatus.READY.value
+    status_detail: str = ""
 
 
 @dataclass(frozen=True, slots=True)

@@ -53,6 +53,7 @@
           {% if manages %}<td>{% if item.selectable %}<input type="checkbox" name="ids" value="{{ item.row.id }}" aria-label="Marcar «{{ item.row.title }}»">{% endif %}</td>{% endif %}
           <td>
             <a href="{% url 'library:document' item.row.id %}">{{ item.row.title }}</a>
+            {% if item.row.status == "processing" %}<c-status tone="progress">Procesando</c-status>{% elif item.row.status == "failed" %}<c-status tone="err">No se pudo procesar</c-status>{% endif %}
             {% if item.row.tags %}<div class="biblioteca-etiquetas">{% for tag in item.row.tags %}<c-tag>{{ tag }}</c-tag>{% endfor %}</div>{% endif %}
           </td>
           <td>{{ item.department }}</td>

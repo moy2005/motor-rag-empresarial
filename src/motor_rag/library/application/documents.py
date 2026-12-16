@@ -11,6 +11,7 @@ from motor_rag.library.application.ports import (
     FileInspector,
     FileStorage,
     IncomingFile,
+    IngestionQueue,
     KeyBuilder,
     Library,
 )
@@ -135,9 +136,10 @@ def upload_version(
     storage: FileStorage,
     library: Library,
     key_for: KeyBuilder,
+    queue: IngestionQueue,
 ) -> int:
-    """La versión nueva queda activa al instante. En la fase 5 se activará al terminar
-    de procesarse, para que la anterior siga respondiendo mientras tanto."""
+    """La versión nueva se activa al terminar de procesarse; la anterior sigue respondiendo
+    mientras tanto."""
     detail = _editable(actor, document_id, library, now)
     if detail.archived_at is not None:
         raise NotFoundError
@@ -149,7 +151,8 @@ def upload_version(
         with incoming.path.open("rb") as source:
             storage.save(key, source)
         library.add_blob(facts, key)
-    number = library.add_version(document_id, facts, filename, actor.user_id)
+    number, version_id = library.add_version(document_id, facts, filename, actor.user_id)
+    queue.request(version_id, actor.user_id)
     _record(
         actor,
         Actions.VERSION_UPLOADED,

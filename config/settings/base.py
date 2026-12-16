@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "motor_rag.identity",
     "motor_rag.access",
     "motor_rag.library",
+    "motor_rag.ingestion",
 ]
 
 MIDDLEWARE = [
@@ -79,6 +80,7 @@ MIGRATION_MODULES = {
     "identity": "motor_rag.identity.infrastructure.migrations",
     "access": "motor_rag.access.infrastructure.migrations",
     "library": "motor_rag.library.infrastructure.migrations",
+    "ingestion": "motor_rag.ingestion.infrastructure.migrations",
 }
 
 AUTH_USER_MODEL = "identity.User"
@@ -197,6 +199,13 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ROUTES = {"ingestion.*": {"queue": "ingestion"}}
+CELERY_BEAT_SCHEDULE = {
+    "ingestion-recover": {"task": "ingestion.recover", "schedule": 5 * 60},
+}
+
+# "celery" manda los trabajos al worker; "inline" los corre en el momento (solo pruebas).
+INGESTION_DISPATCHER = "celery"
 JOB_DISPATCHER = ENV.job_dispatcher
 
 SHARED_PROCESSORS: list[structlog.typing.Processor] = [

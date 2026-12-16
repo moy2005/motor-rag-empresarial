@@ -23,16 +23,16 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | `document` | `id` | `id → title, department, visibility, created_by, archived_at` | FNBC | El estado no se guarda: se deriva de los trabajos |
 | `document_grant` | `id`; `(document, department)` y `(document, user)` parciales | `id → document, destinatario, granted_by, expires_at` | FNBC | CHECK: exactamente un destinatario |
 | `file_blob` | `id`; `sha256` | `sha256 → storage_key, size_bytes, mime_type, page_count, version_count` | 3FN con desnormalización controlada | Tipo y páginas dependen del contenido, no de la versión. `version_count` se deriva de `document_version`: ver abajo |
-| `document_version` | `id`; `(document, version_number)` | `id → document, file_blob, version_number, original_filename, is_active, uploaded_by` | FNBC | "Una activa por documento" es un índice único parcial, no una columna en `document` |
+| `document_version` | `id`; `(document, version_number)` | `id → document, file_blob, version_number, original_filename, is_active, status, status_detail, uploaded_by` | FNBC | "Una activa por documento" es un índice único parcial, no una columna en `document`. Solo una versión `ready` puede estar activa (restricción `CHECK`) |
 | `tag`, `document_tag` | `id`; `lower(name)` / `(document, tag)` | `id → name` | FNBC | Etiquetas como filas (1FN) |
 
 ## Ingesta
 
 | Tabla | Claves candidatas | Dependencias | Forma | Nota |
 |---|---|---|---|---|
-| `ingestion_job` | `id` | `id → version, status, requested_by, started_at, finished_at, error_code` | FNBC | Un trabajo en curso por versión: índice único parcial |
-| `ingestion_stage_run` | `id`; `(job, stage, attempt)` | `(job, stage, attempt) → status, tiempos, error_code` | FNBC | |
-| `page` | `id`; `(version, page_number)` | `(version, page_number) → text, width, height, extraction_method` | FNBC | El número de páginas se cuenta, no se guarda |
+| `ingestion_job` | `id` | `id → version, stage, attempts, error_code, pages_done, pages_total, lease_until, requested_by, tiempos` | FNBC | Un trabajo abierto por versión: índice único parcial. `lease_until` es el plazo del intento en curso (ADR 0015) |
+| `ingestion_stage_run` | `id`; `(job, stage, attempt)` | `(job, stage, attempt) → status, tiempos, error_code` | FNBC | Pendiente: llega con el reintento por etapa (PR 5 de la fase 5). Mientras, el trabajo guarda su etapa y sus intentos |
+| `page` | `id`; `(version, page_number)` | `(version, page_number) → text, width, height, extraction_method, needs_ocr, boxes` | 3FN con desnormalización controlada | `needs_ocr` depende de `text` y `boxes` es una lista. Ver abajo |
 | `chunking_profile` | `id`; `(strategy, max_tokens, overlap_tokens, tokenizer)` | `id → parámetros` | FNBC | |
 | `chunk` | `id`; `(version, profile, chunk_index)` | `id → content, heading_path, token_count` | 3FN con desnormalización controlada | `token_count` y `content_tsv` dependen de `content`. Ver abajo |
 | `chunk_region` | `id`; `(chunk, region_index)` | `(chunk, region_index) → page, x0, y0, x1, y1` | FNBC | Una fila por zona (1FN) |
@@ -64,6 +64,11 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | `*.parameters`, `*.metadata` (JSONB) | Configuración del momento | Historial que no se consulta por campo | Esquema Pydantic versionado |
 
 Cualquier desnormalización nueva requiere un ADR y una prueba que demuestre que no se desincroniza.
+
+### `page.needs_ocr` y `page.boxes`
+
+- `needs_ocr` se deriva del texto (menos de 20 caracteres visibles en un PDF). Se guarda para que el OCR (PR 4) busque las páginas pendientes con un índice, sin volver a contar.
+- `boxes` guarda las cajas de texto de la página como una lista JSON `[texto, x0, y0, x1, y1]`. Rompe la 1FN a propósito: se escribe y se lee siempre completa, por página, y nunca se consulta caja por caja. La tabla normalizada es `chunk_region` (PR 2), que ubica cada fragmento con sus coordenadas.
 
 ### `file_blob.version_count`
 

@@ -28,7 +28,7 @@ from motor_rag.library.application import documents as cases
 from motor_rag.library.domain.documents import DocumentPage
 from motor_rag.library.domain.files import MEGABYTE, FileKind, FileTooLargeError
 from motor_rag.library.infrastructure.storage import key_for
-from motor_rag.library.infrastructure.wiring import storage, upload_limits
+from motor_rag.library.infrastructure.wiring import ingestion_queue, storage, upload_limits
 from motor_rag.library.interface.common import (
     KIND_LABELS,
     VISIBILITY_LABELS,
@@ -105,6 +105,7 @@ def _context(page: DocumentPage, bound: Forms) -> dict[str, Any]:
             }
             for grant in page.grants
         ],
+        "has_active": any(version.is_active for version in page.versions),
         "visibility_choices": VISIBILITY_CHOICES,
         "department_choices": [("", "Ninguno"), *_department_choices()],
         "max_megabytes": limits.max_bytes // MEGABYTE,
@@ -192,6 +193,7 @@ def new_version(request: HttpRequest, document_id: UUID) -> HttpResponse:
                     storage=storage(),
                     library=library,
                     key_for=key_for,
+                    queue=ingestion_queue(),
                 )
         except NotFoundError as error:
             raise Http404 from error

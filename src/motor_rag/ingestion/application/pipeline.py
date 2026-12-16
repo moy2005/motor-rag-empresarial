@@ -1,0 +1,119 @@
+"""Ingesta de una versión: validar, extraer y publicar. Cada etapa se puede repetir sin
+duplicar datos, así que un intento interrumpido se retoma desde el principio."""
+
+from dataclasses import dataclass
+from uuid import UUID
+
+from motor_rag.ingestion.application.ports import (
+    Clock,
+    Dispatcher,
+    Extractor,
+    JobStore,
+    PageStore,
+    Versions,
+    WorkerTransaction,
+)
+from motor_rag.ingestion.domain.jobs import (
+    ERROR_DETAILS,
+    LEASE,
+    MAX_ATTEMPTS,
+    ErrorCode,
+    IngestionError,
+    Stage,
+)
+from motor_rag.ingestion.domain.pages import ExtractedPage
+
+# Cada cuántas páginas se informa el avance y se renueva el plazo.
+PROGRESS_EVERY = 10
+
+
+def request_ingestion(
+    version_id: UUID, requested_by: UUID, *, jobs: JobStore, dispatcher: Dispatcher
+) -> UUID | None:
+    """Corre en la transacción que creó la versión: si esa transacción falla, no hay trabajo."""
+    job_id = jobs.create(version_id, requested_by)
+    if job_id is not None:
+        dispatcher.enqueue(job_id)
+    return job_id
+
+
+@dataclass(frozen=True, slots=True)
+class Pipeline:
+    jobs: JobStore
+    pages: PageStore
+    versions: Versions
+    extractor: Extractor
+    worker: WorkerTransaction
+    clock: Clock
+
+    def run(self, job_id: UUID) -> Stage | None:
+        """None si otro intento tiene el trabajo o ya terminó."""
+        now = self.clock()
+        with self.worker():
+            claim = self.jobs.claim(job_id, now, now + LEASE)
+        if claim is None:
+            return None
+        if claim.attempts > MAX_ATTEMPTS:
+            return self._fail(job_id, claim.version_id, IngestionError(ErrorCode.TOO_MANY_ATTEMPTS))
+        try:
+            return self._process(job_id, claim.version_id)
+        except IngestionError as error:
+            return self._fail(job_id, claim.version_id, error)
+        except BaseException:
+            # Transitorio o interrupción: el reintento o la recuperación lo retoman.
+            with self.worker():
+                self.jobs.release(job_id, self.clock())
+            raise
+
+    def _process(self, job_id: UUID, version_id: UUID) -> Stage:
+        with self.worker():
+            file = self.versions.file(version_id)
+            if file is None:
+                self.jobs.fail(job_id, ErrorCode.VERSION_GONE, self.clock())
+                return Stage.FAILED
+            if not self.versions.exists(file.storage_key):
+                raise IngestionError(ErrorCode.FILE_MISSING)
+            self._advance(job_id, Stage.EXTRACTING)
+
+        pages: list[ExtractedPage] = []
+        with self.versions.open(file.storage_key) as source:
+            for page in self.extractor.extract(source, file.kind):
+                pages.append(page)
+                if len(pages) % PROGRESS_EVERY == 0:
+                    self._progress(job_id, len(pages), file.page_count)
+
+        with self.worker():
+            self._advance(job_id, Stage.PUBLISHING)
+            self.pages.replace(version_id, pages)
+            self._progress(job_id, len(pages), len(pages))
+
+        with self.worker():
+            self.versions.publish(version_id)
+            self.jobs.finish(job_id, self.clock())
+        return Stage.INDEXED
+
+    def _advance(self, job_id: UUID, stage: Stage) -> None:
+        now = self.clock()
+        self.jobs.advance(job_id, stage, now, now + LEASE)
+
+    def _progress(self, job_id: UUID, done: int, total: int | None) -> None:
+        now = self.clock()
+        with self.worker():
+            self.jobs.progress(job_id, done, total, now, now + LEASE)
+
+    def _fail(self, job_id: UUID, version_id: UUID, error: IngestionError) -> Stage:
+        with self.worker():
+            self.jobs.fail(job_id, error.error_code, self.clock())
+            self.versions.failed(version_id, ERROR_DETAILS[error.error_code])
+        return Stage.FAILED
+
+
+def recover_stalled(
+    *, jobs: JobStore, dispatcher: Dispatcher, worker: WorkerTransaction, clock: Clock
+) -> list[UUID]:
+    """Tarea periódica: vuelve a mandar los trabajos detenidos. Devuelve cuáles."""
+    with worker():
+        stalled = jobs.requeue_stalled(clock())
+        for job_id in stalled:
+            dispatcher.enqueue(job_id)
+    return stalled

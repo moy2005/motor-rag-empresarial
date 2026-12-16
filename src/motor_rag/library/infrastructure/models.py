@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 
 from motor_rag.access.api import Visibility
+from motor_rag.library.domain.documents import VersionStatus
 from motor_rag.library.domain.files import FileKind
 from motor_rag.shared.domain.ids import uuid7
 
@@ -84,6 +85,13 @@ class DocumentVersion(models.Model):
     version_number = models.PositiveIntegerField()
     original_filename = models.CharField(max_length=255)
     is_active = models.BooleanField(default=False)
+    status = models.CharField(
+        max_length=12,
+        choices=[(s.value, s.value) for s in VersionStatus],
+        default=VersionStatus.PROCESSING.value,
+    )
+    # Mensaje en español para quien sube: por qué falló. Nunca contenido del archivo.
+    status_detail = models.CharField(max_length=300, blank=True, default="")
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
     )
@@ -100,6 +108,10 @@ class DocumentVersion(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(version_number__gte=1), name="document_version_number_positive"
+            ),
+            models.CheckConstraint(
+                condition=Q(is_active=False) | Q(status=VersionStatus.READY.value),
+                name="document_version_active_is_ready",
             ),
         ]
 
