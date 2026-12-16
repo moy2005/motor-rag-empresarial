@@ -1,0 +1,19 @@
++++
+codigo = "BIT-OPS-007"
+titulo = "Bitácora de incidente por derrame en andén 4"
+departamento = "ops"
+visibilidad = "department"
+formato = "escaneado"
+sube = "olga"
++++
+# Bitácora de incidente BIT-OPS-007
+
+Fecha: 12 de agosto de 2026. Turno matutino.
+
+A las 10:40 horas se rompió un tambo de aceite hidráulico durante la descarga en el andén 4. Se derramaron aproximadamente 60 litros.
+
+La brigada contuvo el derrame con barreras absorbentes en 15 minutos. No hubo personas lesionadas.
+
+El residuo se entregó al proveedor autorizado de residuos peligrosos con el manifiesto número RP-2026-118.
+
+Causa: el tambo venía golpeado y no se detectó en la revisión de recepción.

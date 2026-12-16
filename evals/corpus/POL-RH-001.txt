@@ -1,0 +1,46 @@
++++
+codigo = "POL-RH-001"
+titulo = "Política de vacaciones"
+departamento = "rh"
+visibilidad = "organization"
+formato = "pdf"
+sube = "rosa"
++++
+# Política de vacaciones POL-RH-001
+
+## 1. Objetivo
+
+Establecer cómo se solicitan, autorizan y disfrutan las vacaciones del personal de Arcilla Soluciones, conforme a la Ley Federal del Trabajo y a esta política interna.
+
+## 2. Días de vacaciones por antigüedad
+
+Al cumplir el primer año de servicio, cada persona tiene derecho a 12 días de vacaciones pagadas. A partir del segundo año, el periodo aumenta 2 días por cada año cumplido hasta llegar a 20 días en el quinto año. Después del quinto año, se suman 2 días por cada cinco años de servicio.
+
+| Antigüedad | Días de vacaciones |
+|---|---|
+| 1 año | 12 días |
+| 2 años | 14 días |
+| 3 años | 16 días |
+| 4 años | 18 días |
+| 5 años | 20 días |
+| 6 a 10 años | 22 días |
+
+## 3. Prima vacacional
+
+La prima vacacional es del 35 por ciento sobre el salario de los días de vacaciones, superior al mínimo legal del 25 por ciento. Se paga en la quincena anterior al inicio del periodo vacacional.
+<<<página>>>
+## 4. Solicitud y autorización
+
+Las vacaciones se solicitan en el portal de personal con al menos 15 días naturales de anticipación. La persona responsable del área autoriza o propone otra fecha en un plazo de 3 días hábiles. Si no responde en ese plazo, la solicitud se considera autorizada.
+
+No se autorizan vacaciones durante la semana de cierre contable anual, salvo en el área de Finanzas con aprobación de la Dirección General.
+
+## 5. Periodos no utilizados
+
+Los días de vacaciones deben disfrutarse dentro de los 6 meses siguientes a la fecha de aniversario. Los días no disfrutados en ese plazo se pierden, salvo que la empresa haya negado la solicitud por necesidades del servicio; en ese caso se conservan 6 meses más.
+
+Las vacaciones no se pagan en dinero mientras exista la relación laboral. Solo se liquidan los días pendientes al terminar la relación.
+
+## 6. Fraccionamiento
+
+Las vacaciones pueden dividirse en periodos, pero al menos uno debe ser de 6 días continuos. Los periodos menores a un día no se permiten.

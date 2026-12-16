@@ -1,0 +1,32 @@
++++
+codigo = "MAN-DIR-005"
+titulo = "Manual de identidad institucional"
+departamento = "dir"
+visibilidad = "organization"
+formato = "pdf"
+sube = "diana"
++++
+# Manual de identidad institucional MAN-DIR-005
+
+Este manual explica cómo usar el nombre, el logotipo y los colores de Arcilla Soluciones en documentos, presentaciones y redes sociales.
+
+## Logotipo
+
+El logotipo se usa siempre completo, sin deformarlo ni cambiarle los colores. Alrededor del logotipo se deja un margen libre igual a la altura de la letra A.
+<<<página>>>
+<<<columnas>>>
+## Colores
+
+El color principal es el terracota, código hexadecimal B5543A. El color secundario es el gris carbón, código 2E2E2E. Sobre fondos oscuros el logotipo se usa en blanco.
+
+## Tipografía
+
+En documentos se usa la tipografía Source Sans en tamaño 11 para el texto y 16 para los títulos. En presentaciones, los títulos van en 28 puntos.
+
+## Plantillas
+
+Las plantillas oficiales de documentos y presentaciones están en la carpeta compartida de Comunicación. No se crean plantillas propias.
+
+## Redes sociales
+
+Solo el área de Comunicación publica en las cuentas oficiales de la empresa. El personal no debe hablar en nombre de la empresa en sus cuentas personales.

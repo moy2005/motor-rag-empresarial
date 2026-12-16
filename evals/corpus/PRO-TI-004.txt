@@ -1,0 +1,33 @@
++++
+codigo = "PRO-TI-004"
+titulo = "Procedimiento de respaldo y recuperación"
+departamento = "ti"
+visibilidad = "department"
+formato = "pdf"
+sube = "tomas"
++++
+# Procedimiento de respaldo y recuperación PRO-TI-004
+
+## 1. Regla 3-2-1
+
+Se mantienen tres copias de la información, en dos medios distintos y una de ellas fuera de las instalaciones.
+
+## 2. Frecuencia
+
+| Sistema | Respaldo | Retención |
+|---|---|---|
+| ERP y bases de datos | Cada 4 horas | 35 días |
+| Servidores de archivos | Diario a las 23:00 | 90 días |
+| Correo | Diario | 1 año |
+<<<página>>>
+## 3. Pruebas de restauración
+
+Cada trimestre se restaura un sistema elegido al azar en un ambiente de pruebas. El tiempo de recuperación objetivo del ERP es de 4 horas y la pérdida máxima de datos aceptada es de 4 horas.
+
+## 4. Cifrado
+
+Los respaldos se cifran antes de salir del centro de datos. Las llaves se guardan en la bóveda de secretos y nunca junto a los respaldos.
+
+## 5. Responsables
+
+El equipo de Infraestructura revisa cada mañana el reporte de respaldos. Un respaldo fallido se repite el mismo día.

@@ -6,7 +6,13 @@ from uuid import UUID
 from motor_rag.identity.domain.roles import PlatformRole
 from motor_rag.identity.infrastructure.models import User, normalize_email
 
-__all__ = ["PlatformRole", "names_by_id", "platform_role_of", "user_id_by_email"]
+__all__ = [
+    "PlatformRole",
+    "ensure_person",
+    "names_by_id",
+    "platform_role_of",
+    "user_id_by_email",
+]
 
 
 def platform_role_of(user_id: UUID) -> PlatformRole | None:
@@ -27,3 +33,14 @@ def names_by_id(user_ids: Iterable[UUID]) -> dict[UUID, str]:
 
 def user_id_by_email(email: str) -> UUID | None:
     return User.objects.filter(email=normalize_email(email)).values_list("id", flat=True).first()
+
+
+def ensure_person(email: str, full_name: str) -> UUID:
+    """Para cargar datos de prueba: la persona con ese correo, o una nueva sin contraseña.
+
+    Sin contraseña nadie puede entrar con ella hasta que un administrador la invite.
+    """
+    user_id = user_id_by_email(email)
+    if user_id is not None:
+        return user_id
+    return User.objects.create_user(email, full_name, password=None).id

@@ -1,0 +1,28 @@
++++
+codigo = "REP-OPS-006"
+titulo = "Reporte de auditoría de inventario 2026"
+departamento = "ops"
+visibilidad = "restricted"
+formato = "pdf"
+sube = "olga"
+compartir = ["gabriel"]
++++
+# Reporte de auditoría de inventario 2026 REP-OPS-006
+
+Documento restringido. Auditoría física de inventario del almacén central realizada del 3 al 5 de octubre de 2026.
+
+## Resultados
+
+Se contaron 18,420 ubicaciones. La exactitud de inventario fue de 96.8 por ciento, por debajo de la meta de 98.5 por ciento.
+
+## Diferencias principales
+
+| Familia | Diferencia en piezas | Valor |
+|---|---|---|
+| Herramienta eléctrica | -142 | 318,000 pesos |
+| Ferretería menor | +2,310 | 41,500 pesos |
+| Pinturas | -86 | 57,200 pesos |
+
+## Acciones
+
+Se instalarán cámaras en el pasillo de herramienta eléctrica y los conteos cíclicos de esa familia pasarán de mensuales a semanales.

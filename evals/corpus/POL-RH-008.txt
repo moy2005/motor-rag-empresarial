@@ -1,0 +1,38 @@
++++
+codigo = "POL-RH-008"
+titulo = "Prestaciones y beneficios"
+departamento = "rh"
+visibilidad = "organization"
+formato = "pdf"
+sube = "rosa"
++++
+# Prestaciones y beneficios POL-RH-008
+
+Además de las prestaciones de ley, Arcilla Soluciones ofrece las siguientes prestaciones a todo el personal de planta.
+
+| Prestación | Detalle |
+|---|---|
+| Aguinaldo | 30 días de salario, pagado antes del 15 de diciembre |
+| Vales de despensa | 10 por ciento del salario mensual, con tope de ley |
+| Fondo de ahorro | La empresa aporta lo mismo que la persona, hasta 13 por ciento |
+| Seguro de gastos médicos mayores | Cobertura de 2 millones de pesos, incluye cónyuge e hijos |
+| Seguro de vida | 24 meses de salario |
+
+## Fondo de ahorro
+
+El fondo de ahorro se entrega una vez al año, en la última semana de noviembre. Se puede pedir un préstamo de hasta el 50 por ciento de lo ahorrado, que se descuenta en las quincenas restantes del año.
+<<<página>>>
+## Licencias
+
+- Licencia de maternidad: 12 semanas con goce de sueldo, más 2 semanas adicionales que paga la empresa.
+- Licencia de paternidad: 10 días hábiles con goce de sueldo, por encima de los 5 que marca la ley.
+- Matrimonio: 3 días hábiles con goce de sueldo.
+- Fallecimiento de un familiar directo: 3 días hábiles con goce de sueldo.
+
+## Apoyo educativo
+
+La empresa reembolsa el 50 por ciento de la colegiatura de estudios de licenciatura o posgrado relacionados con el puesto, con un máximo de 40,000 pesos al año. Para recibirlo hay que mantener un promedio mínimo de 8.
+
+## Día de cumpleaños
+
+Cada persona tiene libre el día de su cumpleaños, o el día hábil siguiente si cae en fin de semana.

@@ -1,0 +1,25 @@
++++
+codigo = "TAB-RH-006"
+titulo = "Tabulador de sueldos 2026"
+departamento = "rh"
+visibilidad = "restricted"
+formato = "pdf"
+sube = "rosa"
+compartir = ["diana"]
++++
+# Tabulador de sueldos 2026 TAB-RH-006
+
+Documento confidencial. Rangos de sueldo mensual bruto por nivel, vigentes desde el 1 de enero de 2026.
+
+| Nivel | Puesto tipo | Mínimo | Máximo |
+|---|---|---|---|
+| N1 | Auxiliar | 14,500 | 18,900 |
+| N2 | Analista | 21,000 | 29,500 |
+| N3 | Especialista | 31,000 | 42,000 |
+| N4 | Coordinación | 45,000 | 61,000 |
+| N5 | Gerencia | 68,000 | 92,000 |
+| N6 | Dirección de área | 105,000 | 148,000 |
+
+El incremento general para 2026 es de 5.5 por ciento. Los aumentos por mérito pueden llegar hasta 4 puntos adicionales y requieren evaluación de desempeño sobresaliente.
+
+Ninguna oferta de trabajo puede superar el máximo del nivel sin autorización escrita de la Dirección General.

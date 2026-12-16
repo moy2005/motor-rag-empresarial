@@ -1,0 +1,37 @@
++++
+codigo = "POL-LEG-002"
+titulo = "Política de protección de datos personales"
+departamento = "legal"
+visibilidad = "organization"
+formato = "pdf"
+sube = "laura"
++++
+# Política de protección de datos personales POL-LEG-002
+
+## 1. Principios
+
+Arcilla Soluciones trata los datos personales de su personal, clientes y proveedores conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, con los principios de licitud, consentimiento, información, calidad, finalidad, lealtad, proporcionalidad y responsabilidad.
+
+## 2. Aviso de privacidad
+
+Antes de recabar datos personales, se debe poner a disposición del titular el aviso de privacidad vigente, publicado en la intranet y en el sitio web.
+
+## 3. Datos sensibles
+
+Los datos de salud, afiliación sindical, creencias religiosas u origen étnico solo se recaban con consentimiento expreso y por escrito, y se guardan en expedientes de acceso restringido.
+<<<página>>>
+## 4. Derechos ARCO
+
+Las personas titulares pueden ejercer sus derechos de acceso, rectificación, cancelación y oposición escribiendo a privacidad@arcilla.example. La empresa responde en un plazo máximo de 20 días hábiles.
+
+## 5. Conservación
+
+Los expedientes del personal se conservan 10 años después de terminada la relación laboral. Después se destruyen de forma segura.
+
+## 6. Vulneraciones de seguridad
+
+Cualquier pérdida, robo o acceso no autorizado a datos personales se reporta al área Legal en un máximo de 24 horas. Legal decide si se notifica a las personas afectadas.
+
+## 7. Transferencias
+
+Los datos solo se comparten con proveedores que firmen un contrato de encargo de tratamiento con cláusulas de confidencialidad.

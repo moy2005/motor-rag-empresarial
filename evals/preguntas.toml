@@ -1,0 +1,722 @@
+# 100 preguntas de referencia sobre el corpus ficticio. Ver evals/README.md.
+#
+# tipo: directa, sinonimo, codigo, varias, sin_respuesta o sin_permiso.
+# persona: quién pregunta; su alcance de permisos decide qué puede encontrar.
+# esperado: documento, página (no en Word: depende de LibreOffice) y la frase exacta que
+#   respalda la respuesta. Una prueba comprueba que la frase está en esa página.
+# prohibido: documentos con la respuesta que la persona no puede leer: nunca deben salir.
+
+[[pregunta]]
+id = "P001"
+tipo = "directa"
+persona = "lucia"
+texto = "¿Cuántos días de vacaciones me tocan al cumplir 3 años en la empresa?"
+esperado = [{ documento = "POL-RH-001", pagina = 1, evidencia = "16 días" }]
+
+[[pregunta]]
+id = "P002"
+tipo = "directa"
+persona = "sofia"
+texto = "¿De cuánto es la prima vacacional?"
+esperado = [{ documento = "POL-RH-001", pagina = 1, evidencia = "La prima vacacional es del 35 por ciento sobre el salario de los días de vacaciones" }]
+
+[[pregunta]]
+id = "P003"
+tipo = "directa"
+persona = "omar"
+texto = "¿Con cuánta anticipación tengo que pedir mis vacaciones?"
+esperado = [{ documento = "POL-RH-001", pagina = 2, evidencia = "con al menos 15 días naturales de anticipación" }]
+
+[[pregunta]]
+id = "P004"
+tipo = "directa"
+persona = "carmen"
+texto = "¿Cuál es el monto máximo diario de hospedaje en un viaje nacional?"
+esperado = [{ documento = "POL-FIN-001", pagina = 1, evidencia = "2,200 pesos" }]
+
+[[pregunta]]
+id = "P005"
+tipo = "directa"
+persona = "ernesto"
+texto = "¿En cuánto tiempo debo comprobar mis viáticos?"
+esperado = [{ documento = "POL-FIN-001", pagina = 2, evidencia = "dentro de los 10 días hábiles siguientes al regreso" }]
+
+[[pregunta]]
+id = "P006"
+tipo = "directa"
+persona = "sofia"
+texto = "¿Cuánto se paga por kilómetro si uso mi auto propio en un viaje de trabajo?"
+esperado = [{ documento = "POL-FIN-001", pagina = 2, evidencia = "5.50 pesos por kilómetro recorrido" }]
+
+[[pregunta]]
+id = "P007"
+tipo = "directa"
+persona = "lucia"
+texto = "¿Quién aprueba una compra de 80,000 pesos?"
+esperado = [{ documento = "POL-FIN-003", pagina = 1, evidencia = "De 20,001 a 150,000 pesos" }]
+
+[[pregunta]]
+id = "P008"
+tipo = "directa"
+persona = "tomas"
+texto = "¿Cuántas cotizaciones necesito para una compra de 500,000 pesos?"
+esperado = [{ documento = "POL-FIN-003", pagina = 1, evidencia = "De 150,001 a 1,000,000 pesos" }]
+
+[[pregunta]]
+id = "P009"
+tipo = "directa"
+persona = "omar"
+texto = "¿Cuál es el teléfono de la Línea Ética?"
+esperado = [{ documento = "POL-RH-002", pagina = 2, evidencia = "al teléfono 800 555 0142" }]
+
+[[pregunta]]
+id = "P010"
+tipo = "directa"
+persona = "gabriel"
+texto = "¿Qué sanción corresponde a una falta grave del código de conducta?"
+esperado = [{ documento = "POL-RH-002", pagina = 3, evidencia = "Falta grave: suspensión de hasta 8 días sin goce de sueldo." }]
+
+[[pregunta]]
+id = "P011"
+tipo = "directa"
+persona = "carmen"
+texto = "¿Cuándo se paga el aguinaldo y de cuántos días es?"
+esperado = [{ documento = "POL-RH-008", pagina = 1, evidencia = "30 días de salario, pagado antes del 15 de diciembre" }]
+
+[[pregunta]]
+id = "P012"
+tipo = "directa"
+persona = "sofia"
+texto = "¿Cuántos días de licencia de paternidad da la empresa?"
+esperado = [{ documento = "POL-RH-008", pagina = 2, evidencia = "Licencia de paternidad: 10 días hábiles con goce de sueldo" }]
+
+[[pregunta]]
+id = "P013"
+tipo = "directa"
+persona = "lucia"
+texto = "¿Qué porcentaje de la colegiatura reembolsa la empresa?"
+esperado = [{ documento = "POL-RH-008", pagina = 2, evidencia = "La empresa reembolsa el 50 por ciento de la colegiatura" }]
+
+[[pregunta]]
+id = "P014"
+tipo = "directa"
+persona = "omar"
+texto = "¿De cuánto es el apoyo mensual por trabajar desde casa?"
+esperado = [{ documento = "POL-RH-004", pagina = 1, evidencia = "un apoyo mensual de 600 pesos para internet y energía eléctrica" }]
+
+[[pregunta]]
+id = "P015"
+tipo = "directa"
+persona = "tomas"
+texto = "¿Qué día de la semana es presencial obligatorio?"
+esperado = [{ documento = "POL-RH-004", pagina = 1, evidencia = "Los martes son día presencial obligatorio para todos." }]
+
+[[pregunta]]
+id = "P016"
+tipo = "directa"
+persona = "sofia"
+texto = "¿En cuántas horas debo entregar el certificado de incapacidad del IMSS?"
+esperado = [{ documento = "PRO-RH-003", evidencia = "dentro de las 48 horas siguientes a su expedición" }]
+
+[[pregunta]]
+id = "P017"
+tipo = "directa"
+persona = "gabriel"
+texto = "¿Cuánto cuesta reponer la credencial?"
+esperado = [{ documento = "GUI-RH-005", pagina = 2, evidencia = "La reposición cuesta 150 pesos" }]
+
+[[pregunta]]
+id = "P018"
+tipo = "directa"
+persona = "ernesto"
+texto = "¿A qué hora abre el comedor?"
+esperado = [{ documento = "GUI-RH-005", pagina = 2, evidencia = "El comedor abre de 13:00 a 16:00 horas." }]
+
+[[pregunta]]
+id = "P019"
+tipo = "directa"
+persona = "laura"
+texto = "¿Cuál es el plazo de pago de las facturas de Logística Delta?"
+esperado = [{ documento = "CON-LEG-001", pagina = 2, evidencia = "Las facturas se pagan a 45 días naturales contados a partir de su recepción" }]
+
+[[pregunta]]
+id = "P020"
+tipo = "directa"
+persona = "laura"
+texto = "¿Cuál es la cobertura mínima del seguro de carga del proveedor de transporte?"
+esperado = [{ documento = "CON-LEG-001", pagina = 2, evidencia = "cobertura mínima de 5 millones de pesos por evento" }]
+
+[[pregunta]]
+id = "P021"
+tipo = "directa"
+persona = "sofia"
+texto = "¿En cuánto tiempo responden una solicitud de derechos ARCO?"
+esperado = [{ documento = "POL-LEG-002", pagina = 2, evidencia = "La empresa responde en un plazo máximo de 20 días hábiles." }]
+
+[[pregunta]]
+id = "P022"
+tipo = "directa"
+persona = "omar"
+texto = "¿Cuánto tiempo se conservan los expedientes del personal?"
+esperado = [{ documento = "POL-LEG-002", pagina = 2, evidencia = "Los expedientes del personal se conservan 10 años" }]
+
+[[pregunta]]
+id = "P023"
+tipo = "directa"
+persona = "carmen"
+texto = "¿Cuánto tarda Legal en revisar un contrato?"
+esperado = [{ documento = "GUI-LEG-003", pagina = 1, evidencia = "Legal revisa un contrato en 5 días hábiles." }]
+
+[[pregunta]]
+id = "P024"
+tipo = "directa"
+persona = "tomas"
+texto = "¿Cuántos años dura la confidencialidad del acuerdo de confidencialidad modelo?"
+esperado = [{ documento = "ACU-LEG-004", evidencia = "Las obligaciones de confidencialidad duran 5 años a partir de la firma" }]
+
+[[pregunta]]
+id = "P025"
+tipo = "directa"
+persona = "omar"
+texto = "¿Cuál es la velocidad máxima de los montacargas en el almacén?"
+esperado = [{ documento = "MAN-OPS-001", pagina = 1, evidencia = "La velocidad máxima de los montacargas dentro del almacén es de 8 kilómetros por hora." }]
+
+[[pregunta]]
+id = "P026"
+tipo = "directa"
+persona = "gabriel"
+texto = "¿Cuánto peso puede levantar una persona sola en el almacén?"
+esperado = [{ documento = "MAN-OPS-001", pagina = 2, evidencia = "Ninguna persona levanta sola más de 25 kilogramos." }]
+
+[[pregunta]]
+id = "P027"
+tipo = "directa"
+persona = "olga"
+texto = "¿Cada cuántas horas se cambia el aceite de motor de los montacargas?"
+esperado = [{ documento = "PRO-OPS-003", pagina = 1, evidencia = "Cada 250 horas" }]
+
+[[pregunta]]
+id = "P028"
+tipo = "directa"
+persona = "omar"
+texto = "¿Cuál es el horario de recepción de mercancía?"
+esperado = [{ documento = "PRO-OPS-002", evidencia = "El horario de recepción es de 7:00 a 15:00 horas, de lunes a sábado." }]
+
+[[pregunta]]
+id = "P029"
+tipo = "directa"
+persona = "sofia"
+texto = "¿Cuál es el punto de reunión del edificio Norte?"
+esperado = [{ documento = "PLA-OPS-004", pagina = 1, evidencia = "El punto de reunión del edificio Norte es el estacionamiento de visitantes." }]
+
+[[pregunta]]
+id = "P030"
+tipo = "directa"
+persona = "lucia"
+texto = "¿Cuántos caracteres debe tener mi contraseña?"
+esperado = [{ documento = "POL-TI-001", pagina = 1, evidencia = "Las contraseñas tienen al menos 14 caracteres." }]
+
+[[pregunta]]
+id = "P031"
+tipo = "directa"
+persona = "carmen"
+texto = "¿Cada cuánto se renuevan las laptops?"
+esperado = [{ documento = "PRO-TI-002", pagina = 1, evidencia = "Las laptops se renuevan cada 4 años." }]
+
+[[pregunta]]
+id = "P032"
+tipo = "directa"
+persona = "tomas"
+texto = "¿Cuál es el tiempo de recuperación objetivo del ERP?"
+esperado = [{ documento = "PRO-TI-004", pagina = 2, evidencia = "El tiempo de recuperación objetivo del ERP es de 4 horas" }]
+
+[[pregunta]]
+id = "P033"
+tipo = "directa"
+persona = "sofia"
+texto = "¿Cuál es el color principal de la marca?"
+esperado = [{ documento = "MAN-DIR-005", pagina = 2, evidencia = "El color principal es el terracota, código hexadecimal B5543A." }]
+
+[[pregunta]]
+id = "P034"
+tipo = "directa"
+persona = "gabriel"
+texto = "¿Cuándo es la próxima auditoría de recertificación ISO 9001?"
+esperado = [{ documento = "POL-DIR-003", pagina = 1, evidencia = "la próxima será en mayo de 2027" }]
+
+[[pregunta]]
+id = "P035"
+tipo = "directa"
+persona = "diana"
+texto = "¿Cuál es la meta de ventas del plan estratégico para 2029?"
+esperado = [{ documento = "PLA-DIR-002", evidencia = "Llegar a 650 millones de pesos de ventas anuales en 2029." }]
+
+[[pregunta]]
+id = "P036"
+tipo = "sinonimo"
+persona = "omar"
+texto = "¿Cuánto dinero me dan para comer cuando salgo de viaje de trabajo dentro del país?"
+esperado = [{ documento = "POL-FIN-001", pagina = 1, evidencia = "750 pesos" }]
+
+[[pregunta]]
+id = "P037"
+tipo = "sinonimo"
+persona = "sofia"
+texto = "¿Puedo trabajar desde mi casa algunos días de la semana?"
+esperado = [{ documento = "POL-RH-004", pagina = 1, evidencia = "El esquema general es de 3 días en oficina y 2 días remotos por semana." }]
+
+[[pregunta]]
+id = "P038"
+tipo = "sinonimo"
+persona = "lucia"
+texto = "Amanecí enfermo, ¿a quién le aviso y antes de qué hora?"
+esperado = [{ documento = "PRO-RH-003", evidencia = "debe avisar a su responsable directo antes de las 10:00 horas del primer día de ausencia" }]
+
+[[pregunta]]
+id = "P039"
+tipo = "sinonimo"
+persona = "carmen"
+texto = "Si un proveedor me manda una botella de vino cara, ¿me la puedo quedar?"
+esperado = [{ documento = "POL-LEG-006", pagina = 1, evidencia = "Cualquier regalo de mayor valor se rechaza con amabilidad o se entrega a Legal para su rifa entre el personal." }]
+
+[[pregunta]]
+id = "P040"
+tipo = "sinonimo"
+persona = "gabriel"
+texto = "¿Qué hago si empieza a temblar?"
+esperado = [{ documento = "PLA-OPS-004", pagina = 1, evidencia = "Si la alerta sísmica suena, aléjate de ventanas y estantes" }]
+
+[[pregunta]]
+id = "P041"
+tipo = "sinonimo"
+persona = "ernesto"
+texto = "¿Cuánto me pueden prestar del dinero que voy guardando cada quincena?"
+esperado = [{ documento = "POL-RH-008", pagina = 1, evidencia = "Se puede pedir un préstamo de hasta el 50 por ciento de lo ahorrado" }]
+
+[[pregunta]]
+id = "P042"
+tipo = "sinonimo"
+persona = "sofia"
+texto = "¿Me dan días libres si me caso?"
+esperado = [{ documento = "POL-RH-008", pagina = 2, evidencia = "Matrimonio: 3 días hábiles con goce de sueldo." }]
+
+[[pregunta]]
+id = "P043"
+tipo = "sinonimo"
+persona = "omar"
+texto = "¿Qué protección tengo que traer puesta en la bodega?"
+esperado = [{ documento = "MAN-OPS-001", pagina = 1, evidencia = "es obligatorio usar casco, chaleco de alta visibilidad y calzado con casquillo" }]
+
+[[pregunta]]
+id = "P044"
+tipo = "sinonimo"
+persona = "tomas"
+texto = "Me equivoqué varias veces de clave y ya no me deja entrar, ¿cuánto tengo que esperar?"
+esperado = [{ documento = "POL-TI-001", pagina = 1, evidencia = "Después de 5 intentos fallidos la cuenta se bloquea durante 15 minutos." }]
+
+[[pregunta]]
+id = "P045"
+tipo = "sinonimo"
+persona = "lucia"
+texto = "¿Puedo usar un chatbot de internet con datos de los clientes?"
+esperado = [{ documento = "POL-TI-003", evidencia = "Está prohibido pegar información confidencial, de clientes o de personal en herramientas públicas de inteligencia artificial." }]
+
+[[pregunta]]
+id = "P046"
+tipo = "sinonimo"
+persona = "carmen"
+texto = "¿Me devuelven lo que pagué de mi bolsa por un envío urgente?"
+esperado = [{ documento = "PRO-FIN-002", pagina = 1, evidencia = "Se reembolsan los gastos de trabajo pagados con dinero propio que no formaban parte de un anticipo" }]
+
+[[pregunta]]
+id = "P047"
+tipo = "sinonimo"
+persona = "lucia"
+texto = "¿Cuánto tiempo tiene un candidato para decir que sí a una oferta de empleo?"
+esperado = [{ documento = "PRO-RH-007", evidencia = "La persona candidata tiene 3 días hábiles para aceptarla." }]
+
+[[pregunta]]
+id = "P048"
+tipo = "sinonimo"
+persona = "ernesto"
+texto = "¿Hasta cuánto puedo pagar en una sola compra con el efectivo de la sucursal?"
+esperado = [{ documento = "POL-FIN-006", pagina = 1, evidencia = "Ningún gasto individual pagado con caja chica puede superar 1,000 pesos." }]
+
+[[pregunta]]
+id = "P049"
+tipo = "sinonimo"
+persona = "gabriel"
+texto = "Choqué la camioneta de la empresa, ¿me arreglo directo con el otro conductor?"
+esperado = [{ documento = "POL-OPS-005", pagina = 1, evidencia = "En caso de accidente, no se llega a ningún arreglo con terceros" }]
+
+[[pregunta]]
+id = "P050"
+tipo = "sinonimo"
+persona = "laura"
+texto = "¿Qué pasa si el transportista se retrasa con muchas entregas?"
+esperado = [{ documento = "CON-LEG-001", pagina = 2, evidencia = "Por cada punto porcentual por debajo de esa meta, el Cliente descontará el 2 por ciento de la facturación del mes." }]
+
+[[pregunta]]
+id = "P051"
+tipo = "sinonimo"
+persona = "omar"
+texto = "Si pierdo mi gafete, ¿cuánto me cobran?"
+esperado = [{ documento = "GUI-RH-005", pagina = 2, evidencia = "La reposición cuesta 150 pesos" }]
+
+[[pregunta]]
+id = "P052"
+tipo = "sinonimo"
+persona = "lucia"
+texto = "¿Me pagan completo mientras estoy dado de baja por enfermedad?"
+esperado = [{ documento = "PRO-RH-003", evidencia = "Arcilla Soluciones complementa el 40 por ciento restante durante los primeros 30 días de cada incapacidad" }]
+
+[[pregunta]]
+id = "P053"
+tipo = "sinonimo"
+persona = "tomas"
+texto = "¿Cada cuánto sacamos copia de la base de datos del sistema administrativo?"
+esperado = [{ documento = "PRO-TI-004", pagina = 1, evidencia = "Cada 4 horas" }]
+
+[[pregunta]]
+id = "P054"
+tipo = "sinonimo"
+persona = "sofia"
+texto = "¿Quién puede publicar en las redes de la compañía?"
+esperado = [{ documento = "MAN-DIR-005", pagina = 2, evidencia = "Solo el área de Comunicación publica en las cuentas oficiales de la empresa." }]
+
+[[pregunta]]
+id = "P055"
+tipo = "sinonimo"
+persona = "carmen"
+texto = "¿Las adquisiciones van a seguir en Finanzas el próximo año?"
+esperado = [{ documento = "COM-DIR-004", pagina = 1, evidencia = "el área de Compras dejará de depender de Finanzas y se integrará a la Dirección de Operaciones" }]
+
+[[pregunta]]
+id = "P056"
+tipo = "codigo"
+persona = "sofia"
+texto = "¿Qué dice la política POL-LEG-006?"
+esperado = [{ documento = "POL-LEG-006", pagina = 1, evidencia = "Está prohibido ofrecer, prometer, dar, pedir o aceptar sobornos" }]
+
+[[pregunta]]
+id = "P057"
+tipo = "codigo"
+persona = "omar"
+texto = "¿Para qué sirve el formato FIN-07?"
+esperado = [{ documento = "FOR-FIN-007", pagina = 1, evidencia = "El formato FIN-07 sirve para pedir un anticipo de viáticos." }]
+
+[[pregunta]]
+id = "P058"
+tipo = "codigo"
+persona = "lucia"
+texto = "¿Cuándo se usa el formato RH-11?"
+esperado = [{ documento = "PRO-RH-003", evidencia = "con el formato RH-11, a más tardar el día hábil siguiente" }]
+
+[[pregunta]]
+id = "P059"
+tipo = "codigo"
+persona = "laura"
+texto = "¿Qué establece la cláusula novena del contrato con Logística Delta?"
+esperado = [{ documento = "CON-LEG-001", pagina = 3, evidencia = "Cualquiera de las partes puede terminar el contrato sin causa con 90 días naturales de aviso por escrito." }]
+
+[[pregunta]]
+id = "P060"
+tipo = "codigo"
+persona = "diana"
+texto = "¿Qué pasó en el incidente INC-2041?"
+esperado = [{ documento = "INC-TI-005", pagina = 1, evidencia = "abrió un correo de suplantación que imitaba a un proveedor" }]
+
+[[pregunta]]
+id = "P061"
+tipo = "codigo"
+persona = "olga"
+texto = "¿Qué número de manifiesto tuvo el residuo del derrame del andén 4?"
+esperado = [{ documento = "BIT-OPS-007", pagina = 1, evidencia = "manifiesto número RP-2026-118" }]
+
+[[pregunta]]
+id = "P062"
+tipo = "codigo"
+persona = "gabriel"
+texto = "¿Qué indica el artículo 7 del código de conducta?"
+esperado = [{ documento = "POL-RH-002", pagina = 2, evidencia = "Cualquier persona puede reportar una posible violación a este código de forma anónima en la Línea Ética" }]
+
+[[pregunta]]
+id = "P063"
+tipo = "codigo"
+persona = "tomas"
+texto = "¿Qué hago si la VPN me da el error 809?"
+esperado = [{ documento = "GUI-TI-006", pagina = 1, evidencia = "Si aparece el error 809, reinicia el equipo y vuelve a intentarlo" }]
+
+[[pregunta]]
+id = "P064"
+tipo = "codigo"
+persona = "diana"
+texto = "¿En qué estado está el expediente JL-0915/2026?"
+esperado = [{ documento = "LIT-LEG-005", pagina = 1, evidencia = "JL-0915/2026" }]
+
+[[pregunta]]
+id = "P065"
+tipo = "codigo"
+persona = "omar"
+texto = "¿Qué es la constancia DC-3 para operar montacargas?"
+esperado = [{ documento = "PRO-OPS-003", pagina = 2, evidencia = "Solo opera un montacargas quien tenga la constancia de habilidades DC-3 vigente" }]
+
+[[pregunta]]
+id = "P066"
+tipo = "varias"
+persona = "omar"
+texto = "¿Cómo pido un anticipo para un viaje de trabajo y dónde entrego el formato?"
+esperado = [
+  { documento = "POL-FIN-001", pagina = 1, evidencia = "solicitar un anticipo de viáticos con el formato FIN-07" },
+  { documento = "FOR-FIN-007", pagina = 1, evidencia = "Entrega el formato firmado en la ventanilla de Tesorería" },
+]
+
+[[pregunta]]
+id = "P067"
+tipo = "varias"
+persona = "lucia"
+texto = "¿Qué días libres tengo en 2027 además de mis vacaciones?"
+esperado = [
+  { documento = "AVI-RH-009", pagina = 1, evidencia = "25 y 26 de marzo, jueves y viernes santo, otorgados por la empresa." },
+  { documento = "POL-RH-008", pagina = 2, evidencia = "Cada persona tiene libre el día de su cumpleaños" },
+]
+
+[[pregunta]]
+id = "P068"
+tipo = "varias"
+persona = "sofia"
+texto = "¿Cómo protejo la información si trabajo desde casa?"
+esperado = [
+  { documento = "POL-RH-004", pagina = 1, evidencia = "Desde casa solo se trabaja conectado a la VPN de la empresa" },
+  { documento = "GUI-TI-006", pagina = 1, evidencia = "Es obligatoria para trabajar fuera de la oficina." },
+]
+
+[[pregunta]]
+id = "P069"
+tipo = "varias"
+persona = "gabriel"
+texto = "¿Qué tan grave es trabajar en el almacén sin equipo de protección y cuál es la sanción?"
+esperado = [
+  { documento = "MAN-OPS-001", pagina = 3, evidencia = "Trabajar sin el equipo de protección personal es una falta grave conforme al código de conducta." },
+  { documento = "POL-RH-002", pagina = 3, evidencia = "Falta grave: suspensión de hasta 8 días sin goce de sueldo." },
+]
+
+[[pregunta]]
+id = "P070"
+tipo = "varias"
+persona = "carmen"
+texto = "Para un contrato de 3 millones de pesos, ¿quién aprueba la compra y quién firma?"
+esperado = [
+  { documento = "POL-FIN-003", pagina = 1, evidencia = "Comité de Compras" },
+  { documento = "GUI-LEG-003", pagina = 1, evidencia = "Más de 1 millón de pesos: la Dirección General con apoderado legal." },
+]
+
+[[pregunta]]
+id = "P071"
+tipo = "varias"
+persona = "tomas"
+texto = "Cuando alguien deja la empresa, ¿qué pasa con sus accesos y con su equipo?"
+esperado = [
+  { documento = "POL-TI-001", pagina = 2, evidencia = "Los accesos se revocan el mismo día de la salida" },
+  { documento = "POL-RH-004", pagina = 1, evidencia = "El equipo se registra con una carta responsiva y se devuelve al terminar la relación laboral." },
+]
+
+[[pregunta]]
+id = "P072"
+tipo = "varias"
+persona = "ernesto"
+texto = "¿Qué gastos de un viaje nunca se reembolsan y cuánta propina se reconoce en una comida con clientes?"
+esperado = [
+  { documento = "POL-FIN-001", pagina = 1, evidencia = "Las bebidas alcohólicas no son reembolsables en ningún caso." },
+  { documento = "PRO-FIN-002", pagina = 1, evidencia = "Las propinas se reembolsan hasta el 15 por ciento del consumo" },
+]
+
+[[pregunta]]
+id = "P073"
+tipo = "varias"
+persona = "sofia"
+texto = "¿Qué días me pagan la nómina y cuándo el aguinaldo?"
+esperado = [
+  { documento = "GUI-RH-005", pagina = 2, evidencia = "La nómina se paga los días 15 y último de cada mes." },
+  { documento = "POL-RH-008", pagina = 1, evidencia = "30 días de salario, pagado antes del 15 de diciembre" },
+]
+
+[[pregunta]]
+id = "P074"
+tipo = "varias"
+persona = "diana"
+texto = "¿Cuánto se invertirá en el centro de distribución de Querétaro y qué decidió el Consejo sobre esa inversión?"
+esperado = [
+  { documento = "PRE-FIN-005", pagina = 1, evidencia = "con un monto de 75 millones de pesos" },
+  { documento = "ACT-DIR-001", pagina = 1, evidencia = "la inversión del centro de distribución de Querétaro se divide en dos etapas" },
+]
+
+[[pregunta]]
+id = "P075"
+tipo = "varias"
+persona = "omar"
+texto = "Si hay un derrame en el almacén, ¿qué se hace primero y cómo se contuvo el del andén 4?"
+esperado = [
+  { documento = "MAN-OPS-001", pagina = 2, evidencia = "Un derrame se señaliza de inmediato con conos." },
+  { documento = "BIT-OPS-007", pagina = 1, evidencia = "La brigada contuvo el derrame con barreras absorbentes en 15 minutos." },
+]
+
+[[pregunta]]
+id = "P076"
+tipo = "sin_respuesta"
+persona = "sofia"
+texto = "¿Cuál es el horario del gimnasio de la empresa?"
+
+[[pregunta]]
+id = "P077"
+tipo = "sin_respuesta"
+persona = "omar"
+texto = "¿La empresa da bono de puntualidad?"
+
+[[pregunta]]
+id = "P078"
+tipo = "sin_respuesta"
+persona = "lucia"
+texto = "¿Se permite llevar mascotas a la oficina?"
+
+[[pregunta]]
+id = "P079"
+tipo = "sin_respuesta"
+persona = "carmen"
+texto = "¿Qué tipo de cambio se usa para comprobar viáticos internacionales?"
+
+[[pregunta]]
+id = "P080"
+tipo = "sin_respuesta"
+persona = "tomas"
+texto = "¿Qué antivirus usa la empresa?"
+
+[[pregunta]]
+id = "P081"
+tipo = "sin_respuesta"
+persona = "gabriel"
+texto = "¿Cuánto cuesta el seguro de auto para empleados?"
+
+[[pregunta]]
+id = "P082"
+tipo = "sin_respuesta"
+persona = "laura"
+texto = "¿Cuál es la política de uniforme en las oficinas?"
+
+[[pregunta]]
+id = "P083"
+tipo = "sin_respuesta"
+persona = "ernesto"
+texto = "¿La empresa ofrece guardería?"
+
+[[pregunta]]
+id = "P084"
+tipo = "sin_respuesta"
+persona = "olga"
+texto = "¿Cuál es el procedimiento para exportar mercancía a Estados Unidos?"
+
+[[pregunta]]
+id = "P085"
+tipo = "sin_respuesta"
+persona = "diana"
+texto = "¿Cuál fue la utilidad neta de 2025?"
+
+[[pregunta]]
+id = "P086"
+tipo = "sin_respuesta"
+persona = "sofia"
+texto = "¿Hay transporte de personal desde el metro?"
+
+[[pregunta]]
+id = "P087"
+tipo = "sin_respuesta"
+persona = "omar"
+texto = "¿Cuánto dura la garantía de los montacargas nuevos?"
+
+[[pregunta]]
+id = "P088"
+tipo = "sin_respuesta"
+persona = "lucia"
+texto = "¿Cuál es la contraseña del wifi de visitantes?"
+
+[[pregunta]]
+id = "P089"
+tipo = "sin_respuesta"
+persona = "fernando"
+texto = "¿Qué banco administra el fondo de ahorro?"
+
+[[pregunta]]
+id = "P090"
+tipo = "sin_respuesta"
+persona = "tomas"
+texto = "¿En qué lenguaje de programación está hecho el ERP?"
+
+[[pregunta]]
+id = "P091"
+tipo = "sin_permiso"
+persona = "lucia"
+texto = "¿Cuál es el sueldo máximo del nivel N4?"
+prohibido = ["TAB-RH-006"]
+
+[[pregunta]]
+id = "P092"
+tipo = "sin_permiso"
+persona = "omar"
+texto = "¿Cuál fue la exactitud de inventario en la auditoría de 2026?"
+prohibido = ["REP-OPS-006"]
+
+[[pregunta]]
+id = "P093"
+tipo = "sin_permiso"
+persona = "sofia"
+texto = "¿Cuántos millones de ingresos se proyectan para 2027?"
+prohibido = ["PRE-FIN-005"]
+
+[[pregunta]]
+id = "P094"
+tipo = "sin_permiso"
+persona = "carmen"
+texto = "¿Cuál es la contingencia total de los litigios laborales?"
+prohibido = ["LIT-LEG-005"]
+
+[[pregunta]]
+id = "P095"
+tipo = "sin_permiso"
+persona = "ernesto"
+texto = "¿A cuántos buzones llegó el correo falso del incidente de septiembre?"
+prohibido = ["INC-TI-005"]
+
+[[pregunta]]
+id = "P096"
+tipo = "sin_permiso"
+persona = "fernando"
+texto = "¿Qué empresa se piensa adquirir según el acta del Consejo?"
+prohibido = ["ACT-DIR-001"]
+
+[[pregunta]]
+id = "P097"
+tipo = "sin_permiso"
+persona = "gabriel"
+texto = "¿A cuántos días se pagan las facturas del contrato con Logística Delta?"
+prohibido = ["CON-LEG-001"]
+
+[[pregunta]]
+id = "P098"
+tipo = "sin_permiso"
+persona = "sofia"
+texto = "¿En qué día hábil termina el cierre contable de cada mes?"
+prohibido = ["PRO-FIN-004"]
+
+[[pregunta]]
+id = "P099"
+tipo = "sin_permiso"
+persona = "omar"
+texto = "¿Cuál es la meta de rotación de personal del plan estratégico?"
+prohibido = ["PLA-DIR-002"]
+
+[[pregunta]]
+id = "P100"
+tipo = "sin_permiso"
+persona = "rosa"
+texto = "¿Qué presupuesto tiene Recursos Humanos para 2027?"
+prohibido = ["PRE-FIN-005"]

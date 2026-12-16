@@ -1,0 +1,34 @@
++++
+codigo = "POL-FIN-003"
+titulo = "Política de compras y aprobaciones"
+departamento = "fin"
+visibilidad = "organization"
+formato = "pdf"
+sube = "fernando"
++++
+# Política de compras y aprobaciones POL-FIN-003
+
+## 1. Principio
+
+Toda compra de bienes o servicios se hace con orden de compra emitida por el área de Compras. Nadie puede comprometer pagos con un proveedor sin esa orden.
+
+## 2. Niveles de aprobación
+
+| Monto de la compra | Quién aprueba | Cotizaciones |
+|---|---|---|
+| Hasta 20,000 pesos | Responsable del área | 1 |
+| De 20,001 a 150,000 pesos | Dirección del área | 2 |
+| De 150,001 a 1,000,000 pesos | Dirección de Finanzas | 3 |
+| Más de 1,000,000 pesos | Comité de Compras | 3 y licitación |
+
+## 3. Proveedores
+
+Solo se compra a proveedores registrados en el padrón. El alta de un proveedor nuevo requiere su constancia de situación fiscal, opinión de cumplimiento del SAT positiva y estado de cuenta bancario.
+
+## 4. Compras urgentes
+
+En una emergencia, la Dirección del área puede autorizar una compra de hasta 50,000 pesos sin cotizaciones. La orden de compra se regulariza en los 3 días hábiles siguientes.
+
+## 5. Fraccionamiento
+
+Está prohibido dividir una compra en varias órdenes para quedar en un nivel de aprobación menor.

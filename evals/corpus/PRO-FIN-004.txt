@@ -1,0 +1,29 @@
++++
+codigo = "PRO-FIN-004"
+titulo = "Procedimiento de cierre contable mensual"
+departamento = "fin"
+visibilidad = "department"
+formato = "docx"
+sube = "fernando"
++++
+# Procedimiento de cierre contable mensual PRO-FIN-004
+
+## Calendario
+
+El cierre contable de cada mes termina el quinto día hábil del mes siguiente. Las pólizas del mes cerrado ya no se pueden modificar después de esa fecha.
+
+## Pasos del cierre
+
+- Día 1: corte de facturación y registro de ventas.
+- Día 2: conciliaciones bancarias de todas las cuentas.
+- Día 3: registro de provisiones de gastos y depreciaciones.
+- Día 4: revisión de cuentas por cobrar y por pagar.
+- Día 5: estados financieros preliminares y firma de la Dirección de Finanzas.
+
+## Conciliaciones bancarias
+
+Toda partida en conciliación con más de 30 días de antigüedad se reporta a la Dirección de Finanzas con su explicación.
+
+## Responsables
+
+La Contraloría coordina el cierre. Cada analista firma las conciliaciones a su cargo y la persona responsable de Contraloría las revisa.

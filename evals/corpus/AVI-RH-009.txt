@@ -1,0 +1,23 @@
++++
+codigo = "AVI-RH-009"
+titulo = "Aviso de días de descanso 2027"
+departamento = "rh"
+visibilidad = "organization"
+formato = "escaneado"
+sube = "rosa"
++++
+# Aviso de días de descanso 2027
+
+Recursos Humanos informa los días de descanso obligatorio y los días que otorga la empresa en 2027.
+
+- 1 de enero, Año Nuevo.
+- 1 de febrero, aniversario de la Constitución.
+- 15 de marzo, natalicio de Benito Juárez.
+- 25 y 26 de marzo, jueves y viernes santo, otorgados por la empresa.
+- 1 de mayo, Día del Trabajo.
+- 16 de septiembre, Independencia.
+- 15 de noviembre, Revolución Mexicana.
+- 24 de diciembre, medio día otorgado por la empresa.
+- 25 de diciembre, Navidad.
+
+El periodo de cierre de fin de año será del 27 al 31 de diciembre de 2027 para las áreas administrativas.

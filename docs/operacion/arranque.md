@@ -43,6 +43,14 @@ Después, desde el menú de la cuenta:
 
 Apagar: `docker compose down`. Borrar también los datos: `docker compose down -v`.
 
+## Datos de ejemplo
+
+Una empresa ficticia con 40 documentos, la misma que usa la evaluación (ver `evals/README.md`):
+
+```powershell
+docker compose run --rm web python manage.py cargar_corpus
+```
+
 ## Pruebas
 
 ```powershell

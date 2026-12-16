@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "motor_rag.access",
     "motor_rag.library",
     "motor_rag.ingestion",
+    "motor_rag.evaluation",
 ]
 
 MIDDLEWARE = [
@@ -210,6 +211,8 @@ AI_PROVIDER = ENV.ai_provider
 EXTRACTOR_URL = ENV.extractor_url
 CLOUDFLARE_ACCOUNT_ID = ENV.cloudflare_account_id
 CLOUDFLARE_API_TOKEN = ENV.cloudflare_api_token
+# `cargar_corpus` crea personas y documentos ficticios: solo en desarrollo y pruebas.
+EVALUATION_CORPUS_ALLOWED = False
 # Tokenizador de bge-m3, descargado con scripts/fetch_tokenizer.py (fuera de Git).
 TOKENIZER_PATH = BASE_DIR / "var" / "models" / "bge-m3" / "tokenizer.json"
 JOB_DISPATCHER = ENV.job_dispatcher

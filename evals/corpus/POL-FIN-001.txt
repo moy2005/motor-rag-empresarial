@@ -1,0 +1,43 @@
++++
+codigo = "POL-FIN-001"
+titulo = "Política de viáticos"
+departamento = "fin"
+visibilidad = "organization"
+formato = "pdf"
+sube = "fernando"
++++
+# Política de viáticos POL-FIN-001
+
+## 1. Alcance
+
+Esta política regula los gastos de viaje de trabajo: transporte, hospedaje, alimentos y traslados locales. No cubre gastos personales ni de acompañantes.
+
+## 2. Anticipo
+
+Quien viaja puede solicitar un anticipo de viáticos con el formato FIN-07 al menos 5 días hábiles antes del viaje. El anticipo cubre hasta el 80 por ciento del gasto estimado.
+
+## 3. Montos diarios máximos
+
+Los montos son por persona y por día, con impuestos incluidos.
+
+| Concepto | Nacional | Internacional |
+|---|---|---|
+| Hospedaje | 2,200 pesos | 180 dólares |
+| Alimentos | 750 pesos | 70 dólares |
+| Traslados locales | 400 pesos | 40 dólares |
+
+Las bebidas alcohólicas no son reembolsables en ningún caso.
+<<<página>>>
+## 4. Transporte
+
+Los boletos de avión se compran en clase turista con al menos 10 días naturales de anticipación, a través de la agencia de viajes autorizada. El uso de automóvil propio se reembolsa a razón de 5.50 pesos por kilómetro recorrido.
+
+## 5. Comprobación
+
+Los viáticos se comprueban con facturas electrónicas a nombre de Arcilla Soluciones dentro de los 10 días hábiles siguientes al regreso. Los gastos sin factura se aceptan solo hasta 300 pesos por viaje, con un recibo simple firmado.
+
+Si no se comprueba en ese plazo, el anticipo se descuenta de la nómina en la siguiente quincena.
+
+## 6. Autorización
+
+Los viajes nacionales los autoriza la persona responsable del área. Los viajes internacionales requieren además la autorización de la Dirección General.

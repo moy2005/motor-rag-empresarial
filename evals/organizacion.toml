@@ -1,0 +1,104 @@
+# Organización ficticia para la evaluación. Nada de esto es real.
+# Los departamentos llevan «(eval)» para no chocar con los de tu entorno local.
+# Roles por departamento: reader (lee), editor (sube y versiona), manager (además administra accesos).
+
+empresa = "Arcilla Soluciones"
+
+[[departamento]]
+clave = "rh"
+nombre = "Recursos Humanos (eval)"
+
+[[departamento]]
+clave = "fin"
+nombre = "Finanzas (eval)"
+
+[[departamento]]
+clave = "legal"
+nombre = "Legal (eval)"
+
+[[departamento]]
+clave = "ops"
+nombre = "Operaciones (eval)"
+
+[[departamento]]
+clave = "ti"
+nombre = "Tecnología (eval)"
+
+[[departamento]]
+clave = "dir"
+nombre = "Dirección General (eval)"
+
+[[persona]]
+clave = "rosa"
+nombre = "Rosa Méndez"
+correo = "rosa@evaluacion.test"
+roles = { rh = "manager" }
+
+[[persona]]
+clave = "lucia"
+nombre = "Lucía Paredes"
+correo = "lucia@evaluacion.test"
+roles = { rh = "reader" }
+
+[[persona]]
+clave = "fernando"
+nombre = "Fernando Ibarra"
+correo = "fernando@evaluacion.test"
+roles = { fin = "manager" }
+
+[[persona]]
+clave = "carmen"
+nombre = "Carmen Soto"
+correo = "carmen@evaluacion.test"
+roles = { fin = "reader" }
+
+[[persona]]
+clave = "laura"
+nombre = "Laura Quintero"
+correo = "laura@evaluacion.test"
+roles = { legal = "manager" }
+
+[[persona]]
+clave = "olga"
+nombre = "Olga Treviño"
+correo = "olga@evaluacion.test"
+roles = { ops = "manager" }
+
+[[persona]]
+clave = "omar"
+nombre = "Omar Villalobos"
+correo = "omar@evaluacion.test"
+roles = { ops = "reader" }
+
+# Alcance muy estrecho: lector de Operaciones con un solo documento restringido compartido.
+[[persona]]
+clave = "gabriel"
+nombre = "Gabriel Fuentes"
+correo = "gabriel@evaluacion.test"
+roles = { ops = "reader" }
+
+[[persona]]
+clave = "tomas"
+nombre = "Tomás Arriaga"
+correo = "tomas@evaluacion.test"
+roles = { ti = "manager" }
+
+# En dos departamentos a la vez.
+[[persona]]
+clave = "ernesto"
+nombre = "Ernesto Robles"
+correo = "ernesto@evaluacion.test"
+roles = { ti = "editor", fin = "reader" }
+
+[[persona]]
+clave = "diana"
+nombre = "Diana Ledesma"
+correo = "diana@evaluacion.test"
+roles = { dir = "manager" }
+
+# Sin departamento: solo ve lo que es de toda la organización.
+[[persona]]
+clave = "sofia"
+nombre = "Sofía Navarro"
+correo = "sofia@evaluacion.test"
+roles = {}

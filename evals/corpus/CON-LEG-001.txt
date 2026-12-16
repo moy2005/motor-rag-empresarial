@@ -1,0 +1,51 @@
++++
+codigo = "CON-LEG-001"
+titulo = "Contrato marco de servicios con Logística Delta"
+departamento = "legal"
+visibilidad = "department"
+formato = "pdf"
+sube = "laura"
++++
+# Contrato marco de servicios CON-LEG-001
+
+Contrato de prestación de servicios de transporte que celebran Arcilla Soluciones, S.A. de C.V. (el Cliente) y Logística Delta, S.A. de C.V. (el Proveedor). Ambas empresas son ficticias.
+
+## Cláusula primera. Objeto
+
+El Proveedor transportará la mercancía del Cliente entre sus almacenes y los domicilios de sus clientes en la zona metropolitana del Valle de México y en el Bajío.
+
+## Cláusula segunda. Vigencia
+
+El contrato tiene una vigencia de 24 meses a partir del 1 de febrero de 2026. Se renueva automáticamente por periodos de 12 meses, salvo aviso por escrito con 60 días naturales de anticipación.
+
+## Cláusula tercera. Contraprestación
+
+El Cliente pagará las tarifas del Anexo A. Las tarifas se ajustan una vez al año conforme al Índice Nacional de Precios al Consumidor.
+<<<página>>>
+## Cláusula cuarta. Forma de pago
+
+Las facturas se pagan a 45 días naturales contados a partir de su recepción, mediante transferencia electrónica.
+
+## Cláusula quinta. Niveles de servicio
+
+El Proveedor se compromete a entregar el 97 por ciento de los envíos en el plazo acordado. Por cada punto porcentual por debajo de esa meta, el Cliente descontará el 2 por ciento de la facturación del mes.
+
+## Cláusula sexta. Responsabilidad por daños
+
+El Proveedor responde por la pérdida o daño de la mercancía desde que la recibe hasta que la entrega, hasta por el valor declarado en la guía de embarque.
+
+## Cláusula séptima. Seguro
+
+El Proveedor mantendrá un seguro de carga con cobertura mínima de 5 millones de pesos por evento.
+<<<página>>>
+## Cláusula octava. Confidencialidad
+
+Ambas partes mantendrán en secreto la información que reciban de la otra durante la vigencia del contrato y 3 años después.
+
+## Cláusula novena. Terminación anticipada
+
+Cualquiera de las partes puede terminar el contrato sin causa con 90 días naturales de aviso por escrito. Si el Proveedor incumple los niveles de servicio tres meses seguidos, el Cliente puede terminarlo de inmediato.
+
+## Cláusula décima. Jurisdicción
+
+Para cualquier controversia, las partes se someten a los tribunales de la Ciudad de México y renuncian a cualquier otro fuero.

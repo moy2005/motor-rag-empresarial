@@ -1,0 +1,30 @@
++++
+codigo = "PRE-FIN-005"
+titulo = "Presupuesto anual 2027"
+departamento = "fin"
+visibilidad = "restricted"
+formato = "pdf"
+sube = "fernando"
+compartir = ["diana"]
++++
+# Presupuesto anual 2027 PRE-FIN-005
+
+Documento confidencial aprobado por el Consejo de Administración.
+
+## Ingresos
+
+Se proyectan ingresos por 486 millones de pesos, un crecimiento de 9 por ciento sobre 2026.
+
+## Gasto por área
+
+| Área | Presupuesto 2027 | Variación |
+|---|---|---|
+| Operaciones | 182 millones | +6 por ciento |
+| Tecnología | 41 millones | +18 por ciento |
+| Recursos Humanos | 23 millones | +4 por ciento |
+| Legal | 9 millones | +2 por ciento |
+| Comercial | 64 millones | +11 por ciento |
+
+## Inversiones
+
+La principal inversión es un segundo centro de distribución en Querétaro, con un monto de 75 millones de pesos a ejercer entre abril y noviembre de 2027.

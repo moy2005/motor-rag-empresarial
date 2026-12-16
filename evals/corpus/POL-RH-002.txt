@@ -1,0 +1,54 @@
++++
+codigo = "POL-RH-002"
+titulo = "Código de conducta"
+departamento = "rh"
+visibilidad = "organization"
+formato = "pdf"
+sube = "rosa"
++++
+# Código de conducta POL-RH-002
+
+## Artículo 1. Alcance
+
+Este código aplica a todas las personas que trabajan en Arcilla Soluciones, sin importar su puesto, y también a practicantes y personal de empresas contratistas mientras estén en nuestras instalaciones.
+
+## Artículo 2. Respeto y no discriminación
+
+Nadie puede ser tratado de forma distinta por su origen, género, edad, discapacidad, religión, orientación sexual, estado civil o cualquier otra condición. Las bromas o comentarios ofensivos sobre estas condiciones se consideran una falta grave.
+
+## Artículo 3. Hostigamiento y acoso
+
+Está prohibido cualquier comportamiento de hostigamiento o acoso, laboral o sexual, dentro o fuera de las instalaciones cuando se relacione con el trabajo. Esto incluye mensajes, imágenes y conductas en redes sociales o aplicaciones de mensajería.
+
+## Artículo 4. Conflictos de interés
+
+Toda persona debe declarar por escrito, en un plazo de 10 días hábiles, cualquier situación en la que sus intereses personales o los de su familia puedan influir en sus decisiones de trabajo. Por ejemplo, ser socio de un proveedor o contratar a un familiar.
+<<<página>>>
+## Artículo 5. Uso de la información
+
+La información de la empresa, de sus clientes y de su personal solo se usa para fines de trabajo. Está prohibido compartirla con terceros sin autorización, incluso después de terminar la relación laboral.
+
+## Artículo 6. Consumo de alcohol y sustancias
+
+Está prohibido presentarse a trabajar bajo los efectos del alcohol o de cualquier sustancia que altere las capacidades. En los eventos de la empresa se permite el consumo moderado de bebidas alcohólicas solo si el evento lo contempla y fuera del horario de conducción de vehículos.
+
+## Artículo 7. Línea de denuncia
+
+Cualquier persona puede reportar una posible violación a este código de forma anónima en la Línea Ética, al teléfono 800 555 0142 o en el buzón electrónico de la intranet. Las denuncias se atienden en un plazo máximo de 30 días naturales. Se prohíbe cualquier represalia contra quien denuncie de buena fe.
+<<<página>>>
+## Artículo 8. Comité de Ética
+
+El Comité de Ética está formado por la Dirección General, la persona responsable de Recursos Humanos y la persona responsable de Legal. Se reúne cada tres meses y cada vez que haya una denuncia grave.
+
+## Artículo 9. Sanciones
+
+Las faltas a este código se sancionan según su gravedad:
+
+- Falta leve: amonestación verbal registrada en el expediente.
+- Falta moderada: amonestación por escrito.
+- Falta grave: suspensión de hasta 8 días sin goce de sueldo.
+- Falta muy grave: terminación de la relación laboral sin responsabilidad para la empresa.
+
+## Artículo 10. Vigencia
+
+Este código entra en vigor el 1 de marzo de 2026 y se revisa cada dos años.

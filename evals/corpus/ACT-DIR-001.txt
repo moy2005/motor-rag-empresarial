@@ -1,0 +1,31 @@
++++
+codigo = "ACT-DIR-001"
+titulo = "Acta del Consejo de Administración, octubre 2026"
+departamento = "dir"
+visibilidad = "restricted"
+formato = "pdf"
+sube = "diana"
++++
+# Acta del Consejo de Administración ACT-DIR-001
+
+Sesión ordinaria del 28 de octubre de 2026. Asisten cinco de los siete consejeros; hay quórum.
+
+## 1. Resultados del tercer trimestre
+
+La Dirección General presentó ventas acumuladas de 341 millones de pesos, 3 por ciento por debajo del plan, por el retraso de un cliente mayorista.
+
+## 2. Presupuesto 2027
+
+El Consejo aprobó el presupuesto anual 2027 con un ajuste: la inversión del centro de distribución de Querétaro se divide en dos etapas.
+<<<página>>>
+## 3. Adquisición
+
+Se autorizó iniciar la revisión de la posible compra de la empresa Distribuidora Ocaso, ficticia, con un valor estimado de entre 90 y 110 millones de pesos. La información de esta operación es estrictamente confidencial.
+
+## 4. Nombramientos
+
+Se nombró a la nueva Dirección de Tecnología a partir del 1 de diciembre de 2026.
+
+## 5. Próxima sesión
+
+La próxima sesión ordinaria será el 27 de enero de 2027.

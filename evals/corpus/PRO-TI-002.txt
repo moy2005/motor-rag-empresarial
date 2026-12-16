@@ -1,0 +1,29 @@
++++
+codigo = "PRO-TI-002"
+titulo = "Solicitud de equipo de cómputo"
+departamento = "ti"
+visibilidad = "organization"
+formato = "markdown"
+sube = "tomas"
++++
+# Solicitud de equipo de cómputo PRO-TI-002
+
+## Cómo pedirlo
+
+Abre un ticket en la mesa de ayuda con la categoría Equipo nuevo. Indica el puesto y el motivo. Para personal de nuevo ingreso, Recursos Humanos hace la solicitud con 10 días hábiles de anticipación.
+
+## Equipos estándar
+
+| Perfil | Equipo |
+|---|---|
+| Administrativo | Laptop de 14 pulgadas, 16 GB de RAM |
+| Desarrollo y análisis de datos | Laptop de 16 pulgadas, 32 GB de RAM |
+| Almacén | Terminal portátil con lector de código de barras |
+
+## Renovación
+
+Las laptops se renuevan cada 4 años. Antes de ese plazo solo se reemplazan por falla sin reparación.
+
+## Daño o robo
+
+Un robo se denuncia ante el Ministerio Público y se entrega copia de la denuncia a Tecnología en 3 días hábiles.

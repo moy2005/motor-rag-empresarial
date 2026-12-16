@@ -1,0 +1,31 @@
++++
+codigo = "GUI-TI-006"
+titulo = "Guía de conexión a la VPN"
+departamento = "ti"
+visibilidad = "organization"
+formato = "markdown"
+sube = "tomas"
++++
+# Guía de conexión a la VPN GUI-TI-006
+
+## Para qué sirve
+
+La VPN cifra la conexión entre tu computadora y la red de la empresa. Es obligatoria para trabajar fuera de la oficina.
+
+## Instalación
+
+El cliente de VPN ya viene instalado en los equipos de la empresa. Si no aparece, pídelo en la mesa de ayuda; no lo descargues de internet.
+
+## Conexión
+
+1. Abre el cliente de VPN.
+2. Escribe tu usuario de red y tu contraseña.
+3. Aprueba la notificación de verificación en dos pasos en tu teléfono.
+
+## Problemas comunes
+
+Si la conexión se corta cada pocos minutos, cambia de red wifi o conecta el cable de red. Si aparece el error 809, reinicia el equipo y vuelve a intentarlo; si persiste, abre un ticket.
+
+## Tiempo de sesión
+
+La sesión de VPN se cierra sola después de 12 horas.

@@ -1,0 +1,31 @@
++++
+codigo = "PRO-FIN-002"
+titulo = "Procedimiento de reembolso de gastos"
+departamento = "fin"
+visibilidad = "organization"
+formato = "markdown"
+sube = "fernando"
++++
+# Procedimiento de reembolso de gastos PRO-FIN-002
+
+## Qué se puede reembolsar
+
+Se reembolsan los gastos de trabajo pagados con dinero propio que no formaban parte de un anticipo: materiales urgentes, envíos de mensajería y comidas con clientes autorizadas.
+
+## Cómo solicitarlo
+
+1. Captura la solicitud en el módulo de gastos del portal.
+2. Adjunta la factura electrónica en formato XML y PDF.
+3. Tu responsable la aprueba en el portal.
+
+## Plazos
+
+Las solicitudes aprobadas antes del día 10 se pagan en la nómina de esa quincena. Las facturas con más de 60 días de antigüedad ya no se reembolsan.
+
+## Comidas con clientes
+
+Una comida con clientes se reembolsa hasta 1,500 pesos por persona asistente. Hay que anotar el nombre de la empresa cliente y el motivo de la reunión.
+
+## Propinas
+
+Las propinas se reembolsan hasta el 15 por ciento del consumo, aunque no aparezcan en la factura.

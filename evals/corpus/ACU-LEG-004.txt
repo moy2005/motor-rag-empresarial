@@ -1,0 +1,29 @@
++++
+codigo = "ACU-LEG-004"
+titulo = "Acuerdo de confidencialidad modelo"
+departamento = "legal"
+visibilidad = "organization"
+formato = "docx"
+sube = "laura"
++++
+# Acuerdo de confidencialidad modelo ACU-LEG-004
+
+## Uso del modelo
+
+Este acuerdo se firma antes de compartir información confidencial con un posible proveedor, socio o cliente. No requiere revisión de Legal si no se modifica ninguna cláusula.
+
+## Información confidencial
+
+Se considera confidencial toda información técnica, comercial o financiera que se entregue por cualquier medio y que no sea de dominio público.
+
+## Duración
+
+Las obligaciones de confidencialidad duran 5 años a partir de la firma, aunque las pláticas de negocio terminen antes.
+
+## Devolución
+
+Al terminar la relación, la parte receptora devuelve o destruye la información en 15 días naturales y lo confirma por escrito.
+
+## Penalización
+
+El incumplimiento obliga a pagar una pena convencional de 500,000 pesos, además de los daños y perjuicios que se demuestren.

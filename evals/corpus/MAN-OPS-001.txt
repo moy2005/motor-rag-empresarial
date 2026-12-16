@@ -1,0 +1,45 @@
++++
+codigo = "MAN-OPS-001"
+titulo = "Manual de seguridad en el almacén"
+departamento = "ops"
+visibilidad = "department"
+formato = "pdf"
+sube = "olga"
++++
+# Manual de seguridad en el almacén MAN-OPS-001
+
+## 1. Equipo de protección personal
+
+Dentro del almacén es obligatorio usar casco, chaleco de alta visibilidad y calzado con casquillo. En la zona de químicos se agregan lentes de seguridad y guantes de nitrilo.
+
+## 2. Circulación
+
+Los pasillos peatonales están marcados con franjas amarillas. Nadie camina por los carriles de montacargas. La velocidad máxima de los montacargas dentro del almacén es de 8 kilómetros por hora.
+
+## 3. Estibado
+
+Las tarimas se estiban a una altura máxima de 4 niveles en el rack. La mercancía más pesada siempre va en los niveles inferiores.
+<<<página>>>
+## 4. Carga manual
+
+Ninguna persona levanta sola más de 25 kilogramos. Para cargas mayores se usa el patín hidráulico o se pide ayuda. Al levantar, se doblan las rodillas y se mantiene la espalda recta.
+
+## 5. Zona de químicos
+
+Los productos químicos se almacenan separados por tipo según su hoja de datos de seguridad. Nunca se guardan ácidos junto a productos inflamables.
+
+## 6. Orden y limpieza
+
+Al terminar cada turno se recogen las playas de seguridad y se barren los pasillos. Un derrame se señaliza de inmediato con conos.
+<<<página>>>
+## 7. Reporte de incidentes
+
+Todo accidente o casi accidente se reporta a la persona supervisora del turno en ese mismo turno. La supervisión registra el reporte en la bitácora de seguridad y lo envía a Seguridad e Higiene en menos de 24 horas.
+
+## 8. Brigadas
+
+Cada turno cuenta con una brigada de primeros auxilios y otra de combate de incendios. Sus integrantes reciben capacitación cada seis meses.
+
+## 9. Sanciones
+
+Trabajar sin el equipo de protección personal es una falta grave conforme al código de conducta.
