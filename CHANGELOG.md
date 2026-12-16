@@ -4,6 +4,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Agregado
+
+- Biblioteca: listado de los documentos que cada persona puede ver y subida de PDF, Word y Markdown para editores y responsables, con título, departamento y visibilidad.
+- Validación por contenido real: rechaza extensiones falsas, archivos cifrados, dañados, vacíos, con demasiadas páginas o que exceden el tamaño máximo, y bombas ZIP en Word. Cada mensaje dice qué hacer.
+- Subida con barra de progreso: porcentaje, megabytes enviados, tiempo restante y opción de cancelar. Un archivo que excede el máximo se detiene antes de enviarse. Sin JavaScript, el formulario funciona igual.
+- Tamaño máximo configurable con `LIBRARY_MAX_UPLOAD_MB`: 50 MB por omisión. El tamaño se vuelve a comprobar en el servidor mientras llega el archivo, y lo que excede no se guarda.
+- Un mismo contenido se guarda una vez, sin avisar de la coincidencia.
+- Row-Level Security en documentos y versiones: la base solo deja ver lo legible o lo que la persona administra, y solo editores y responsables crean documentos.
+- La bitácora registra cada subida, sin el título ni el contenido.
+- ADR 0014: almacenamiento de archivos (disco local; Cloudinary en línea) y validación.
+
 ## 0.3.0 - 2026-12-15
 
 Fase 3: identidad y acceso.

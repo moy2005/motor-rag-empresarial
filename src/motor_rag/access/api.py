@@ -7,6 +7,7 @@ from motor_rag.access.domain.policy import (
     AccessScope,
     DocumentAccessPolicy,
     DocumentFacts,
+    ListFilter,
     ReadFilter,
 )
 from motor_rag.access.domain.roles import DepartmentRole, Visibility
@@ -19,6 +20,7 @@ __all__ = [
     "DepartmentRole",
     "DocumentAccessPolicy",
     "DocumentFacts",
+    "ListFilter",
     "ReadFilter",
     "Visibility",
     "acting_as",

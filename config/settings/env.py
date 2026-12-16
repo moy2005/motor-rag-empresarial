@@ -36,6 +36,9 @@ class Env(BaseSettings):
     default_from_email: str = "Docta <no-responder@docta.local>"
     # Dirección pública, para enlaces en correos enviados desde la terminal o tareas.
     site_url: str = "http://localhost:8000"
+    # Biblioteca: carpeta de los archivos en disco y tamaño máximo de cada uno.
+    library_storage_dir: str = "media/biblioteca"
+    library_max_upload_mb: int = Field(default=50, ge=1, le=200)
 
     @field_validator("django_allowed_hosts", "django_csrf_trusted_origins", mode="before")
     @classmethod

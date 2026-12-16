@@ -51,6 +51,23 @@ class DocumentFacts:
 
 
 @dataclass(frozen=True, slots=True)
+class ListFilter:
+    """Qué documentos aparecen en la biblioteca: los legibles más los que la persona administra.
+
+    Administrar no da lectura: un editor ve el título de un documento restringido de su
+    departamento, pero no su contenido.
+    """
+
+    read: "ReadFilter"
+    managed_department_ids: frozenset[UUID]
+
+    def matches(self, document: DocumentFacts) -> bool:
+        return self.read.user_id is not None and (
+            self.read.matches(document) or document.department_id in self.managed_department_ids
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class ReadFilter:
     """Condición de lectura lista para traducirse a una consulta.
 
@@ -96,6 +113,19 @@ class DocumentAccessPolicy:
     @classmethod
     def can_read(cls, scope: AccessScope, document: DocumentFacts) -> bool:
         return cls.read_filter(scope).matches(document)
+
+    @classmethod
+    def list_filter(cls, scope: AccessScope) -> ListFilter:
+        managed = frozenset(
+            department_id
+            for department_id in scope.department_ids
+            if cls.can_edit_documents(scope, department_id)
+        )
+        return ListFilter(read=cls.read_filter(scope), managed_department_ids=managed)
+
+    @classmethod
+    def can_list(cls, scope: AccessScope, document: DocumentFacts) -> bool:
+        return cls.list_filter(scope).matches(document)
 
     @staticmethod
     def can_edit_documents(scope: AccessScope, department_id: UUID) -> bool:

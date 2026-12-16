@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "motor_rag.audit",
     "motor_rag.identity",
     "motor_rag.access",
+    "motor_rag.library",
 ]
 
 MIDDLEWARE = [
@@ -77,6 +78,7 @@ MIGRATION_MODULES = {
     "audit": "motor_rag.audit.infrastructure.migrations",
     "identity": "motor_rag.identity.infrastructure.migrations",
     "access": "motor_rag.access.infrastructure.migrations",
+    "library": "motor_rag.library.infrastructure.migrations",
 }
 
 AUTH_USER_MODEL = "identity.User"
@@ -123,6 +125,17 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# Biblioteca (ADR 0014). La ruta relativa se toma desde la raíz del proyecto.
+LIBRARY_STORAGE_DIR = BASE_DIR / ENV.library_storage_dir
+LIBRARY_MAX_UPLOAD_BYTES = ENV.library_max_upload_mb * 1024 * 1024
+# Archivos grandes van a disco temporal, no a memoria. El primero corta lo que excede el límite.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+FILE_UPLOAD_HANDLERS = [
+    "motor_rag.library.interface.uploads.SizeLimitUploadHandler",
+    "django.core.files.uploadhandler.MemoryFileUploadHandler",
+    "django.core.files.uploadhandler.TemporaryFileUploadHandler",
+]
 
 # Correo: en desarrollo llega a Mailpit (http://localhost:8025). Sin host configurado no se
 # envía nada y solo se registra que hubo un correo, nunca su contenido (lleva enlaces secretos).
