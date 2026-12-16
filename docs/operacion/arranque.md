@@ -4,6 +4,12 @@ Requisitos: Docker Desktop en ejecución y [uv](https://docs.astral.sh/uv/) para
 
 ## Encender todo
 
+La primera vez, descarga el tokenizador de bge-m3 (17 MB, de Hugging Face). El script usa una versión fija del modelo y comprueba su huella SHA-256; el archivo queda en `var/models/`, fuera de Git. Si ya está, no hace nada.
+
+```powershell
+uv run python scripts/fetch_tokenizer.py
+```
+
 ```powershell
 docker compose up --build
 ```

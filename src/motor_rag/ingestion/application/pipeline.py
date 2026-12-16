@@ -1,10 +1,11 @@
-"""Ingesta de una versión: validar, extraer y publicar. Cada etapa se puede repetir sin
+"""Ingesta de una versión: validar, extraer, fragmentar y publicar. Cada etapa se puede repetir sin
 duplicar datos, así que un intento interrumpido se retoma desde el principio."""
 
 from dataclasses import dataclass
 from uuid import UUID
 
 from motor_rag.ingestion.application.ports import (
+    ChunkStore,
     Clock,
     Dispatcher,
     Extractor,
@@ -13,6 +14,8 @@ from motor_rag.ingestion.application.ports import (
     Versions,
     WorkerTransaction,
 )
+from motor_rag.ingestion.domain.chunking import ChunkingProfile, TokenCounter, locate, split
+from motor_rag.ingestion.domain.cleaning import clean
 from motor_rag.ingestion.domain.jobs import (
     ERROR_DETAILS,
     LEASE,
@@ -41,8 +44,11 @@ def request_ingestion(
 class Pipeline:
     jobs: JobStore
     pages: PageStore
+    chunks: ChunkStore
     versions: Versions
     extractor: Extractor
+    counter: TokenCounter
+    profile: ChunkingProfile
     worker: WorkerTransaction
     clock: Clock
 
@@ -83,9 +89,16 @@ class Pipeline:
                     self._progress(job_id, len(pages), file.page_count)
 
         with self.worker():
-            self._advance(job_id, Stage.PUBLISHING)
+            self._advance(job_id, Stage.CHUNKING)
             self.pages.replace(version_id, pages)
             self._progress(job_id, len(pages), len(pages))
+
+        chunks = split(clean(pages), self.profile, self.counter)
+        boxes = {page.number: page.boxes for page in pages}
+        regions = {chunk.index: locate(chunk, lambda n: boxes.get(n, ())) for chunk in chunks}
+        with self.worker():
+            self.chunks.replace(version_id, self.profile, chunks, regions)
+            self._advance(job_id, Stage.PUBLISHING)
 
         with self.worker():
             self.versions.publish(version_id)

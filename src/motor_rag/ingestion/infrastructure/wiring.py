@@ -9,8 +9,14 @@ from django.utils import timezone
 
 from motor_rag.ingestion.application.pipeline import Pipeline
 from motor_rag.ingestion.application.ports import Dispatcher
+from motor_rag.ingestion.domain.chunking import default_profile
 from motor_rag.ingestion.infrastructure.extractors import ExtractorByKind
-from motor_rag.ingestion.infrastructure.repository import DjangoJobStore, DjangoPageStore
+from motor_rag.ingestion.infrastructure.repository import (
+    DjangoChunkStore,
+    DjangoJobStore,
+    DjangoPageStore,
+)
+from motor_rag.ingestion.infrastructure.tokens import token_counter
 from motor_rag.ingestion.infrastructure.versions import LibraryVersions
 from motor_rag.ingestion.infrastructure.worker_role import as_worker
 
@@ -22,8 +28,11 @@ def pipeline() -> Pipeline:
     return Pipeline(
         jobs=jobs,
         pages=DjangoPageStore(),
+        chunks=DjangoChunkStore(),
         versions=LibraryVersions(),
         extractor=ExtractorByKind(),
+        counter=token_counter(),
+        profile=default_profile(),
         worker=as_worker,
         clock=timezone.now,
     )

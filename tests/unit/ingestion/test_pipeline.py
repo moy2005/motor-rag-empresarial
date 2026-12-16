@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 import pytest
 
 from motor_rag.ingestion.application.pipeline import Pipeline, recover_stalled, request_ingestion
+from motor_rag.ingestion.domain.chunking import Chunk, ChunkingProfile, Region
 from motor_rag.ingestion.domain.jobs import (
     LEASE,
     MAX_ATTEMPTS,
@@ -84,6 +85,32 @@ class FakePages:
 
 
 @dataclass
+class FakeChunks:
+    saved: list[Chunk] = field(default_factory=list)
+
+    def replace(
+        self,
+        version_id: UUID,
+        profile: ChunkingProfile,
+        chunks: list[Chunk],
+        regions: dict[int, list[Region]],
+    ) -> int:
+        self.saved = chunks
+        return len(chunks)
+
+
+class WordCounter:
+    """Cuenta palabras: basta para probar el pipeline sin el tokenizador real."""
+
+    def count(self, text: str) -> int:
+        return len(text.split())
+
+    def windows(self, text: str, size: int) -> list[str]:
+        words = text.split()
+        return [" ".join(words[i : i + size]) for i in range(0, len(words), size)]
+
+
+@dataclass
 class FakeVersions:
     file_: VersionFile | None
     present: bool = True
@@ -135,8 +162,11 @@ def build(
     pipeline = Pipeline(
         jobs=jobs,
         pages=pages,
+        chunks=FakeChunks(),
         versions=versions,
         extractor=extractor or FakeExtractor(),
+        counter=WordCounter(),
+        profile=ChunkingProfile("test", 50, 10, "palabras"),
         worker=no_transaction,
         clock=lambda: NOW,
     )
@@ -146,7 +176,13 @@ def build(
 def test_happy_path_goes_through_every_stage() -> None:
     pipeline, jobs, pages, versions = build()
     assert pipeline.run(uuid4()) is Stage.INDEXED
-    assert jobs.stages == [Stage.VALIDATING, Stage.EXTRACTING, Stage.PUBLISHING, Stage.INDEXED]
+    assert jobs.stages == [
+        Stage.VALIDATING,
+        Stage.EXTRACTING,
+        Stage.CHUNKING,
+        Stage.PUBLISHING,
+        Stage.INDEXED,
+    ]
     assert [p.number for p in pages.saved] == [1, 2]
     assert versions.published
 

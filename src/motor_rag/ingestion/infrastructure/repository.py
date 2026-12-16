@@ -5,11 +5,20 @@ from uuid import UUID
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 
+from motor_rag.ingestion.domain.chunking import Chunk as DomainChunk
+from motor_rag.ingestion.domain.chunking import ChunkingProfile as DomainProfile
+from motor_rag.ingestion.domain.chunking import Region
 from motor_rag.ingestion.domain.jobs import LOST_AFTER, Claim, ErrorCode, Stage, check_transition
 from motor_rag.ingestion.domain.pages import ExtractedPage
-from motor_rag.ingestion.infrastructure.models import IngestionJob, Page
+from motor_rag.ingestion.infrastructure.models import (
+    Chunk,
+    ChunkingProfile,
+    ChunkRegion,
+    IngestionJob,
+    Page,
+)
 
-_OPEN = [Stage.QUEUED, Stage.VALIDATING, Stage.EXTRACTING, Stage.PUBLISHING]
+_OPEN = [Stage.QUEUED, Stage.VALIDATING, Stage.EXTRACTING, Stage.CHUNKING, Stage.PUBLISHING]
 
 
 class DjangoJobStore:
@@ -103,3 +112,48 @@ class DjangoPageStore:
             for page in pages
         )
         return len(rows)
+
+
+class DjangoChunkStore:
+    def replace(
+        self,
+        version_id: UUID,
+        profile: DomainProfile,
+        chunks: list[DomainChunk],
+        regions: dict[int, list[Region]],
+    ) -> int:
+        """Reemplaza los fragmentos de ese perfil; la base borra sus regiones en cascada."""
+        row, _ = ChunkingProfile.objects.get_or_create(
+            strategy=profile.strategy,
+            max_tokens=profile.max_tokens,
+            overlap_tokens=profile.overlap_tokens,
+            tokenizer=profile.tokenizer,
+        )
+        Chunk.objects.filter(version_id=version_id, profile=row).delete()
+        saved = Chunk.objects.bulk_create(
+            Chunk(
+                version_id=version_id,
+                profile=row,
+                chunk_index=chunk.index,
+                content=chunk.content,
+                heading_path=list(chunk.heading_path),
+                token_count=chunk.token_count,
+            )
+            for chunk in chunks
+        )
+        page_ids = dict(Page.objects.filter(version_id=version_id).values_list("page_number", "id"))
+        ChunkRegion.objects.bulk_create(
+            ChunkRegion(
+                chunk=stored,
+                page_id=page_ids[region.page],
+                region_index=position,
+                x0=region.x0,
+                y0=region.y0,
+                x1=region.x1,
+                y1=region.y1,
+            )
+            for stored, chunk in zip(saved, chunks, strict=True)
+            for position, region in enumerate(regions.get(chunk.index, []))
+            if region.page in page_ids
+        )
+        return len(saved)

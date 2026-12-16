@@ -19,6 +19,7 @@ class Stage(StrEnum):
     QUEUED = "queued"
     VALIDATING = "validating"
     EXTRACTING = "extracting"
+    CHUNKING = "chunking"
     PUBLISHING = "publishing"
     INDEXED = "indexed"
     FAILED = "failed"
@@ -28,13 +29,14 @@ class Stage(StrEnum):
         return self in {Stage.INDEXED, Stage.FAILED}
 
 
-_RUNNING = {Stage.VALIDATING, Stage.EXTRACTING, Stage.PUBLISHING}
+_RUNNING = {Stage.VALIDATING, Stage.EXTRACTING, Stage.CHUNKING, Stage.PUBLISHING}
 
 # Cualquier etapa en curso puede volver a la cola (reintento o recuperación) o fallar.
 TRANSITIONS: dict[Stage, frozenset[Stage]] = {
     Stage.QUEUED: frozenset({Stage.VALIDATING, Stage.FAILED}),
     Stage.VALIDATING: frozenset({Stage.EXTRACTING, Stage.QUEUED, Stage.FAILED}),
-    Stage.EXTRACTING: frozenset({Stage.PUBLISHING, Stage.QUEUED, Stage.FAILED}),
+    Stage.EXTRACTING: frozenset({Stage.CHUNKING, Stage.QUEUED, Stage.FAILED}),
+    Stage.CHUNKING: frozenset({Stage.PUBLISHING, Stage.QUEUED, Stage.FAILED}),
     Stage.PUBLISHING: frozenset({Stage.INDEXED, Stage.QUEUED, Stage.FAILED}),
     Stage.INDEXED: frozenset(),
     Stage.FAILED: frozenset({Stage.QUEUED}),
