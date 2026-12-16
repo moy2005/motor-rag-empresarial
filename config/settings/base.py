@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "motor_rag.shared",
     "motor_rag.audit",
     "motor_rag.identity",
+    "motor_rag.access",
 ]
 
 MIDDLEWARE = [
@@ -74,6 +75,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 MIGRATION_MODULES = {
     "audit": "motor_rag.audit.infrastructure.migrations",
     "identity": "motor_rag.identity.infrastructure.migrations",
+    "access": "motor_rag.access.infrastructure.migrations",
 }
 
 AUTH_USER_MODEL = "identity.User"

@@ -1,0 +1,79 @@
+from datetime import datetime
+from uuid import UUID
+
+from django.contrib.auth import get_user_model
+from django.db.models import Q
+from django.db.models.functions import Lower
+
+from motor_rag.access.application.ports import DepartmentInfo
+from motor_rag.access.domain.policy import AccessScope
+from motor_rag.access.domain.roles import DepartmentRole
+from motor_rag.access.infrastructure.models import Department, Membership
+
+ADMIN_ROLE = "admin"
+
+
+def _info(department: Department) -> DepartmentInfo:
+    return DepartmentInfo(id=department.id, name=department.name, slug=department.slug)
+
+
+class DjangoOrganization:
+    def scope_for(self, user_id: UUID) -> AccessScope:
+        user = (
+            get_user_model().objects.filter(pk=user_id).values("is_active", "platform_role").first()
+        )
+        if user is None or not user["is_active"]:
+            return AccessScope(user_id=user_id, is_active=False)
+        rows = Membership.objects.filter(
+            user_id=user_id, department__archived_at__isnull=True
+        ).values_list("department_id", "role")
+        return AccessScope(
+            user_id=user_id,
+            is_platform_admin=user["platform_role"] == ADMIN_ROLE,
+            roles={department_id: DepartmentRole(role) for department_id, role in rows},
+        )
+
+    def find_department(self, department_id: UUID) -> DepartmentInfo | None:
+        department = Department.objects.filter(pk=department_id, archived_at__isnull=True).first()
+        return _info(department) if department else None
+
+    def name_taken(self, name: str, slug: str, *, except_id: UUID | None = None) -> bool:
+        same = Department.objects.annotate(lower_name=Lower("name")).filter(
+            Q(lower_name=name.lower()) | Q(slug=slug)
+        )
+        if except_id is not None:
+            same = same.exclude(pk=except_id)
+        return same.exists()
+
+    def create_department(self, name: str, slug: str) -> DepartmentInfo:
+        return _info(Department.objects.create(name=name, slug=slug))
+
+    def rename_department(self, department_id: UUID, name: str, slug: str) -> None:
+        Department.objects.filter(pk=department_id).update(name=name, slug=slug)
+
+    def archive_department(self, department_id: UUID, now: datetime) -> None:
+        Department.objects.filter(pk=department_id, archived_at__isnull=True).update(
+            archived_at=now
+        )
+
+    def role_of(self, user_id: UUID, department_id: UUID) -> DepartmentRole | None:
+        role = (
+            Membership.objects.filter(user_id=user_id, department_id=department_id)
+            .values_list("role", flat=True)
+            .first()
+        )
+        return DepartmentRole(role) if role else None
+
+    def set_role(self, user_id: UUID, department_id: UUID, role: DepartmentRole) -> None:
+        Membership.objects.update_or_create(
+            user_id=user_id, department_id=department_id, defaults={"role": role.value}
+        )
+
+    def remove_member(self, user_id: UUID, department_id: UUID) -> bool:
+        deleted, _ = Membership.objects.filter(
+            user_id=user_id, department_id=department_id
+        ).delete()
+        return deleted > 0
+
+    def is_active_person(self, user_id: UUID) -> bool:
+        return get_user_model().objects.filter(pk=user_id, is_active=True).exists()

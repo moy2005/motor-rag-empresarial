@@ -28,7 +28,7 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 
 | ID | Amenaza (STRIDE) | Control | Prueba que lo demuestra | Fase |
 |---|---|---|---|---|
-| A1 | Leer fragmentos de otro departamento (I) | Política única y RLS | Matriz rol × visibilidad × ruta | 3, 6 |
+| A1 | Leer fragmentos de otro departamento (I) | Política única y RLS ([autorización](../arquitectura/autorizacion.md)) | Matriz rol × visibilidad × ruta | 3, 6 |
 | A2 | Probar identificadores ajenos (I) | UUIDv7 y 404 idéntico | Misma respuesta para ajeno e inexistente | 4 |
 | A3 | Ver respuestas viejas tras perder acceso (I) | Revisar acceso al mostrar y al reenviar historial | Revocar y reabrir la conversación | 7 |
 | A4 | Caché compartida entre alcances (I) | Alcance dentro de la clave | Misma pregunta, dos personas | 7 |

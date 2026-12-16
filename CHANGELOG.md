@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 
+- Departamentos y membresías con rol por departamento: lector, editor y responsable. Cada cambio queda en la bitácora.
+- `DocumentAccessPolicy`: la regla única de quién lee y quién administra, con su matriz de pruebas.
+- Base de la segunda barrera: funciones de PostgreSQL para Row-Level Security y `acting_as`, que fija a la persona en la transacción. Una prueba comprueba que ambas barreras deciden igual en 360 combinaciones.
 - Inicio de sesión real con límite de intentos por cuenta y por IP, y cierre de sesión.
 - Alta por invitación (`manage.py invitar`) y recuperación de contraseña por correo.
 - Verificación en dos pasos opcional con app de autenticación (código QR o clave) y códigos de respaldo.
