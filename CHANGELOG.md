@@ -16,6 +16,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Fragmentación por estructura: título, párrafo y oración, con unos 500 tokens y 75 de solapamiento, contados con el tokenizador real de bge-m3. Un fragmento nunca mezcla secciones y guarda la ruta de títulos; las tablas no se parten si caben y, si no, repiten su encabezado.
 - Cada fragmento guarda su zona en cada página del PDF, para resaltar la cita en el visor.
 - `scripts/fetch_tokenizer.py` descarga el tokenizador de una versión fija y comprueba su huella; CI lo guarda en caché.
+- Vectores de cada fragmento con bge-m3 en Cloudflare Workers AI, por lotes y con un índice HNSW para el modelo activo. Las pruebas usan un adaptador simulado, sin red ni cuota.
+- Un fragmento con el mismo texto que otro ya vectorizado reutiliza su vector: una versión nueva solo paga lo que cambió (ADR 0016).
+- Si se agota la cuota diaria de la IA, el documento lo dice y explica cuándo se renueva; los errores de red de la IA se reintentan solos.
 
 ### Cambiado
 

@@ -4,10 +4,10 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from motor_rag.ingestion.domain.jobs import ErrorCode, Stage
+from motor_rag.ai.api import DIMENSIONS
+from motor_rag.ingestion.domain.jobs import OPEN_STAGES, ErrorCode, Stage
+from motor_rag.ingestion.infrastructure.vector import VectorField
 from motor_rag.shared.domain.ids import uuid7
-
-_OPEN = [Stage.QUEUED, Stage.VALIDATING, Stage.EXTRACTING, Stage.CHUNKING, Stage.PUBLISHING]
 
 
 class IngestionJob(models.Model):
@@ -44,14 +44,14 @@ class IngestionJob(models.Model):
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.UniqueConstraint(
                 "version",
-                condition=Q(stage__in=[s.value for s in _OPEN]),
+                condition=Q(stage__in=[s.value for s in OPEN_STAGES]),
                 name="ingestion_job_one_open_per_version",
             ),
         ]
         indexes: ClassVar[list[models.Index]] = [
             models.Index(
                 "lease_until",
-                condition=Q(stage__in=[s.value for s in _OPEN]),
+                condition=Q(stage__in=[s.value for s in OPEN_STAGES]),
                 name="ingestion_job_open_lease",
             ),
         ]
@@ -131,11 +131,16 @@ class Chunk(models.Model):
     # Títulos de la sección, del más general al más particular.
     heading_path = models.JSONField(default=list, blank=True)
     token_count = models.PositiveIntegerField()
+    # SHA-256 de `content`: reutiliza el vector de un texto idéntico y ahorra cuota.
+    content_hash = models.CharField(max_length=64)
 
     class Meta:
         db_table = "chunk"
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.UniqueConstraint("version", "profile", "chunk_index", name="chunk_index_unique"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["content_hash"], name="chunk_content_hash"),
         ]
 
     def __str__(self) -> str:
@@ -167,3 +172,47 @@ class ChunkRegion(models.Model):
 
     def __str__(self) -> str:
         return f"{self.chunk_id}:{self.region_index}"
+
+
+class EmbeddingModel(models.Model):
+    """Modelo que produjo un vector. Vectores de modelos distintos no se comparan (ADR 0003)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    provider = models.CharField(max_length=32)
+    name = models.CharField(max_length=128)
+    dimensions = models.PositiveSmallIntegerField()
+    # El que usan la ingesta y la búsqueda. Cambiarlo es reindexar (fase 8).
+    is_active = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "embedding_model"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint("provider", "name", name="embedding_model_unique"),
+            models.CheckConstraint(
+                condition=Q(dimensions=DIMENSIONS), name="embedding_model_dimensions"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.provider}/{self.name}"
+
+
+class ChunkEmbedding(models.Model):
+    """Vector de un fragmento con un modelo. Es contenido: RLS como `chunk`, y la base lo borra
+    con su fragmento."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    chunk = models.ForeignKey(Chunk, on_delete=models.DO_NOTHING, related_name="+")
+    embedding_model = models.ForeignKey(EmbeddingModel, on_delete=models.PROTECT, related_name="+")
+    embedding = VectorField(dimensions=DIMENSIONS)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "chunk_embedding"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint("chunk", "embedding_model", name="chunk_embedding_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.chunk_id}:{self.embedding_model_id}"

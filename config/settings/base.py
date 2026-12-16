@@ -206,6 +206,9 @@ CELERY_BEAT_SCHEDULE = {
 
 # "celery" manda los trabajos al worker; "inline" los corre en el momento (solo pruebas).
 INGESTION_DISPATCHER = "celery"
+AI_PROVIDER = ENV.ai_provider
+CLOUDFLARE_ACCOUNT_ID = ENV.cloudflare_account_id
+CLOUDFLARE_API_TOKEN = ENV.cloudflare_api_token
 # Tokenizador de bge-m3, descargado con scripts/fetch_tokenizer.py (fuera de Git).
 TOKENIZER_PATH = BASE_DIR / "var" / "models" / "bge-m3" / "tokenizer.json"
 JOB_DISPATCHER = ENV.job_dispatcher

@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from motor_rag.ai.api import embedding_provider
 from motor_rag.ingestion.application.pipeline import Pipeline
 from motor_rag.ingestion.application.ports import Dispatcher
 from motor_rag.ingestion.domain.chunking import default_profile
@@ -15,6 +16,7 @@ from motor_rag.ingestion.infrastructure.repository import (
     DjangoChunkStore,
     DjangoJobStore,
     DjangoPageStore,
+    DjangoVectorStore,
 )
 from motor_rag.ingestion.infrastructure.tokens import token_counter
 from motor_rag.ingestion.infrastructure.versions import LibraryVersions
@@ -33,6 +35,8 @@ def pipeline() -> Pipeline:
         extractor=ExtractorByKind(),
         counter=token_counter(),
         profile=default_profile(),
+        vectors=DjangoVectorStore(),
+        embedder=embedding_provider(),
         worker=as_worker,
         clock=timezone.now,
     )

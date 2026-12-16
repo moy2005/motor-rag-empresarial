@@ -6,12 +6,13 @@ from celery import shared_task
 from django.db import InterfaceError, OperationalError
 from django.utils import timezone
 
+from motor_rag.ai.api import AIUnavailableError
 from motor_rag.ingestion.application.pipeline import recover_stalled
 from motor_rag.ingestion.infrastructure.wiring import dispatcher, jobs, pipeline
 from motor_rag.ingestion.infrastructure.worker_role import as_worker
 
-# Fallas de red o de la base: vale la pena reintentar. Un archivo dañado no.
-TRANSIENT = (OperationalError, InterfaceError, ConnectionError, TimeoutError)
+# Fallas de red, de la base o de la IA: vale la pena reintentar. Un archivo dañado no.
+TRANSIENT = (OperationalError, InterfaceError, ConnectionError, TimeoutError, AIUnavailableError)
 
 
 @shared_task(

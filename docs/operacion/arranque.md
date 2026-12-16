@@ -14,7 +14,7 @@ uv run python scripts/fetch_tokenizer.py
 docker compose up --build
 ```
 
-Levanta PostgreSQL con pgvector, Valkey, Mailpit, las migraciones, la aplicación, el worker y beat. Funciona sin `.env`; las claves de Cloudflare solo hacen falta para usar la IA.
+Levanta PostgreSQL con pgvector, Valkey, Mailpit, las migraciones, la aplicación, el worker y beat. Funciona sin `.env`; las claves de Cloudflare hacen falta para usar la IA, también para procesar documentos. Sin ellas, `AI_PROVIDER=fake` en `.env` usa vectores simulados: sirve para probar el flujo, no para buscar en serio.
 
 | Qué | Dónde |
 |---|---|

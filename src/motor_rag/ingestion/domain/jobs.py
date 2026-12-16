@@ -20,6 +20,7 @@ class Stage(StrEnum):
     VALIDATING = "validating"
     EXTRACTING = "extracting"
     CHUNKING = "chunking"
+    EMBEDDING = "embedding"
     PUBLISHING = "publishing"
     INDEXED = "indexed"
     FAILED = "failed"
@@ -29,14 +30,23 @@ class Stage(StrEnum):
         return self in {Stage.INDEXED, Stage.FAILED}
 
 
-_RUNNING = {Stage.VALIDATING, Stage.EXTRACTING, Stage.CHUNKING, Stage.PUBLISHING}
+_RUNNING = {
+    Stage.VALIDATING,
+    Stage.EXTRACTING,
+    Stage.CHUNKING,
+    Stage.EMBEDDING,
+    Stage.PUBLISHING,
+}
+# Un trabajo abierto: en cola o en curso. Solo uno por versión.
+OPEN_STAGES = (Stage.QUEUED, *sorted(_RUNNING))
 
 # Cualquier etapa en curso puede volver a la cola (reintento o recuperación) o fallar.
 TRANSITIONS: dict[Stage, frozenset[Stage]] = {
     Stage.QUEUED: frozenset({Stage.VALIDATING, Stage.FAILED}),
     Stage.VALIDATING: frozenset({Stage.EXTRACTING, Stage.QUEUED, Stage.FAILED}),
     Stage.EXTRACTING: frozenset({Stage.CHUNKING, Stage.QUEUED, Stage.FAILED}),
-    Stage.CHUNKING: frozenset({Stage.PUBLISHING, Stage.QUEUED, Stage.FAILED}),
+    Stage.CHUNKING: frozenset({Stage.EMBEDDING, Stage.QUEUED, Stage.FAILED}),
+    Stage.EMBEDDING: frozenset({Stage.PUBLISHING, Stage.QUEUED, Stage.FAILED}),
     Stage.PUBLISHING: frozenset({Stage.INDEXED, Stage.QUEUED, Stage.FAILED}),
     Stage.INDEXED: frozenset(),
     Stage.FAILED: frozenset({Stage.QUEUED}),
@@ -65,6 +75,9 @@ class ErrorCode(StrEnum):
     UNREADABLE_TEXT = "unreadable_text"
     TOO_MANY_ATTEMPTS = "too_many_attempts"
     VERSION_GONE = "version_gone"
+    AI_QUOTA = "ai_quota"
+    AI_NOT_CONFIGURED = "ai_not_configured"
+    AI_BAD_RESPONSE = "ai_bad_response"
 
 
 # Lo que ve quien subió el archivo: qué pasó y qué hacer. Nunca contenido del archivo.
@@ -86,6 +99,17 @@ ERROR_DETAILS: dict[ErrorCode, str] = {
         "si se repite, avisa a soporte."
     ),
     ErrorCode.VERSION_GONE: "La versión se eliminó antes de terminar de procesarse.",
+    ErrorCode.AI_QUOTA: (
+        "Se agotó la cuota diaria de la IA. Se renueva a las 00:00 UTC; vuelve a subir esta "
+        "versión después."
+    ),
+    ErrorCode.AI_NOT_CONFIGURED: (
+        "La IA no está configurada o rechazó las credenciales. Avisa a quien administra Docta."
+    ),
+    ErrorCode.AI_BAD_RESPONSE: (
+        "La IA devolvió una respuesta inesperada. Vuelve a subir esta versión más tarde; "
+        "si se repite, avisa a soporte."
+    ),
 }
 
 

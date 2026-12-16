@@ -27,6 +27,8 @@ class Env(BaseSettings):
     log_json: bool = True
     cloudflare_account_id: str = ""
     cloudflare_api_token: SecretStr = SecretStr("")
+    # «fake»: vectores simulados, sin red ni cuota. Las pruebas siempre lo usan.
+    ai_provider: Literal["cloudflare", "fake"] = "cloudflare"
     # Correo saliente. Sin host, el correo no sale (ver config/settings/base.py).
     email_host: str = ""
     email_port: int = 1025
