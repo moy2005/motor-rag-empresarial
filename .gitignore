@@ -20,6 +20,7 @@ htmlcov/
 /media/
 /ui/static/dist/
 /test-results/
+/var/
 
 # Sistema y editor
 .DS_Store

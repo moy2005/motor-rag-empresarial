@@ -22,6 +22,7 @@ dependencies = [
     "django-cotton>=2,<3",
     "segno>=1.6",
     "pypdfium2>=4.30",
+    "tokenizers>=0.22,<1",
 ]
 
 [dependency-groups]

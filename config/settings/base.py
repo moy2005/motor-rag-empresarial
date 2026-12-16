@@ -206,6 +206,8 @@ CELERY_BEAT_SCHEDULE = {
 
 # "celery" manda los trabajos al worker; "inline" los corre en el momento (solo pruebas).
 INGESTION_DISPATCHER = "celery"
+# Tokenizador de bge-m3, descargado con scripts/fetch_tokenizer.py (fuera de Git).
+TOKENIZER_PATH = BASE_DIR / "var" / "models" / "bge-m3" / "tokenizer.json"
 JOB_DISPATCHER = ENV.job_dispatcher
 
 SHARED_PROCESSORS: list[structlog.typing.Processor] = [

@@ -23,7 +23,8 @@ from motor_rag.ingestion.domain.pages import (
     [
         (Stage.QUEUED, Stage.VALIDATING),
         (Stage.VALIDATING, Stage.EXTRACTING),
-        (Stage.EXTRACTING, Stage.PUBLISHING),
+        (Stage.EXTRACTING, Stage.CHUNKING),
+        (Stage.CHUNKING, Stage.PUBLISHING),
         (Stage.PUBLISHING, Stage.INDEXED),
         (Stage.EXTRACTING, Stage.QUEUED),
         (Stage.FAILED, Stage.QUEUED),
@@ -42,6 +43,7 @@ def test_allowed_transitions(current: Stage, target: Stage) -> None:
         (Stage.INDEXED, Stage.FAILED),
         (Stage.FAILED, Stage.INDEXED),
         (Stage.EXTRACTING, Stage.VALIDATING),
+        (Stage.EXTRACTING, Stage.PUBLISHING),
     ],
 )
 def test_forbidden_transitions(current: Stage, target: Stage) -> None:

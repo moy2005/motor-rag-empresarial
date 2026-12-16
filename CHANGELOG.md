@@ -12,6 +12,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - La biblioteca muestra «Procesando» y, si algo falla, la causa y qué hacer: archivo dañado, faltante o demasiados intentos.
 - Recuperación: un trabajo cuyo worker murió, o cuyo mensaje se perdió, se retoma solo cada 5 minutos, sin duplicar páginas. Tres intentos como máximo; los errores de red se reintentan con espera creciente.
 - Rol `motor_worker` en PostgreSQL para el worker, con permisos tabla por tabla (ADR 0015). Las páginas solo las lee quien puede leer el documento.
+- Limpieza del texto extraído: quita encabezados y pies que se repiten, números de página sueltos y une palabras cortadas por guion.
+- Fragmentación por estructura: título, párrafo y oración, con unos 500 tokens y 75 de solapamiento, contados con el tokenizador real de bge-m3. Un fragmento nunca mezcla secciones y guarda la ruta de títulos; las tablas no se parten si caben y, si no, repiten su encabezado.
+- Cada fragmento guarda su zona en cada página del PDF, para resaltar la cita en el visor.
+- `scripts/fetch_tokenizer.py` descarga el tokenizador de una versión fija y comprueba su huella; CI lo guarda en caché.
+
+### Cambiado
+
+- Al subir una versión, el aviso dice que será la activa cuando termine de procesarse.
 
 ## 0.4.0 - 2026-12-15
 

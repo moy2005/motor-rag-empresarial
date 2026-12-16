@@ -65,6 +65,13 @@ jobs:
         run: sh infra/postgres/init/01-roles.sh
       - name: Migraciones completas
         run: uv run python manage.py makemigrations --check --dry-run
+      - name: Tokenizador de bge-m3 en caché
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: var/models
+          key: tokenizer-bge-m3-${{ hashFiles('scripts/fetch_tokenizer.py') }}
+      - name: Tokenizador de bge-m3 (versión y huella fijas)
+        run: uv run python scripts/fetch_tokenizer.py
       - name: Pruebas
         run: uv run pytest --cov --cov-report=term-missing:skip-covered
 

@@ -200,7 +200,10 @@ def new_version(request: HttpRequest, document_id: UUID) -> HttpResponse:
         except DomainError as error:
             form.add_error(None, error.detail)
         else:
-            messages.success(request, f"Se subió la versión {number}. Ahora es la activa.")
+            messages.success(
+                request,
+                f"Se subió la versión {number}. Será la activa cuando termine de procesarse.",
+            )
             return go(request, _url(document_id))
     status = 413 if getattr(request, TOO_LARGE, False) else 422
     return _show(request, actor, document_id, {"version_form": form}, status=status)

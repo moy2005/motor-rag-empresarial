@@ -27,7 +27,7 @@ from motor_rag.ingestion.infrastructure.wiring import (
 )
 from motor_rag.ingestion.infrastructure.worker_role import as_worker
 from motor_rag.ingestion.interface import tasks
-from motor_rag.ingestion.models import IngestionJob, Page
+from motor_rag.ingestion.models import Chunk, ChunkingProfile, ChunkRegion, IngestionJob, Page
 from motor_rag.library.models import Document, DocumentVersion, FileBlob
 from tests.fixtures.office import docx_with
 from tests.fixtures.pdfs import text_pdf
@@ -123,6 +123,50 @@ class TestHappyPath:
         job = only_job()
         assert tasks.run_job(str(job.id)) == "indexed"
         assert tasks.run_job(str(job.id)) is None
+
+
+class TestChunks:
+    def test_pdf_chunks_know_their_section_and_place(
+        self, editor: Client, legal: Department
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY), title="Viajes")
+        chunks = sorted(worker_rows(Chunk), key=lambda c: c.chunk_index)
+        assert chunks
+        assert "viaticos se comprueban" in chunks[0].content
+        assert all(0 < c.token_count <= 500 for c in chunks)
+        [profile] = worker_rows(ChunkingProfile)
+        assert (profile.max_tokens, profile.overlap_tokens) == (500, 75)
+        assert profile.tokenizer.startswith("bge-m3@")
+        regions = worker_rows(ChunkRegion, chunk__in=chunks)
+        assert regions
+        pages = {p.id: p.page_number for p in worker_rows(Page)}
+        assert {pages[r.page_id] for r in regions} <= {1, 2}
+        assert all(0 <= r.x0 <= r.x1 <= 1 and 0 <= r.y0 <= r.y1 <= 1 for r in regions)
+
+    def test_markdown_chunks_follow_headings(self, editor: Client, legal: Department) -> None:
+        text = (
+            "# Guía\n\n## Viajes\n\nSe reservan con tiempo.\n\n"
+            "## Compras\n\nCon tres cotizaciones.\n"
+        )
+        send(editor, legal, text.encode(), name="guia.md")
+        paths = sorted((c.heading_path, c.content) for c in worker_rows(Chunk))
+        assert paths == [
+            (["Guía", "Compras"], "Con tres cotizaciones."),
+            (["Guía", "Viajes"], "Se reservan con tiempo."),
+        ]
+
+    def test_running_again_replaces_chunks(
+        self, manual: None, editor: Client, legal: Department
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY))
+        job = only_job()
+        pipeline().run(job.id)
+        before = sorted(c.content for c in worker_rows(Chunk))
+        with as_worker():
+            IngestionJob.objects.filter(id=job.id).update(stage=Stage.QUEUED)
+        pipeline().run(job.id)
+        assert sorted(c.content for c in worker_rows(Chunk)) == before
+        assert len(worker_rows(ChunkingProfile)) == 1
 
 
 class TestPublishing:
@@ -299,9 +343,16 @@ class TestSecurity:
         with acting_as(reader.id):
             assert Page.objects.count() == 2
             assert IngestionJob.objects.count() == 1
+        chunks = len(worker_rows(Chunk))
+        regions = len(worker_rows(ChunkRegion))
+        with acting_as(reader.id):
+            assert Chunk.objects.count() == chunks
+            assert ChunkRegion.objects.count() == regions
         with acting_as(outsider.id):
             assert Page.objects.count() == 0
             assert IngestionJob.objects.count() == 0
+            assert Chunk.objects.count() == 0
+            assert ChunkRegion.objects.count() == 0
 
     def test_web_role_cannot_write_pages_or_move_jobs(
         self, editor: Client, legal: Department
@@ -313,6 +364,8 @@ class TestSecurity:
             assert Page.objects.filter(version_id=job.version_id).update(text="cambiado") == 0
             assert IngestionJob.objects.filter(id=job.id).update(stage="queued") == 0
             assert Page.objects.filter(version_id=job.version_id).delete()[0] == 0
+            assert Chunk.objects.filter(version_id=job.version_id).update(content="x") == 0
+            assert Chunk.objects.filter(version_id=job.version_id).delete()[0] == 0
             with pytest.raises(DatabaseError), transaction.atomic():
                 Page.objects.create(version_id=job.version_id, page_number=9, extraction_method="x")
         assert only_job().stage == Stage.INDEXED
@@ -329,3 +382,5 @@ class TestSecurity:
             manager.post(f"/biblioteca/{document.id}/eliminar/", {"confirm": "on"})
         assert worker_rows(Page) == []
         assert worker_rows(IngestionJob) == []
+        assert worker_rows(Chunk) == []
+        assert worker_rows(ChunkRegion) == []

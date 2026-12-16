@@ -7,7 +7,7 @@ from django.db.models import Q
 from motor_rag.ingestion.domain.jobs import ErrorCode, Stage
 from motor_rag.shared.domain.ids import uuid7
 
-_OPEN = [Stage.QUEUED, Stage.VALIDATING, Stage.EXTRACTING, Stage.PUBLISHING]
+_OPEN = [Stage.QUEUED, Stage.VALIDATING, Stage.EXTRACTING, Stage.CHUNKING, Stage.PUBLISHING]
 
 
 class IngestionJob(models.Model):
@@ -86,3 +86,84 @@ class Page(models.Model):
 
     def __str__(self) -> str:
         return f"p. {self.page_number}"
+
+
+class ChunkingProfile(models.Model):
+    """Parámetros con que se fragmentó. Cambiar de perfil genera fragmentos nuevos, no los pisa."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    strategy = models.CharField(max_length=32)
+    max_tokens = models.PositiveIntegerField()
+    overlap_tokens = models.PositiveIntegerField()
+    tokenizer = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "chunking_profile"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                "strategy",
+                "max_tokens",
+                "overlap_tokens",
+                "tokenizer",
+                name="chunking_profile_unique",
+            ),
+            models.CheckConstraint(
+                condition=Q(overlap_tokens__lt=models.F("max_tokens")),
+                name="chunking_profile_overlap_below_max",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.strategy} {self.max_tokens}/{self.overlap_tokens}"
+
+
+class Chunk(models.Model):
+    """Fragmento de una versión. Es contenido: RLS como `page`. Se borra con su versión."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    version = models.ForeignKey(
+        "library.DocumentVersion", on_delete=models.DO_NOTHING, related_name="+"
+    )
+    profile = models.ForeignKey(ChunkingProfile, on_delete=models.PROTECT, related_name="+")
+    chunk_index = models.PositiveIntegerField()
+    content = models.TextField()
+    # Títulos de la sección, del más general al más particular.
+    heading_path = models.JSONField(default=list, blank=True)
+    token_count = models.PositiveIntegerField()
+
+    class Meta:
+        db_table = "chunk"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint("version", "profile", "chunk_index", name="chunk_index_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return f"#{self.chunk_index}"
+
+
+class ChunkRegion(models.Model):
+    """Dónde está un fragmento: una zona por página, de 0 a 1 desde arriba a la izquierda."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    chunk = models.ForeignKey(Chunk, on_delete=models.DO_NOTHING, related_name="+")
+    page = models.ForeignKey(Page, on_delete=models.DO_NOTHING, related_name="+")
+    region_index = models.PositiveSmallIntegerField()
+    x0 = models.FloatField()
+    y0 = models.FloatField()
+    x1 = models.FloatField()
+    y1 = models.FloatField()
+
+    class Meta:
+        db_table = "chunk_region"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint("chunk", "region_index", name="chunk_region_index_unique"),
+            models.CheckConstraint(
+                condition=Q(x0__gte=0, y0__gte=0, x1__lte=1, y1__lte=1)
+                & Q(x0__lte=models.F("x1"), y0__lte=models.F("y1")),
+                name="chunk_region_inside_page",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.chunk_id}:{self.region_index}"

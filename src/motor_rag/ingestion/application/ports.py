@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import BinaryIO, Protocol
 from uuid import UUID
 
+from motor_rag.ingestion.domain.chunking import Chunk, ChunkingProfile, Region
 from motor_rag.ingestion.domain.jobs import Claim, ErrorCode, Stage
 from motor_rag.ingestion.domain.pages import ExtractedPage
 from motor_rag.library.api import FileKind, VersionFile
@@ -44,6 +45,17 @@ class JobStore(Protocol):
 class PageStore(Protocol):
     def replace(self, version_id: UUID, pages: Iterable[ExtractedPage]) -> int:
         """Reemplaza todas las páginas de la versión: repetir no duplica."""
+
+
+class ChunkStore(Protocol):
+    def replace(
+        self,
+        version_id: UUID,
+        profile: ChunkingProfile,
+        chunks: list[Chunk],
+        regions: dict[int, list[Region]],
+    ) -> int:
+        """Reemplaza los fragmentos de la versión con ese perfil: repetir no duplica."""
 
 
 class Versions(Protocol):

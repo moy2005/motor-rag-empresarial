@@ -85,7 +85,8 @@ class TestVersions:
         )
         assert response["Location"] == url(doc)
         assert versions(doc) == [(1, False), (2, True)]
-        assert "Se subió la versión 2. Ahora es la activa." in editor.get(url(doc)).content.decode()
+        notice = "Se subió la versión 2. Será la activa cuando termine de procesarse."
+        assert notice in editor.get(url(doc)).content.decode()
         assert actions()[-1] == "library.version_uploaded"
 
     def test_invalid_file_keeps_the_active_version(self, editor: Client, doc: Document) -> None:
