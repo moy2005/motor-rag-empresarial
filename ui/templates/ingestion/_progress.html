@@ -1,0 +1,18 @@
+<div id="avance-ingesta" hx-swap-oob="innerHTML">
+{% for job in jobs %}
+  <div class="subida">
+    <div class="subida-fila">
+      <strong class="subida-nombre">Versión {{ job.version_number }}</strong>
+      {% if job.step %}<span class="subida-porcentaje">Paso {{ job.step }} de {{ job.steps }}</span>{% endif %}
+    </div>
+    <progress max="{{ job.steps }}"{% if job.step %} value="{{ job.step }}"{% endif %} aria-label="Avance de la versión {{ job.version_number }}"></progress>
+    <div class="subida-fila subida-detalle">
+      <span>{{ job.label }}</span>
+      {% if job.shows_pages %}<span>Página {{ job.pages_done }} de {{ job.pages_total }}</span>{% endif %}
+    </div>
+  </div>
+{% empty %}
+  <p class="muted">Terminó el procesamiento.</p>
+  <div hx-get="{{ document_url }}" hx-trigger="load" hx-select="main" hx-target="main" hx-swap="outerHTML"></div>
+{% endfor %}
+</div>

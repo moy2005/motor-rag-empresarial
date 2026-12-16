@@ -29,7 +29,7 @@ from motor_rag.library.domain.documents import (
     safe_filename,
 )
 from motor_rag.library.domain.files import FileKind, UploadLimits
-from motor_rag.shared.domain.errors import NotFoundError
+from motor_rag.shared.domain.errors import DomainError, NotFoundError
 
 type AfterCommit = Callable[[Callable[[], None]], None]
 type FindPerson = Callable[[str], UUID | None]
@@ -43,6 +43,15 @@ def _load(
     if found is None or not DocumentAccessPolicy.can_list(actor, found[1]):
         raise NotFoundError
     return found
+
+
+def can_see(actor: AccessScope, document_id: UUID, *, library: Library, now: datetime) -> bool:
+    """Si la persona ve el documento en la lista. Para quien solo muestra su estado."""
+    try:
+        _load(actor, document_id, library, now)
+    except NotFoundError:
+        return False
+    return True
 
 
 def _editable(
@@ -164,6 +173,27 @@ def upload_version(
         pages=facts.page_count,
     )
     return number
+
+
+def retry_version(
+    actor: AccessScope,
+    document_id: UUID,
+    number: int,
+    *,
+    now: datetime,
+    ip: str,
+    library: Library,
+    queue: IngestionQueue,
+) -> None:
+    """Vuelve a procesar una versión que falló: por ejemplo, cuando se agotó la cuota de IA."""
+    detail = _editable(actor, document_id, library, now)
+    if detail.archived_at is not None:
+        raise NotFoundError
+    version_id = library.retry_version(document_id, number)
+    if version_id is None:
+        raise DomainError("Solo se puede reintentar una versión que no se pudo procesar.")
+    queue.request(version_id, actor.user_id)
+    _record(actor, Actions.VERSION_RETRIED, detail, ip, version=number)
 
 
 def update_details(

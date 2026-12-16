@@ -109,6 +109,10 @@ class Library(Protocol):
         Devuelve el número y el id de la versión nueva.
         """
 
+    def retry_version(self, document_id: UUID, version_number: int) -> UUID | None:
+        """Vuelve a «procesando» una versión que falló. None si no existe o no había fallado."""
+        ...
+
     def rename(self, document_id: UUID, title: str) -> None: ...
 
     def set_tags(self, document_id: UUID, names: tuple[str, ...]) -> None: ...

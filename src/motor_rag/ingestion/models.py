@@ -5,6 +5,7 @@ from motor_rag.ingestion.infrastructure.models import (
     ChunkRegion,
     EmbeddingModel,
     IngestionJob,
+    IngestionStageRun,
     Page,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "ChunkingProfile",
     "EmbeddingModel",
     "IngestionJob",
+    "IngestionStageRun",
     "Page",
 ]

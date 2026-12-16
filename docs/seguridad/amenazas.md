@@ -35,9 +35,9 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A5 | Instrucciones ocultas en un documento (T, E) | Contenido delimitado, LLM sin herramientas, salida saneada | Corpus de documentos hostiles | 7 |
 | A6 | Enlace o imagen en la respuesta que extrae datos (I) | Sin HTML ni recursos remotos; CSP | Respuesta simulada con imagen externa | 7 |
 | A7 | Archivo que agota recursos (D) | Límites de tamaño, páginas y tiempo; proceso aislado | Bomba ZIP, PDF enorme | 4, 5 |
-| A8 | Vulnerabilidad en el extractor (E) | Contenedor propio en red interna, sin internet ni base; solo lectura, sin root ni capacidades, con topes de memoria, CPU y procesos ([ADR 0017](../adr/0017-extractor-aislado.md)) | Salida a internet y conexión a la base desde el extractor, ambas rechazadas; pruebas de CI con `--network none` | 5 |
+| A8 | Vulnerabilidad en el extractor (E) | Contenedor propio en red interna, sin internet ni base; solo lectura, sin root ni capacidades, con topes de memoria, CPU y procesos ([ADR 0017](../adr/0017-extractor-aislado.md)) | Salida a internet y conexión a la base desde el extractor, ambas rechazadas; pruebas de CI con `--network none`; con extractor, la web no abre PDF (`test_ingestion_through_the_service`) | 5 |
 | A9 | Robo o fijación de sesión (S) | Cookies seguras, rotación, 2FA | Atributos de cookie, rotación al entrar | 3 |
-| A10 | CSRF y WebSocket de otro sitio (S, T) | Token CSRF y `Origin` | Conexión con origen ajeno | 3, 5 |
+| A10 | CSRF y WebSocket de otro sitio (S, T) | Token CSRF y `Origin`; el WebSocket exige sesión | `test_progress.py`: conexión sin sesión y con origen ajeno, ambas rechazadas | 3, 5 |
 | A11 | Fuerza bruta (S) | Límite por cuenta e IP; errores uniformes | Intentos repetidos | 3 |
 | A12 | Administrador se concede acceso sin rastro (R, E) | Auditoría inmutable | `UPDATE` y `DELETE` rechazados por la base | 3 |
 | A13 | La deduplicación revela archivos ajenos (I) | Nunca informar la coincidencia | `test_security.py`: misma respuesta, página y bitácora que con un archivo nuevo | 4 |
@@ -56,10 +56,22 @@ Se revisaron las 14 rutas de la biblioteca con cinco tipos de intruso: lector y 
 - **Sin hallazgos:** inyección en la búsqueda (consultas parametrizadas y largo máximo), redirecciones abiertas (todas internas), CSRF (cada formulario y la subida con progreso llevan el token), acciones por lote (cada documento pasa por la misma regla) y caché de descargas (`private, no-store`).
 - **Pendiente con fase asignada:** pypdfium2 analiza PDF dentro del proceso web hasta que exista el contenedor de extracción (A8, fase 5). Antivirus, fase 9.
 
+## Revisión de la fase 5
+
+Se revisaron la ingesta, el extractor, el reintento y el avance en vivo.
+
+- **Corregido:** al subir, la web abría el PDF con pdfium para contar sus páginas, fuera del contenedor aislado (pendiente de la fase 4). Ahora se lo pregunta al extractor; si no responde, la subida se rechaza en vez de abrirlo en la web.
+- **Corregido:** el cliente del extractor no cerraba la conexión cuando recibía un error, y quedaban conexiones abiertas.
+- **Avance en vivo:** el WebSocket exige sesión y un origen permitido. El aviso del worker no lleva datos: cada conexión vuelve a consultar con los permisos de su persona y RLS, y se cierra si la persona pierde el acceso. El texto del avance no incluye contenido ni título del documento.
+- **Reintento:** solo editores y responsables del departamento, solo versiones que fallaron y nunca en documentos archivados. La ruta entró a `test_route_matrix.py`: los cinco tipos de intruso reciben 404. Cada reintento queda en la bitácora.
+- **Historial por etapa:** lo escribe solo el worker; se ve si se ve su trabajo, y se borra en cascada con el documento.
+- **Sin hallazgos:** el extractor no registra nombres de archivo ni contenido; la imagen de producción comprueba la huella del tokenizador.
+- **Pendiente con fase asignada:** antivirus y cuota de subida por persona, fase 9. Cola aparte para el OCR, cuando el volumen lo pida.
+
 ## Riesgos aceptados
 
 - Quien puede leer un documento puede copiarlo. No se intenta impedirlo; se registra el acceso.
 - En el plan gratuito, fragmentos y preguntas pasan por Cloudflare y los datos residen en Neon. Solo se permiten documentos no confidenciales.
 - Sin JavaScript, una petición puede traer hasta 20 archivos de 50 MB (1 GB) a disco temporal antes de validarse. Solo editores y responsables pueden subir; el límite por persona llega en la fase 9.
 - El formulario de compartir dice si un correo tiene cuenta activa. Solo lo puede usar el responsable de un departamento, para compartir con alguien de la organización.
-- El extractor de la fase gratuita en línea no tiene contenedor propio: lee PDF con texto, Markdown y Word solo como texto dentro del worker, sin LibreOffice ni OCR ([ADR 0017](../adr/0017-extractor-aislado.md)).
+- El extractor de la fase gratuita en línea no tiene contenedor propio: lee PDF con texto, Markdown y Word solo como texto dentro del worker, sin LibreOffice ni OCR, y la web abre los PDF para contar sus páginas ([ADR 0017](../adr/0017-extractor-aislado.md)).

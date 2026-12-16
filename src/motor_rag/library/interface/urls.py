@@ -27,6 +27,11 @@ urlpatterns = [
     path("biblioteca/<uuid:document_id>/eliminar/", document_views.purge, name="purge"),
     path("biblioteca/<uuid:document_id>/descargar/", document_views.download, name="download"),
     path(
+        "biblioteca/<uuid:document_id>/versiones/<int:number>/reintentar/",
+        document_views.retry,
+        name="retry",
+    ),
+    path(
         "biblioteca/<uuid:document_id>/versiones/<int:number>/descargar/",
         document_views.download,
         name="download_version",

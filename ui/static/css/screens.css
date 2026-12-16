@@ -530,6 +530,8 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   .subida progress:indeterminate { animation: none; }
 }
 .gestion-celda-accion { text-align: end; }
+.avance { display: grid; gap: var(--space-3); margin-block-end: var(--space-4); &:empty { display: none; } }
+.doc-reintento { margin-block-start: var(--space-2); }
 .doc-migas { margin: 0; font-size: var(--text-sm); & a { color: var(--color-ink-2); } }
 .doc-datos {
   display: grid;

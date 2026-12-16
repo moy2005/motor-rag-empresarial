@@ -140,3 +140,62 @@ class Claim:
     job_id: UUID
     version_id: UUID
     attempts: int
+
+
+class RunStatus(StrEnum):
+    """Resultado de un intento en una etapa (`ingestion_stage_run`)."""
+
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+    # El worker murió, perdió su plazo o hubo un error transitorio: se retoma en otro intento.
+    INTERRUPTED = "interrupted"
+
+
+# Lo que ve la persona mientras espera.
+STAGE_LABELS: dict[Stage, str] = {
+    Stage.QUEUED: "En cola",
+    Stage.VALIDATING: "Revisando el archivo",
+    Stage.EXTRACTING: "Leyendo el texto",
+    Stage.CHUNKING: "Dividiendo en fragmentos",
+    Stage.EMBEDDING: "Preparando la búsqueda",
+    Stage.PUBLISHING: "Publicando",
+    Stage.INDEXED: "Listo",
+    Stage.FAILED: "No se pudo procesar",
+}
+
+# Etapas que la persona ve como pasos, en orden.
+STEPS: tuple[Stage, ...] = (
+    Stage.VALIDATING,
+    Stage.EXTRACTING,
+    Stage.CHUNKING,
+    Stage.EMBEDDING,
+    Stage.PUBLISHING,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class JobProgress:
+    """Avance de una versión que se está procesando. No lleva contenido del documento."""
+
+    version_number: int
+    stage: Stage
+    pages_done: int
+    pages_total: int | None
+
+    @property
+    def label(self) -> str:
+        return STAGE_LABELS[self.stage]
+
+    @property
+    def step(self) -> int:
+        """0 en cola; luego 1 a `len(STEPS)`."""
+        return STEPS.index(self.stage) + 1 if self.stage in STEPS else 0
+
+    @property
+    def steps(self) -> int:
+        return len(STEPS)
+
+    @property
+    def shows_pages(self) -> bool:
+        return self.stage is Stage.EXTRACTING and bool(self.pages_total)

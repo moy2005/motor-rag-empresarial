@@ -5,6 +5,8 @@ POST /extract/<pdf|docx|markdown>  cuerpo: el archivo
   200, application/x-ndjson:  {"page": {...}} por página y al final {"done": n}
                               o {"error": "<código>"} si el archivo no se pudo leer.
   413 si pasa del tope, 503 si ya hay demasiados archivos en proceso.
+POST /pages/pdf  cuerpo: el PDF. Para la revisión al subir: la web no abre PDF.
+  200, application/json:  {"pages": n} o {"error": "encrypted" | "corrupt"}.
 GET /health  200 con las herramientas disponibles.
 
 Uso: python -m motor_rag.ingestion.interface.extractor_server
@@ -18,6 +20,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import ClassVar
 
+import pypdfium2
+
 from motor_rag.ingestion.domain.jobs import IngestionError
 from motor_rag.ingestion.domain.pages import page_to_dict
 from motor_rag.ingestion.infrastructure.extractors import LocalExtractor
@@ -26,6 +30,19 @@ KINDS = frozenset({"pdf", "docx", "markdown"})
 MAX_BYTES = int(os.environ.get("EXTRACTOR_MAX_BYTES", str(200 * 1024 * 1024)))
 # Archivos a la vez. LibreOffice y Tesseract usan mucha memoria: el resto espera y reintenta.
 CONCURRENCY = int(os.environ.get("EXTRACTOR_CONCURRENCY", "2"))
+PDFIUM_PASSWORD_ERROR = 4
+
+
+def count_pages(data: bytes) -> dict[str, object]:
+    try:
+        document = pypdfium2.PdfDocument(data)
+    except pypdfium2.PdfiumError as error:
+        encrypted = getattr(error, "err_code", None) == PDFIUM_PASSWORD_ERROR
+        return {"error": "encrypted" if encrypted else "corrupt"}
+    try:
+        return {"pages": len(document)}
+    finally:
+        document.close()
 
 
 class ExtractorHandler(BaseHTTPRequestHandler):
@@ -43,7 +60,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         kind = self.path.removeprefix("/extract/")
-        if not self.path.startswith("/extract/") or kind not in KINDS:
+        counting = self.path == "/pages/pdf"
+        if not counting and (not self.path.startswith("/extract/") or kind not in KINDS):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         try:
@@ -59,6 +77,10 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             return
         try:
             data = self.rfile.read(length)
+            if counting:
+                body = json.dumps(count_pages(data)).encode()
+                self._send(HTTPStatus.OK, "application/json", body)
+                return
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "application/x-ndjson")
             self.end_headers()
