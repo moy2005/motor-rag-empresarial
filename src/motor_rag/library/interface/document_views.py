@@ -9,7 +9,7 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import FileResponse, Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -331,3 +331,32 @@ def purge(request: HttpRequest, document_id: UUID) -> HttpResponse:
             messages.success(request, f"Se eliminó «{title}» para siempre.")
             return redirect(reverse("library:index") + "?archivados=1")
     return _show(request, actor, document_id, {"purge_form": form}, status=422)
+
+
+@login_required
+@never_cache
+@require_GET
+def download(request: HttpRequest, document_id: UUID, number: int | None = None) -> FileResponse:
+    """Siempre como adjunto: el navegador no interpreta el archivo dentro de la aplicación."""
+    actor = user_scope(request)
+    try:
+        with acting_as(actor.user_id):
+            found = cases.prepare_download(
+                actor,
+                document_id,
+                number,
+                now=timezone.now(),
+                ip=client_ip(request),
+                library=library,
+            )
+    except NotFoundError as error:
+        raise Http404 from error
+    response = FileResponse(
+        storage().open(found.storage_key),
+        as_attachment=True,
+        filename=found.filename,
+        content_type=found.mime_type,
+    )
+    response["Content-Security-Policy"] = "sandbox; default-src 'none'"
+    response["Cache-Control"] = "private, no-store"
+    return response

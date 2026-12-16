@@ -9,7 +9,9 @@ from motor_rag.access.api import DocumentFacts, ListFilter, Visibility
 from motor_rag.library.domain.documents import (
     DocumentDetail,
     DocumentRow,
+    DocumentSearch,
     DocumentSummary,
+    Download,
     GrantRow,
     VersionRow,
 )
@@ -62,13 +64,21 @@ class Library(Protocol):
 
     def grant_user(self, document_id: UUID, user_id: UUID, granted_by: UUID) -> None: ...
 
-    def recent(
-        self, visible: ListFilter, limit: int, *, archived_in: frozenset[UUID] = frozenset()
+    def search(
+        self,
+        visible: ListFilter,
+        criteria: DocumentSearch,
+        limit: int,
+        *,
+        archived_in: frozenset[UUID] = frozenset(),
     ) -> list[DocumentRow]:
-        """Documentos que cumplen el filtro, del más nuevo al más viejo.
+        """Documentos que cumplen la política y los filtros, del más nuevo al más viejo.
 
         Sin `archived_in`, solo los vigentes; con él, solo los archivados de esos departamentos.
         """
+
+    def tags_in_use(self, visible: ListFilter) -> list[str]:
+        """Etiquetas de los documentos que la persona ve, para el filtro."""
 
     def detail(
         self, document_id: UUID, now: datetime
@@ -76,6 +86,12 @@ class Library(Protocol):
         """El documento y los datos que deciden quién lo lee (solo accesos vigentes en `now`)."""
 
     def versions(self, document_id: UUID) -> list[VersionRow]: ...
+
+    def readable_in_database(self, document_id: UUID) -> bool:
+        """La segunda barrera responde por su cuenta si la persona fijada lee el documento."""
+
+    def download(self, document_id: UUID, version_number: int | None) -> Download | None:
+        """El archivo de esa versión, o de la activa si no se indica."""
 
     def grants(self, document_id: UUID) -> list[GrantRow]: ...
 

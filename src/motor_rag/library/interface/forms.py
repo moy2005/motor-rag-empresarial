@@ -3,7 +3,13 @@ from uuid import UUID
 from django import forms
 
 from motor_rag.access.api import Visibility
-from motor_rag.library.domain.documents import TITLE_MAX_LENGTH
+from motor_rag.library.domain.documents import (
+    SEARCH_MAX_LENGTH,
+    TAG_MAX_LENGTH,
+    TITLE_MAX_LENGTH,
+    DocumentSearch,
+)
+from motor_rag.library.domain.files import FileKind
 
 VISIBILITY_CHOICES = [
     (Visibility.DEPARTMENT.value, "Solo el departamento"),
@@ -12,15 +18,12 @@ VISIBILITY_CHOICES = [
 ]
 
 
+MAX_FILES_PER_UPLOAD = 20
+
+
 class UploadForm(forms.Form):
-    file = forms.FileField(
-        label="Archivo",
-        error_messages={
-            "required": "Elige un archivo.",
-            "empty": "El archivo está vacío.",
-            "invalid": "Elige un archivo.",
-        },
-    )
+    """Los archivos se leen aparte (`request.FILES.getlist("file")`): pueden ser varios."""
+
     title = forms.CharField(label="Título", required=False, max_length=TITLE_MAX_LENGTH)
     department = forms.ChoiceField(label="Departamento")
     visibility = forms.ChoiceField(
@@ -81,3 +84,45 @@ class PurgeForm(forms.Form):
         label="Entiendo que se elimina para siempre y no se puede deshacer.",
         error_messages={"required": "Marca la casilla para confirmar."},
     )
+
+
+class SearchForm(forms.Form):
+    """Filtros del listado, en la dirección de la página: se pueden guardar y compartir."""
+
+    q = forms.CharField(label="Buscar", required=False, max_length=SEARCH_MAX_LENGTH)
+    departamento = forms.ChoiceField(label="Departamento", required=False)
+    etiqueta = forms.CharField(label="Etiqueta", required=False, max_length=TAG_MAX_LENGTH)
+    tipo = forms.ChoiceField(
+        label="Tipo",
+        required=False,
+        choices=[("", "Todos"), *((kind.value, kind.label) for kind in FileKind)],
+    )
+    visibilidad = forms.ChoiceField(
+        label="Quién lo lee", required=False, choices=[("", "Todas"), *VISIBILITY_CHOICES]
+    )
+    archivados = forms.BooleanField(required=False)
+    antes = forms.UUIDField(required=False)
+
+    def __init__(self, *args: object, departments: list[tuple[str, str]], **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+        self.fields["departamento"].choices = [("", "Todos"), *departments]  # type: ignore[attr-defined]
+
+    def criteria(self) -> DocumentSearch:
+        """Un filtro inválido se ignora: el listado nunca falla por la dirección."""
+        data = self.cleaned_data if self.is_valid() else {}
+        department = data.get("departamento") or ""
+        return DocumentSearch(
+            text=" ".join((data.get("q") or "").split()),
+            department_id=UUID(department) if department else None,
+            tag=(data.get("etiqueta") or "").strip(),
+            kind=data.get("tipo") or "",
+            visibility=data.get("visibilidad") or "",
+            archived=bool(data.get("archivados")),
+            before=data.get("antes"),
+        )
+
+
+class BatchForm(forms.Form):
+    """Los documentos marcados llegan aparte (`ids`): cada uno se revisa en la acción."""
+
+    accion = forms.ChoiceField(choices=[("archivar", "Archivar"), ("restaurar", "Restaurar")])

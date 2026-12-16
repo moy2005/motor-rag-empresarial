@@ -76,57 +76,69 @@
     focusViewer = false;
   });
 
-  // Subida con progreso. Sin JavaScript, el formulario se envía igual, sin barra.
+  // Subida con progreso: un archivo por petición. Sin JavaScript se envía igual. `data-upload-many`: JSON.
   const mb = (n) => `${(n / 1048576).toLocaleString("es-MX", { maximumFractionDigits: 1 })} MB`;
-  document.addEventListener("submit", (event) => {
-    const form = event.target.closest("form[data-upload]");
-    const file = form?.querySelector("input[type=file]")?.files[0];
-    if (!form || !file || !window.FormData) return;
-    event.preventDefault();
-    const $ = (name) => form.querySelector(`[data-upload-${name}]`);
-    const error = $("error");
-    const show = (message) => { error.textContent = message; error.hidden = !message; };
-    if (file.size > Number(form.dataset.maxBytes)) {
-      return show(`El archivo pesa ${mb(file.size)}; el máximo es ${mb(Number(form.dataset.maxBytes))}.`);
-    }
-    show("");
-    const bar = $("bar"), percent = $("percent"), status = $("status"), detail = $("detail");
+  const finish = (ui, ok, text, url) => {
+    Object.assign(ui.item.dataset, { state: ok ? "ok" : "err" }); ui.bar.value = ok ? 100 : 0;
+    ui.percent.textContent = ui.detail.textContent = ""; ui.status.textContent = text;
+    if (url) { const a = Object.assign(document.createElement("a"), { href: url, textContent: ui.file.name }); ui.name.replaceChildren(a); }
+  };
+  const sendFile = (form, input, ui, many, alone) => new Promise((done) => {
+    const xhr = new XMLHttpRequest(), started = performance.now(), body = new FormData(form);
+    body.set(input.name, ui.file); if (!alone) body.set("title", "");
+    form.uploading = xhr;
+    xhr.upload.onprogress = (e) => {
+      const p = Math.min(100, Math.floor((e.loaded / e.total) * 100)), rate = e.loaded / ((performance.now() - started) / 1000 || 1);
+      const left = Math.ceil((e.total - e.loaded) / (rate || 1));
+      ui.bar.value = p; ui.percent.textContent = `${p}\u202f%`;
+      ui.detail.textContent = `${mb(e.loaded)} de ${mb(e.total)}${p < 100 && left > 1 ? ` · quedan unos ${left} s` : ""}`;
+    };
+    xhr.upload.onload = () => { ui.bar.removeAttribute("value"); ui.percent.textContent = ""; ui.status.textContent = "Revisando el archivo…"; };
+    xhr.onload = () => {
+      const next = xhr.getResponseHeader("HX-Redirect");
+      if (next && !many) return location.assign(next);
+      let r = {};
+      try { r = many ? JSON.parse(xhr.responseText) : {}; } catch { r = {}; }
+      if (many) { finish(ui, r.ok, r.ok ? "Listo" : r.error || "No se pudo subir. Inténtalo de nuevo.", r.url); return done(r.ok ? r.url : ""); }
+      const page = new DOMParser().parseFromString(xhr.responseText, "text/html").querySelector("main"); // error con su mensaje
+      if (page) document.querySelector("main").replaceWith(page); else finish(ui, false, "No se pudo subir. Inténtalo de nuevo.");
+      done("");
+    };
+    xhr.onerror = () => { finish(ui, false, "Se perdió la conexión. Revisa tu red."); done(""); };
+    xhr.onabort = () => { finish(ui, false, "Cancelado."); done(""); };
+    xhr.open("POST", form.action || location.href); xhr.setRequestHeader("HX-Request", "true");
+    if (many) xhr.setRequestHeader("Accept", "application/json"); xhr.send(body);
+  });
+  document.addEventListener("submit", async (event) => {
+    const form = event.target.closest("form[data-upload]"), input = form?.querySelector("input[type=file]");
+    const files = [...(input?.files || [])];
+    if (!form || !files.length || !window.FormData) return; event.preventDefault();
+    const $ = (n) => form.querySelector(`[data-upload-${n}]`), max = Number(form.dataset.maxBytes), many = form.hasAttribute("data-upload-many");
+    $("list").replaceChildren(); $("summary").textContent = "";
+    const queue = files.map((file) => {
+      const item = $("item").content.firstElementChild.cloneNode(true), q = (n) => item.querySelector(`[data-${n}]`);
+      const ui = { file, item, name: q("name"), percent: q("percent"), bar: q("bar"), status: q("status"), detail: q("detail") };
+      ui.name.textContent = file.name; $("list").append(item);
+      if (file.size > max) finish(ui, false, `Pesa ${mb(file.size)}; el máximo es ${mb(max)}.`);
+      return ui;
+    });
     const busy = (on) => {
-      $("panel").hidden = !on; $("cancel").hidden = !on; if ($("back")) $("back").hidden = on;
+      $("cancel").hidden = !on; if ($("back")) $("back").hidden = on;
       $("submit").disabled = on; $("submit").setAttribute("aria-busy", String(on));
     };
-    $("name").textContent = file.name;
-    bar.value = 0; percent.textContent = "0 %"; status.textContent = "Subiendo…"; detail.textContent = "";
-    busy(true);
-    const xhr = new XMLHttpRequest();
-    const started = performance.now();
-    xhr.upload.addEventListener("progress", (e) => {
-      if (!e.lengthComputable) return;
-      const p = Math.min(100, Math.floor((e.loaded / e.total) * 100));
-      bar.value = p; percent.textContent = `${p}\u202f%`;
-      const rate = e.loaded / ((performance.now() - started) / 1000 || 1);
-      const left = Math.ceil((e.total - e.loaded) / (rate || 1));
-      detail.textContent = `${mb(e.loaded)} de ${mb(e.total)}${p < 100 && left > 1 ? ` · quedan unos ${left} s` : ""}`;
-    });
-    xhr.upload.addEventListener("load", () => {
-      bar.removeAttribute("value"); percent.textContent = "";
-      status.textContent = "Revisando el archivo…"; detail.textContent = mb(file.size);
-    });
-    xhr.addEventListener("load", () => {
-      const next = xhr.getResponseHeader("HX-Redirect");
-      if (next) return location.assign(next);
-      // Error de validación: la página trae el formulario con el mensaje.
-      const page = new DOMParser().parseFromString(xhr.responseText, "text/html").querySelector("main");
-      if (page) { document.querySelector("main").replaceWith(page); page.querySelector("[aria-invalid=true]")?.focus(); }
-      else { busy(false); show("No se pudo subir el archivo. Inténtalo de nuevo."); }
-    });
-    const fail = (message) => () => { busy(false); show(message); };
-    xhr.addEventListener("error", fail("Se perdió la conexión. Revisa tu red e inténtalo de nuevo."));
-    xhr.addEventListener("abort", fail("Cancelaste la subida."));
-    $("cancel").onclick = () => xhr.abort();
-    xhr.open("POST", form.action || location.href);
-    xhr.setRequestHeader("HX-Request", "true");
-    xhr.send(new FormData(form));
+    form.cancelled = false; $("cancel").onclick = () => { form.cancelled = true; form.uploading?.abort(); };
+    busy(true); const urls = [];
+    for (const ui of queue) {
+      if (ui.item.dataset.state) continue;
+      if (form.cancelled) { finish(ui, false, "Cancelado."); continue; }
+      ui.status.textContent = "Subiendo…";
+      const url = await sendFile(form, input, ui, many, files.length === 1); if (url) urls.push(url);
+    }
+    busy(false);
+    if (!many || !document.contains(form)) return;
+    if (files.length === 1 && urls.length === 1) return location.assign(urls[0]);
+    $("summary").innerHTML = `Se subieron ${urls.length} de ${files.length}. <a href="${form.dataset.doneUrl}">Ir a la biblioteca</a>`;
+    input.value = "";
   });
 
   document.addEventListener("DOMContentLoaded", () => {

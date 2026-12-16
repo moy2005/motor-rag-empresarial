@@ -4,7 +4,7 @@
 {% block main %}
 <div class="gestion-encabezado">
   <h1>{% if archived %}Documentos archivados{% else %}Biblioteca{% endif %}</h1>
-  {% if can_upload and not archived %}<a class="btn btn--primary" href="{% url 'library:upload' %}"><c-icon name="upload" class="btn-icon" /> Subir documento</a>{% endif %}
+  {% if can_upload and not archived %}<a class="btn btn--primary" href="{% url 'library:upload' %}"><c-icon name="upload" class="btn-icon" /> Subir documentos</a>{% endif %}
 </div>
 {% if archived %}
 <p class="muted">No aparecen en búsquedas ni respuestas. Puedes restaurarlos o eliminarlos para siempre.</p>
@@ -18,26 +18,60 @@
 </nav>
 {% endif %}
 
+<form method="get" class="gestion-filtros" role="search" aria-label="Buscar en la biblioteca">
+  {% if archived %}<input type="hidden" name="archivados" value="1">{% endif %}
+  <c-field label="Buscar" name="q" id="buscar" type="search" value="{{ criteria.text }}" placeholder="Título o etiqueta" />
+  <c-select label="Departamento" name="departamento" id="filtro-departamento" :options="department_choices" selected="{{ criteria.department_id|default:'' }}" />
+  <div class="field">
+    <label for="filtro-etiqueta">Etiqueta</label>
+    <input class="input" id="filtro-etiqueta" name="etiqueta" list="etiquetas-en-uso" value="{{ criteria.tag }}" autocomplete="off">
+    <datalist id="etiquetas-en-uso">{% for tag in tags %}<option value="{{ tag }}">{% endfor %}</datalist>
+  </div>
+  <c-select label="Tipo" name="tipo" id="filtro-tipo" :options="kind_choices" selected="{{ criteria.kind }}" />
+  <c-select label="Quién lo lee" name="visibilidad" id="filtro-visibilidad" :options="visibility_choices" selected="{{ criteria.visibility }}" />
+  <div class="cuenta-acciones">
+    <c-button type="submit" icon="search">Filtrar</c-button>
+    {% if criteria.is_filtered %}<a href="{% url 'library:index' %}{% if archived %}?archivados=1{% endif %}">Quitar filtros</a>{% endif %}
+  </div>
+</form>
+
 {% if documents %}
-<div class="table-wrap">
-  <table class="table">
-    <thead><tr><th scope="col">Título</th><th scope="col">Departamento</th><th scope="col">Quién lo lee</th><th scope="col">Tipo</th><th scope="col">Subido</th></tr></thead>
-    <tbody>{% for item in documents %}
-      <tr>
-        <td><a href="{% url 'library:document' item.row.id %}">{{ item.row.title }}</a></td>
-        <td>{{ item.department }}</td>
-        <td>{{ item.visibility }}</td>
-        <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
-        <td><time datetime="{{ item.row.created_at|date:'c' }}">{{ item.row.created_at|date:"j M Y" }}</time></td>
-      </tr>{% endfor %}
-    </tbody>
-  </table>
-</div>
+<form method="post" action="{% url 'library:batch' %}" class="biblioteca-lote">
+  {% csrf_token %}
+  {% if manages %}
+  <div class="biblioteca-lote-barra">
+    <input type="hidden" name="accion" value="{% if archived %}restaurar{% else %}archivar{% endif %}">
+    <c-button type="submit" size="sm">{% if archived %}Restaurar marcados{% else %}Archivar marcados{% endif %}</c-button>
+    <span class="muted">Solo puedes marcar documentos de los departamentos que administras.</span>
+  </div>
+  {% endif %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>{% if manages %}<th scope="col"><span class="visually-hidden">Marcar</span></th>{% endif %}<th scope="col">Título</th><th scope="col">Departamento</th><th scope="col">Quién lo lee</th><th scope="col">Tipo</th><th scope="col">Subido</th></tr></thead>
+      <tbody>{% for item in documents %}
+        <tr>
+          {% if manages %}<td>{% if item.selectable %}<input type="checkbox" name="ids" value="{{ item.row.id }}" aria-label="Marcar «{{ item.row.title }}»">{% endif %}</td>{% endif %}
+          <td>
+            <a href="{% url 'library:document' item.row.id %}">{{ item.row.title }}</a>
+            {% if item.row.tags %}<div class="biblioteca-etiquetas">{% for tag in item.row.tags %}<c-tag>{{ tag }}</c-tag>{% endfor %}</div>{% endif %}
+          </td>
+          <td>{{ item.department }}</td>
+          <td>{{ item.visibility }}</td>
+          <td>{{ item.kind }}{% if item.row.page_count %} · {{ item.row.page_count }} pág.{% endif %} · {{ item.row.size_bytes|filesizeformat }}</td>
+          <td><time datetime="{{ item.row.created_at|date:'c' }}">{{ item.row.created_at|date:"j M Y" }}</time></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</form>
+{% if next_url %}<p><a class="btn" href="{{ next_url }}">Ver más</a></p>{% endif %}
+{% elif criteria.is_filtered %}
+<c-empty icon="search" title="Ningún documento coincide" level="h2"><p>Prueba con otras palabras o <a href="{% url 'library:index' %}{% if archived %}?archivados=1{% endif %}">quita los filtros</a>.</p></c-empty>
 {% elif archived %}
 <c-empty icon="library" title="No hay documentos archivados" level="h2"><p>Cuando archives uno, aparecerá aquí.</p></c-empty>
 {% else %}
 <c-empty icon="library" title="Todavía no hay documentos" level="h2">
-  {% if can_upload %}<p>Sube el primero con el botón «Subir documento».</p>{% else %}<p>Cuando alguien comparta un documento contigo, aparecerá aquí.</p>{% endif %}
+  {% if can_upload %}<p>Sube el primero con el botón «Subir documentos».</p>{% else %}<p>Cuando alguien comparta un documento contigo, aparecerá aquí.</p>{% endif %}
 </c-empty>
 {% endif %}
 {% endblock %}

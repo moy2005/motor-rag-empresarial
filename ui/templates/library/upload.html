@@ -1,13 +1,32 @@
 {% extends "layouts/cuenta.html" %}
-{% block title %}Subir documento · {{ product_name }}{% endblock %}
+{% block title %}Subir documentos · {{ product_name }}{% endblock %}
 {% block main %}
-<h1>Subir documento</h1>
-<p class="muted">PDF, Word (.docx) o Markdown, de hasta {{ max_megabytes }} MB.</p>
+<h1>Subir documentos</h1>
+<p class="muted">PDF, Word (.docx) o Markdown. Hasta {{ max_files }} archivos a la vez, de hasta {{ max_megabytes }} MB cada uno.</p>
 
-<form method="post" enctype="multipart/form-data" class="gestion-form gestion-form--columna" novalidate data-upload data-max-bytes="{{ max_bytes }}">
+{% if results %}
+<section class="cuenta-seccion" aria-labelledby="titulo-resultado">
+  <h2 id="titulo-resultado">Se subieron {{ uploaded }} de {{ results|length }}</h2>
+  <ul class="subida-lista">{% for result in results %}
+    <li class="subida" data-state="{% if result.ok %}ok{% else %}err{% endif %}">
+      <div class="subida-fila"><c-icon name="file" /><strong class="subida-nombre">{% if result.ok %}<a href="{{ result.url }}">{{ result.title }}</a>{% else %}{{ result.filename }}{% endif %}</strong></div>
+      <div class="subida-fila subida-detalle"><span data-status>{% if result.ok %}Listo{% else %}{{ result.error }}{% endif %}</span></div>
+    </li>{% endfor %}
+  </ul>
+  <p><a href="{% url 'library:index' %}">Ir a la biblioteca</a></p>
+</section>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="gestion-form gestion-form--columna" novalidate data-upload data-upload-many data-max-bytes="{{ max_bytes }}" data-done-url="{% url 'library:index' %}">
   {% csrf_token %}
-  <c-field label="Archivo" name="file" type="file" :error="form.file.errors.0" accept="{{ accept }}" required="1" />
-  <c-field label="Título" name="title" value="{{ form.title.value|default:'' }}" :error="form.title.errors.0" hint="Opcional. Si lo dejas vacío, se usa el nombre del archivo." />
+  {% with error=file_error %}
+  <div class="field">
+    <label for="archivos">Archivos <span class="muted">(obligatorio)</span></label>
+    <input class="input" id="archivos" name="file" type="file" multiple accept="{{ accept }}" required{% if error %} aria-invalid="true"{% endif %} aria-describedby="archivos-desc">
+    {% if error %}<p class="field-error" id="archivos-desc"><c-icon name="error" />{{ error }}</p>{% else %}<p class="field-hint" id="archivos-desc">Puedes elegir varios. Si uno falla, los demás siguen.</p>{% endif %}
+  </div>
+  {% endwith %}
+  <c-field label="Título" name="title" value="{{ form.title.value|default:'' }}" :error="form.title.errors.0" hint="Solo si subes un archivo. Si lo dejas vacío, o subes varios, se usa el nombre de cada archivo." />
   <c-select label="Departamento" name="department" id="departamento" :options="department_choices" selected="{{ form.department.value|default:'' }}" />
   <c-select label="Quién lo puede leer" name="visibility" id="visibilidad" :options="visibility_choices" selected="{{ form.visibility.value|default:'department' }}" />
 

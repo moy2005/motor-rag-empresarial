@@ -37,6 +37,10 @@ class FileKind(StrEnum):
         return {FileKind.PDF: "PDF", FileKind.DOCX: "Word", FileKind.MARKDOWN: "Markdown"}[self]
 
     @classmethod
+    def from_value(cls, value: str) -> "FileKind | None":
+        return next((kind for kind in cls if kind.value == value), None)
+
+    @classmethod
     def from_mime_type(cls, mime_type: str) -> "FileKind | None":
         return next((kind for kind in cls if kind.mime_type == mime_type), None)
 
