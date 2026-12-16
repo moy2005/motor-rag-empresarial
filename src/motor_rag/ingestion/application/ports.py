@@ -1,9 +1,11 @@
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import AbstractContextManager
+from dataclasses import dataclass
 from datetime import datetime
 from typing import BinaryIO, Protocol
 from uuid import UUID
 
+from motor_rag.ai.api import EmbeddingModel
 from motor_rag.ingestion.domain.chunking import Chunk, ChunkingProfile, Region
 from motor_rag.ingestion.domain.jobs import Claim, ErrorCode, Stage
 from motor_rag.ingestion.domain.pages import ExtractedPage
@@ -31,6 +33,9 @@ class JobStore(Protocol):
     ) -> None:
         """Avance de la etapa y renovación del plazo."""
 
+    def renew(self, job_id: UUID, now: datetime, lease_until: datetime) -> None:
+        """Extiende el plazo del intento en curso, sin cambiar de etapa."""
+
     def release(self, job_id: UUID, now: datetime) -> None:
         """Error transitorio: vuelve a la cola para que el reintento lo pueda tomar."""
 
@@ -56,6 +61,26 @@ class ChunkStore(Protocol):
         regions: dict[int, list[Region]],
     ) -> int:
         """Reemplaza los fragmentos de la versión con ese perfil: repetir no duplica."""
+
+
+@dataclass(frozen=True, slots=True)
+class PendingChunk:
+    id: UUID
+    content: str
+    content_hash: str
+
+
+class VectorStore(Protocol):
+    def missing(
+        self, version_id: UUID, profile: ChunkingProfile, model: EmbeddingModel
+    ) -> list[PendingChunk]:
+        """Fragmentos de la versión que aún no tienen vector con ese modelo, en orden."""
+
+    def known(self, hashes: set[str], model: EmbeddingModel) -> dict[str, list[float]]:
+        """Vectores ya calculados para textos idénticos, de cualquier versión."""
+
+    def save(self, model: EmbeddingModel, vectors: list[tuple[UUID, list[float]]]) -> None:
+        """Guarda los vectores; uno que ya existe se conserva."""
 
 
 class Versions(Protocol):

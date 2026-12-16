@@ -1,9 +1,15 @@
-"""Ingesta de una versión: validar, extraer, fragmentar y publicar. Cada etapa se puede repetir sin
-duplicar datos, así que un intento interrumpido se retoma desde el principio."""
+"""Ingesta de una versión: validar, extraer, fragmentar, vectorizar y publicar. Cada etapa se
+puede repetir sin duplicar datos, así que un intento interrumpido se retoma desde el principio."""
 
 from dataclasses import dataclass
 from uuid import UUID
 
+from motor_rag.ai.api import (
+    AINotConfiguredError,
+    AIQuotaExceededError,
+    AIResponseError,
+    EmbeddingProvider,
+)
 from motor_rag.ingestion.application.ports import (
     ChunkStore,
     Clock,
@@ -11,6 +17,7 @@ from motor_rag.ingestion.application.ports import (
     Extractor,
     JobStore,
     PageStore,
+    VectorStore,
     Versions,
     WorkerTransaction,
 )
@@ -49,6 +56,8 @@ class Pipeline:
     extractor: Extractor
     counter: TokenCounter
     profile: ChunkingProfile
+    vectors: VectorStore
+    embedder: EmbeddingProvider
     worker: WorkerTransaction
     clock: Clock
 
@@ -98,12 +107,47 @@ class Pipeline:
         regions = {chunk.index: locate(chunk, lambda n: boxes.get(n, ())) for chunk in chunks}
         with self.worker():
             self.chunks.replace(version_id, self.profile, chunks, regions)
+            self._advance(job_id, Stage.EMBEDDING)
+
+        self._embed(job_id, version_id)
+        with self.worker():
             self._advance(job_id, Stage.PUBLISHING)
 
         with self.worker():
             self.versions.publish(version_id)
             self.jobs.finish(job_id, self.clock())
         return Stage.INDEXED
+
+    def _embed(self, job_id: UUID, version_id: UUID) -> None:
+        """Solo los fragmentos sin vector; un texto ya vectorizado se reutiliza. Cada lote se
+        guarda en su transacción: un intento interrumpido no repite los lotes terminados."""
+        model = self.embedder.model
+        with self.worker():
+            pending = self.vectors.missing(version_id, self.profile, model)
+            known = self.vectors.known({c.content_hash for c in pending}, model) if pending else {}
+            reused = [(c.id, known[c.content_hash]) for c in pending if c.content_hash in known]
+            if reused:
+                self.vectors.save(model, reused)
+        todo = [c for c in pending if c.content_hash not in known]
+        size = self.embedder.batch_size
+        for start in range(0, len(todo), size):
+            batch = todo[start : start + size]
+            computed = self._call_ai([c.content for c in batch])
+            now = self.clock()
+            with self.worker():
+                self.vectors.save(model, [(c.id, v) for c, v in zip(batch, computed, strict=True)])
+                self.jobs.renew(job_id, now, now + LEASE)
+
+    def _call_ai(self, texts: list[str]) -> list[list[float]]:
+        """`AIUnavailableError` sigue de largo: es transitoria y la tarea la reintenta."""
+        try:
+            return self.embedder.embed(texts)
+        except AIQuotaExceededError:
+            raise IngestionError(ErrorCode.AI_QUOTA) from None
+        except AINotConfiguredError:
+            raise IngestionError(ErrorCode.AI_NOT_CONFIGURED) from None
+        except AIResponseError:
+            raise IngestionError(ErrorCode.AI_BAD_RESPONSE) from None
 
     def _advance(self, job_id: UUID, stage: Stage) -> None:
         now = self.clock()

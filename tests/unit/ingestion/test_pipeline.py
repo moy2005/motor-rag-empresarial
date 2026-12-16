@@ -6,13 +6,23 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import BinaryIO
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_OID, UUID, uuid4, uuid5
 
 import pytest
 
+from motor_rag.ai.api import (
+    AINotConfiguredError,
+    AIQuotaExceededError,
+    AIResponseError,
+    AIUnavailableError,
+    EmbeddingModel,
+    FakeEmbeddings,
+)
 from motor_rag.ingestion.application.pipeline import Pipeline, recover_stalled, request_ingestion
+from motor_rag.ingestion.application.ports import PendingChunk
 from motor_rag.ingestion.domain.chunking import Chunk, ChunkingProfile, Region
 from motor_rag.ingestion.domain.jobs import (
+    ERROR_DETAILS,
     LEASE,
     MAX_ATTEMPTS,
     Claim,
@@ -36,6 +46,7 @@ class FakeJobs:
     released: bool = False
     stalled: list[UUID] = field(default_factory=list)
     progress_calls: list[tuple[int, int | None]] = field(default_factory=list)
+    renewals: int = 0
 
     def create(self, version_id: UUID, requested_by: UUID) -> UUID | None:
         return None if self.taken else uuid4()
@@ -61,6 +72,9 @@ class FakeJobs:
     ) -> None:
         self.progress_calls.append((done, total))
 
+    def renew(self, job_id: UUID, now: datetime, lease_until: datetime) -> None:
+        self.renewals += 1
+
     def release(self, job_id: UUID, now: datetime) -> None:
         self.released = True
 
@@ -73,6 +87,47 @@ class FakeJobs:
 
     def requeue_stalled(self, now: datetime) -> list[UUID]:
         return self.stalled
+
+
+@dataclass
+class FakeVectors:
+    chunks: "FakeChunks"
+    saved: dict[UUID, list[float]] = field(default_factory=dict)
+    # Vectores de textos idénticos ya calculados en otra versión.
+    cache: dict[str, list[float]] = field(default_factory=dict)
+
+    def missing(
+        self,
+        version_id: UUID,
+        profile: ChunkingProfile,
+        model: EmbeddingModel,
+    ) -> list[PendingChunk]:
+        pending = [
+            PendingChunk(uuid5(NAMESPACE_OID, str(c.index)), c.content, c.content)
+            for c in self.chunks.saved
+        ]
+        return [c for c in pending if c.id not in self.saved]
+
+    def known(self, hashes: set[str], model: EmbeddingModel) -> dict[str, list[float]]:
+        return {h: v for h, v in self.cache.items() if h in hashes}
+
+    def save(self, model: EmbeddingModel, vectors: list[tuple[UUID, list[float]]]) -> None:
+        self.saved.update(vectors)
+
+
+class BrokenEmbeddings(FakeEmbeddings):
+    """Falla en la llamada número `on_call` (desde 1)."""
+
+    def __init__(self, error: Exception, on_call: int = 1) -> None:
+        super().__init__()
+        self.error = error
+        self.on_call = on_call
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        if len(self.calls) + 1 == self.on_call:
+            self.calls.append(list(texts))
+            raise self.error
+        return super().embed(texts)
 
 
 @dataclass
@@ -141,7 +196,9 @@ class FakeExtractor:
 
     def extract(self, source: BinaryIO, kind: FileKind) -> Iterator[ExtractedPage]:
         for number in range(1, self.pages + 1):
-            yield ExtractedPage(number, f"Página {number}", ExtractionMethod.PDF_TEXT)
+            # Un título por página: cada una queda en su propio fragmento.
+            text = f"{number}. Sección\nTexto de la sección {number}."
+            yield ExtractedPage(number, text, ExtractionMethod.PDF_TEXT)
         if self.error:
             raise self.error
 
@@ -152,21 +209,28 @@ def no_transaction() -> Iterator[None]:
 
 
 def build(
-    extractor: FakeExtractor | None = None, *, present: bool = True, gone: bool = False
+    extractor: FakeExtractor | None = None,
+    *,
+    present: bool = True,
+    gone: bool = False,
+    embedder: FakeEmbeddings | None = None,
 ) -> tuple[Pipeline, FakeJobs, FakePages, FakeVersions]:
     version_id = uuid4()
     file = VersionFile(version_id, uuid4(), 1, "ab/abc", FileKind.PDF, 2)
     jobs = FakeJobs(version_id)
     pages = FakePages()
+    chunks = FakeChunks()
     versions = FakeVersions(None if gone else file, present=present)
     pipeline = Pipeline(
         jobs=jobs,
         pages=pages,
-        chunks=FakeChunks(),
+        chunks=chunks,
         versions=versions,
         extractor=extractor or FakeExtractor(),
         counter=WordCounter(),
         profile=ChunkingProfile("test", 50, 10, "palabras"),
+        vectors=FakeVectors(chunks),
+        embedder=embedder or FakeEmbeddings(),
         worker=no_transaction,
         clock=lambda: NOW,
     )
@@ -180,6 +244,7 @@ def test_happy_path_goes_through_every_stage() -> None:
         Stage.VALIDATING,
         Stage.EXTRACTING,
         Stage.CHUNKING,
+        Stage.EMBEDDING,
         Stage.PUBLISHING,
         Stage.INDEXED,
     ]
@@ -267,3 +332,73 @@ def test_recovery_sends_stalled_jobs_again() -> None:
         jobs=jobs, dispatcher=dispatcher, worker=no_transaction, clock=lambda: NOW
     )
     assert found == dispatcher.sent == jobs.stalled
+
+
+# ---- Vectores ------------------------------------------------------------------------------
+
+
+def vectors_of(pipeline: Pipeline) -> "FakeVectors":
+    assert isinstance(pipeline.vectors, FakeVectors)
+    return pipeline.vectors
+
+
+def test_every_chunk_gets_a_vector() -> None:
+    pipeline, *_ = build()
+    pipeline.run(uuid4())
+    store = vectors_of(pipeline)
+    assert len(store.saved) == len(store.chunks.saved) > 0
+
+
+def test_identical_text_reuses_its_vector() -> None:
+    embedder = FakeEmbeddings()
+    pipeline, *_ = build(embedder=embedder)
+    store = vectors_of(pipeline)
+    store.cache = {"Texto de la sección 1.": [1.0]}
+    assert pipeline.run(uuid4()) is Stage.INDEXED
+    # Dos fragmentos: el primero se reutiliza y solo el segundo va a la IA.
+    assert embedder.calls == [["Texto de la sección 2."]]
+    first = store.saved[uuid5(NAMESPACE_OID, "0")]
+    assert first == [1.0]
+    assert len(store.saved) == 2
+
+
+def test_vectors_go_in_batches_and_renew_the_lease() -> None:
+    embedder = FakeEmbeddings()
+    embedder.batch_size = 1
+    pipeline, jobs, *_ = build(embedder=embedder)
+    pipeline.run(uuid4())
+    chunks = len(vectors_of(pipeline).chunks.saved)
+    assert len(embedder.calls) == chunks
+    assert all(len(call) == 1 for call in embedder.calls)
+    assert jobs.renewals == chunks
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        (AIQuotaExceededError("cuota"), ErrorCode.AI_QUOTA),
+        (AINotConfiguredError("sin token"), ErrorCode.AI_NOT_CONFIGURED),
+        (AIResponseError("raro"), ErrorCode.AI_BAD_RESPONSE),
+    ],
+)
+def test_permanent_ai_errors_fail_with_their_reason(error: Exception, code: ErrorCode) -> None:
+    pipeline, jobs, _, versions = build(embedder=BrokenEmbeddings(error))
+    assert pipeline.run(uuid4()) is Stage.FAILED
+    assert jobs.failed_with == code
+    assert versions.failed_detail == ERROR_DETAILS[code]
+
+
+def test_unavailable_ai_is_retried_and_keeps_finished_batches() -> None:
+    embedder = BrokenEmbeddings(AIUnavailableError("503"), on_call=2)
+    embedder.batch_size = 1
+    pipeline, jobs, *_ = build(embedder=embedder)
+    with pytest.raises(AIUnavailableError):
+        pipeline.run(uuid4())
+    assert jobs.released
+    store = vectors_of(pipeline)
+    assert len(store.saved) == 1
+    embedder.on_call = 0
+    assert pipeline.run(uuid4()) is Stage.INDEXED
+    assert len(store.saved) == len(store.chunks.saved)
+    # El segundo intento no volvió a pedir el primer lote.
+    assert embedder.calls.count(embedder.calls[0]) == 1

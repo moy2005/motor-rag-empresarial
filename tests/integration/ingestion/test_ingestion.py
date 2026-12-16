@@ -4,21 +4,24 @@ Cierre de la fase 5 que cubre este PR: un worker interrumpido no pierde ni dupli
 archivo dañado muestra su causa; una versión nueva no deja el documento fuera de servicio.
 """
 
+import hashlib
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.test import Client
 from django.utils import timezone
 from pytest_django.fixtures import Settings
 
 from motor_rag.access.api import acting_as
 from motor_rag.access.models import Department
+from motor_rag.ai.api import AIQuotaExceededError, FakeEmbeddings, vector_for
 from motor_rag.identity.models import User
 from motor_rag.ingestion.domain.jobs import ErrorCode, Stage
+from motor_rag.ingestion.infrastructure import wiring
 from motor_rag.ingestion.infrastructure.wiring import (
     CeleryDispatcher,
     dispatcher,
@@ -27,7 +30,15 @@ from motor_rag.ingestion.infrastructure.wiring import (
 )
 from motor_rag.ingestion.infrastructure.worker_role import as_worker
 from motor_rag.ingestion.interface import tasks
-from motor_rag.ingestion.models import Chunk, ChunkingProfile, ChunkRegion, IngestionJob, Page
+from motor_rag.ingestion.models import (
+    Chunk,
+    ChunkEmbedding,
+    ChunkingProfile,
+    ChunkRegion,
+    EmbeddingModel,
+    IngestionJob,
+    Page,
+)
 from motor_rag.library.models import Document, DocumentVersion, FileBlob
 from tests.fixtures.office import docx_with
 from tests.fixtures.pdfs import text_pdf
@@ -167,6 +178,99 @@ class TestChunks:
         pipeline().run(job.id)
         assert sorted(c.content for c in worker_rows(Chunk)) == before
         assert len(worker_rows(ChunkingProfile)) == 1
+
+
+class TestVectors:
+    def test_every_chunk_gets_a_vector_of_the_model(
+        self, editor: Client, legal: Department
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY), title="Viajes")
+        chunks = worker_rows(Chunk)
+        vectors = worker_rows(ChunkEmbedding)
+        assert len(vectors) == len(chunks) > 0
+        [fake] = worker_rows(EmbeddingModel, provider="fake")
+        assert {v.embedding_model_id for v in vectors} == {fake.id}
+        by_chunk = {v.chunk_id: v.embedding for v in vectors}
+        for chunk in chunks:
+            assert by_chunk[chunk.id] == pytest.approx(vector_for(chunk.content))
+
+    def test_content_hash_cannot_drift_from_content(
+        self, editor: Client, legal: Department
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY))
+        [chunk, *_] = worker_rows(Chunk)
+        assert chunk.content_hash == hashlib.sha256(chunk.content.encode()).hexdigest()
+        with pytest.raises(IntegrityError), as_worker():
+            Chunk.objects.create(
+                version_id=chunk.version_id,
+                profile_id=chunk.profile_id,
+                chunk_index=99,
+                content="otro texto",
+                token_count=2,
+                content_hash=chunk.content_hash,
+            )
+
+    def test_only_one_model_can_be_active(self) -> None:
+        with pytest.raises(IntegrityError), transaction.atomic():
+            EmbeddingModel.objects.create(
+                provider="otro", name="modelo", dimensions=1024, is_active=True
+            )
+
+    def test_bge_m3_is_registered_as_the_active_model(self) -> None:
+        [active] = worker_rows(EmbeddingModel, is_active=True)
+        assert (active.provider, active.name, active.dimensions) == (
+            "cloudflare",
+            "@cf/baai/bge-m3",
+            1024,
+        )
+
+    def test_a_new_version_reuses_vectors_of_identical_text(
+        self, manual: None, editor: Client, legal: Department, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY))
+        [document] = all_documents()
+        pipeline().run(only_job().id)
+        changed = [POLICY[0], ["Anexo B", "Tarifas nuevas por ciudad."]]
+        upload_version(editor, document, text_pdf(changed), "v2.pdf")
+        embedder = FakeEmbeddings()
+        monkeypatch.setattr(wiring, "embedding_provider", lambda: embedder)
+        pipeline().run(only_job(stage=Stage.QUEUED).id)
+        sent = [text for call in embedder.calls for text in call]
+        assert sent
+        assert all("viaticos" not in text for text in sent)  # la página 1 no cambió
+        assert len(worker_rows(ChunkEmbedding)) == len(worker_rows(Chunk))
+
+    def test_running_again_does_not_call_the_ai(
+        self, manual: None, editor: Client, legal: Department, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY))
+        job = only_job()
+        pipeline().run(job.id)
+        vectors = {v.id for v in worker_rows(ChunkEmbedding)}
+        embedder = FakeEmbeddings()
+        monkeypatch.setattr(wiring, "embedding_provider", lambda: embedder)
+        with as_worker():
+            IngestionJob.objects.filter(id=job.id).update(stage=Stage.QUEUED)
+        assert pipeline().run(job.id) is Stage.INDEXED
+        assert embedder.calls == []
+        assert {v.id for v in worker_rows(ChunkEmbedding)} == vectors
+
+    def test_exhausted_quota_shows_its_cause(
+        self, manual: None, editor: Client, legal: Department, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY))
+        [document] = all_documents()
+
+        class Exhausted(FakeEmbeddings):
+            def embed(self, texts: list[str]) -> list[list[float]]:
+                raise AIQuotaExceededError(str(len(texts)))
+
+        monkeypatch.setattr(wiring, "embedding_provider", Exhausted)
+        assert pipeline().run(only_job().id) is Stage.FAILED
+        assert only_job().error_code == ErrorCode.AI_QUOTA
+        assert versions_of(document) == [(1, False, "failed")]
+        page = editor.get(f"/biblioteca/{document.id}/").content.decode()
+        assert "Se agotó la cuota diaria de la IA" in page
 
 
 class TestPublishing:
@@ -345,14 +449,17 @@ class TestSecurity:
             assert IngestionJob.objects.count() == 1
         chunks = len(worker_rows(Chunk))
         regions = len(worker_rows(ChunkRegion))
+        vectors = len(worker_rows(ChunkEmbedding))
         with acting_as(reader.id):
             assert Chunk.objects.count() == chunks
             assert ChunkRegion.objects.count() == regions
+            assert ChunkEmbedding.objects.count() == vectors
         with acting_as(outsider.id):
             assert Page.objects.count() == 0
             assert IngestionJob.objects.count() == 0
             assert Chunk.objects.count() == 0
             assert ChunkRegion.objects.count() == 0
+            assert ChunkEmbedding.objects.count() == 0
 
     def test_web_role_cannot_write_pages_or_move_jobs(
         self, editor: Client, legal: Department
@@ -366,6 +473,7 @@ class TestSecurity:
             assert Page.objects.filter(version_id=job.version_id).delete()[0] == 0
             assert Chunk.objects.filter(version_id=job.version_id).update(content="x") == 0
             assert Chunk.objects.filter(version_id=job.version_id).delete()[0] == 0
+            assert ChunkEmbedding.objects.filter(chunk__version_id=job.version_id).delete()[0] == 0
             with pytest.raises(DatabaseError), transaction.atomic():
                 Page.objects.create(version_id=job.version_id, page_number=9, extraction_method="x")
         assert only_job().stage == Stage.INDEXED
@@ -384,3 +492,4 @@ class TestSecurity:
         assert worker_rows(IngestionJob) == []
         assert worker_rows(Chunk) == []
         assert worker_rows(ChunkRegion) == []
+        assert worker_rows(ChunkEmbedding) == []

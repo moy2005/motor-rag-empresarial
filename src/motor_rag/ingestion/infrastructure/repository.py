@@ -1,24 +1,34 @@
+import hashlib
 from collections.abc import Iterable
 from datetime import datetime
 from uuid import UUID
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
+from motor_rag.ai.api import EmbeddingModel as AIModel
+from motor_rag.ingestion.application.ports import PendingChunk
 from motor_rag.ingestion.domain.chunking import Chunk as DomainChunk
 from motor_rag.ingestion.domain.chunking import ChunkingProfile as DomainProfile
 from motor_rag.ingestion.domain.chunking import Region
-from motor_rag.ingestion.domain.jobs import LOST_AFTER, Claim, ErrorCode, Stage, check_transition
+from motor_rag.ingestion.domain.jobs import (
+    LOST_AFTER,
+    OPEN_STAGES,
+    Claim,
+    ErrorCode,
+    Stage,
+    check_transition,
+)
 from motor_rag.ingestion.domain.pages import ExtractedPage
 from motor_rag.ingestion.infrastructure.models import (
     Chunk,
+    ChunkEmbedding,
     ChunkingProfile,
     ChunkRegion,
+    EmbeddingModel,
     IngestionJob,
     Page,
 )
-
-_OPEN = [Stage.QUEUED, Stage.VALIDATING, Stage.EXTRACTING, Stage.CHUNKING, Stage.PUBLISHING]
 
 
 class DjangoJobStore:
@@ -33,7 +43,7 @@ class DjangoJobStore:
         return job.id
 
     def claim(self, job_id: UUID, now: datetime, lease_until: datetime) -> Claim | None:
-        free = Q(stage=Stage.QUEUED) | Q(stage__in=_OPEN, lease_until__lt=now)
+        free = Q(stage=Stage.QUEUED) | Q(stage__in=OPEN_STAGES, lease_until__lt=now)
         job = (
             IngestionJob.objects.select_for_update(skip_locked=True).filter(free, id=job_id).first()
         )
@@ -63,8 +73,13 @@ class DjangoJobStore:
             pages_done=done, pages_total=total, lease_until=lease_until, updated_at=now
         )
 
+    def renew(self, job_id: UUID, now: datetime, lease_until: datetime) -> None:
+        IngestionJob.objects.filter(id=job_id, stage__in=OPEN_STAGES).update(
+            lease_until=lease_until, updated_at=now
+        )
+
     def release(self, job_id: UUID, now: datetime) -> None:
-        IngestionJob.objects.filter(id=job_id, stage__in=_OPEN).update(
+        IngestionJob.objects.filter(id=job_id, stage__in=OPEN_STAGES).update(
             stage=Stage.QUEUED.value, lease_until=None, updated_at=now
         )
 
@@ -82,7 +97,7 @@ class DjangoJobStore:
         )
 
     def requeue_stalled(self, now: datetime) -> list[UUID]:
-        expired = Q(stage__in=_OPEN, lease_until__lt=now)
+        expired = Q(stage__in=OPEN_STAGES, lease_until__lt=now)
         lost = Q(stage=Stage.QUEUED, lease_until__isnull=True, updated_at__lt=now - LOST_AFTER)
         ids = list(
             IngestionJob.objects.select_for_update(skip_locked=True)
@@ -122,14 +137,19 @@ class DjangoChunkStore:
         chunks: list[DomainChunk],
         regions: dict[int, list[Region]],
     ) -> int:
-        """Reemplaza los fragmentos de ese perfil; la base borra sus regiones en cascada."""
+        """Reemplaza los fragmentos de ese perfil; la base borra sus regiones y vectores en
+        cascada. Si no cambiaron, los deja como están y conservan sus vectores."""
         row, _ = ChunkingProfile.objects.get_or_create(
             strategy=profile.strategy,
             max_tokens=profile.max_tokens,
             overlap_tokens=profile.overlap_tokens,
             tokenizer=profile.tokenizer,
         )
-        Chunk.objects.filter(version_id=version_id, profile=row).delete()
+        current = Chunk.objects.filter(version_id=version_id, profile=row)
+        stored = list(current.order_by("chunk_index").values_list("content", "heading_path"))
+        if stored and stored == [(c.content, list(c.heading_path)) for c in chunks]:
+            return len(stored)
+        current.delete()
         saved = Chunk.objects.bulk_create(
             Chunk(
                 version_id=version_id,
@@ -138,6 +158,7 @@ class DjangoChunkStore:
                 content=chunk.content,
                 heading_path=list(chunk.heading_path),
                 token_count=chunk.token_count,
+                content_hash=content_hash(chunk.content),
             )
             for chunk in chunks
         )
@@ -157,3 +178,52 @@ class DjangoChunkStore:
             if region.page in page_ids
         )
         return len(saved)
+
+
+def content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class DjangoVectorStore:
+    def missing(
+        self, version_id: UUID, profile: DomainProfile, model: AIModel
+    ) -> list[PendingChunk]:
+        done = ChunkEmbedding.objects.filter(
+            chunk_id=OuterRef("pk"), embedding_model=_model_row(model)
+        )
+        rows = (
+            Chunk.objects.filter(
+                version_id=version_id,
+                profile__strategy=profile.strategy,
+                profile__max_tokens=profile.max_tokens,
+                profile__overlap_tokens=profile.overlap_tokens,
+                profile__tokenizer=profile.tokenizer,
+            )
+            .exclude(Exists(done))
+            .order_by("chunk_index")
+            .values_list("id", "content", "content_hash")
+        )
+        return [PendingChunk(*row) for row in rows]
+
+    def known(self, hashes: set[str], model: AIModel) -> dict[str, list[float]]:
+        rows = ChunkEmbedding.objects.filter(
+            embedding_model=_model_row(model), chunk__content_hash__in=hashes
+        ).values_list("chunk__content_hash", "embedding")
+        return dict(rows)
+
+    def save(self, model: AIModel, vectors: list[tuple[UUID, list[float]]]) -> None:
+        row = _model_row(model)
+        ChunkEmbedding.objects.bulk_create(
+            (
+                ChunkEmbedding(chunk_id=chunk_id, embedding_model=row, embedding=vector)
+                for chunk_id, vector in vectors
+            ),
+            ignore_conflicts=True,
+        )
+
+
+def _model_row(model: AIModel) -> EmbeddingModel:
+    row, _ = EmbeddingModel.objects.get_or_create(
+        provider=model.provider, name=model.name, defaults={"dimensions": model.dimensions}
+    )
+    return row

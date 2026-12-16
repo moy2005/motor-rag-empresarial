@@ -34,10 +34,10 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | `ingestion_stage_run` | `id`; `(job, stage, attempt)` | `(job, stage, attempt) → status, tiempos, error_code` | FNBC | Pendiente: llega con el reintento por etapa (PR 5 de la fase 5). Mientras, el trabajo guarda su etapa y sus intentos |
 | `page` | `id`; `(version, page_number)` | `(version, page_number) → text, width, height, extraction_method, needs_ocr, boxes` | 3FN con desnormalización controlada | `needs_ocr` depende de `text` y `boxes` es una lista. Ver abajo |
 | `chunking_profile` | `id`; `(strategy, max_tokens, overlap_tokens, tokenizer)` | `id → parámetros` | FNBC | Hoy uno: `structure-v1`, 500 tokens con 75 de solapamiento, tokenizador `bge-m3@5617a9f`. Otro perfil genera fragmentos aparte, no pisa los existentes |
-| `chunk` | `id`; `(version, profile, chunk_index)` | `id → content, heading_path, token_count` | 3FN con desnormalización controlada | `token_count` depende de `content`. Ver abajo. `content_tsv` llega con la búsqueda híbrida (fase 6) |
+| `chunk` | `id`; `(version, profile, chunk_index)` | `id → content, heading_path, token_count, content_hash` | 3FN con desnormalización controlada | `token_count` y `content_hash` dependen de `content`. Ver abajo. `content_tsv` llega con la búsqueda híbrida (fase 6) |
 | `chunk_region` | `id`; `(chunk, region_index)` | `(chunk, region_index) → page, x0, y0, x1, y1` | FNBC | Una zona por página que toca el fragmento (1FN). Markdown y Word no tienen zonas hasta el PR 4 |
-| `embedding_model` | `id`; `(provider, name)` | `id → provider, name, dimensions, is_active` | FNBC | |
-| `chunk_embedding` | `id`; `(chunk, embedding_model)` | `(chunk, embedding_model) → embedding` | FNBC | Las dimensiones dependen del modelo, no se repiten |
+| `embedding_model` | `id`; `(provider, name)` | `id → provider, name, dimensions, is_active` | FNBC | Un solo activo (índice único parcial). bge-m3 se registra en la migración ([ADR 0016](../adr/0016-vectores-y-cache.md)) |
+| `chunk_embedding` | `id`; `(chunk, embedding_model)` | `(chunk, embedding_model) → embedding` | FNBC | Las dimensiones dependen del modelo, no se repiten. Índice HNSW parcial por modelo. Se borra con su fragmento |
 
 ## Chat y evaluación
 
@@ -61,6 +61,7 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 |---|---|---|---|
 | `chunk.content_tsv` | `content` | Índice de texto completo | Columna generada por PostgreSQL |
 | `chunk.token_count` | `content` + tokenizador del perfil | No retokenizar al armar el prompt | El fragmento es inmutable |
+| `chunk.content_hash` | `content` | Reutilizar el vector de un texto idéntico y ahorrar cuota ([ADR 0016](../adr/0016-vectores-y-cache.md)) | Restricción `CHECK` con `sha256(content)` |
 | `*.parameters`, `*.metadata` (JSONB) | Configuración del momento | Historial que no se consulta por campo | Esquema Pydantic versionado |
 
 Cualquier desnormalización nueva requiere un ADR y una prueba que demuestre que no se desincroniza.
