@@ -1,0 +1,16 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}{% if query %}{{ query }} · {% endif %}Buscar · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<h1>Buscar</h1>
+<p class="muted">Pasajes de los documentos que puedes leer. Encuentra por significado, por palabras exactas o por código, como «RH-11».</p>
+
+<form method="get" action="{% url 'retrieval:search' %}" class="busqueda-form" role="search" aria-label="Buscar en los documentos"
+      hx-get="{% url 'retrieval:search' %}" hx-target="#resultados" hx-swap="outerHTML" hx-push-url="true" hx-disabled-elt="find button">
+  <c-field label="Qué buscas" name="q" id="busqueda-texto" type="search" value="{{ form.q.value|default:'' }}" error="{{ form.q.errors.0|default:'' }}" maxlength="{{ max_length }}" autocomplete="off" placeholder="Por ejemplo: días de vacaciones por antigüedad" />
+  <c-select label="Departamento" name="departamento" id="busqueda-departamento" :options="form.fields.departamento.choices" selected="{{ form.departamento.value|default:'' }}" />
+  <c-button type="submit" variant="primary" icon="search">Buscar</c-button>
+</form>
+
+{% include "retrieval/_results.html" %}
+{% endblock %}

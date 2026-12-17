@@ -5,6 +5,7 @@ que la biblioteca (`readable_versions_sql`). Además corre dentro de `acting_as`
 vuelve a filtrar `chunk`, `chunk_embedding`, `page` y `document` (ADR 0010 y 0018).
 """
 
+import json
 from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
@@ -117,7 +118,7 @@ class PostgresChunkIndex:
         allowed, params = readable_versions_sql(read)
         sql = f"""
             SELECT c.id, c.version_id, v.document_id, d.title, d.department_id,
-                   c.heading_path, c.content,
+                   c.heading_path::text, c.content,
                    ARRAY(SELECT DISTINCT p.page_number
                          FROM chunk_region r JOIN page p ON p.id = r.page_id
                          WHERE r.chunk_id = c.id ORDER BY 1),
@@ -145,7 +146,7 @@ class PostgresChunkIndex:
                     version_id=version_id,
                     title=title,
                     department_id=department_id,
-                    heading_path=tuple(headings or ()),
+                    heading_path=tuple(json.loads(headings or "[]")),
                     content=content,
                     pages=known,
                     ranked=item,

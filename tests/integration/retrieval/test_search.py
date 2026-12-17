@@ -79,6 +79,11 @@ def test_answers_codes_accents_and_filters(loaded: Loaded) -> None:
     assert loaded.codes[first.document_id] == "POL-RH-001"
     assert first.pages == (1,)
     assert first.title == "Política de vacaciones"
+    # La sección sale de los títulos del documento, completos.
+    broad = search(loaded.user("ernesto"), "presupuesto política acta", limit=50).passages
+    paths = [p.heading_path for p in broad]
+    assert any(paths)
+    assert all(len(heading) > 1 for path in paths for heading in path)
     # Solo de un departamento, si se pide.
     finance = {loaded.ids["POL-FIN-001"]}
     with acting_as(loaded.user("ernesto")):

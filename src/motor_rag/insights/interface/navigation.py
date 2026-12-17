@@ -29,6 +29,7 @@ def _items(request: HttpRequest, user_id: UUID) -> list[NavItem]:
         for department in scope.department_ids
     )
     entries: list[tuple[str, str, str, bool]] = [
+        ("Buscar", "retrieval:search", "search", here[0] == "retrieval"),
         ("Biblioteca", "library:index", "library", here[0] == "library"),
         ("Seguridad", "identity:security", "lock", here[0] == "identity" and here[1] != "people"),
     ]
