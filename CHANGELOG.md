@@ -11,6 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Métricas de evaluación: Recall@10 por documento y por página, MRR, abstención correcta y fugas, por tipo de pregunta.
 - Búsqueda híbrida autorizada, sin LLM (ADR 0018): por significado con bge-m3, por palabras en español sin acentos y por código exacto (`INC-2041`, `FIN07`), fusionadas con RRF y con como mucho dos fragmentos por documento. Cada consulta filtra por lo que la persona puede leer y RLS lo vuelve a filtrar.
 - Si la IA no responde o se agota su cuota, la búsqueda sigue por palabras y por código, y avisa la causa.
+- Pantalla «Buscar» (`/buscar/`), ahora la página de inicio: pasajes de los documentos que la persona puede leer, con título, páginas, sección, departamento y un extracto alrededor de lo buscado. Filtro por departamento y «Mostrar más resultados». Funciona sin JavaScript; con HTMX solo cambia la lista. Si la IA no está disponible, avisa que los resultados son solo por palabras.
 
 ## 0.5.0 - 2026-12-16
 

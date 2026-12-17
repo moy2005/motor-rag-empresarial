@@ -573,3 +573,39 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   .cuenta-barra { flex-wrap: wrap; }
   .cuenta-nav { order: 3; flex-basis: 100%; }
 }
+
+/* Buscar: pasajes como extractos de gaceta, separados por filetes, sin tarjetas. */
+.busqueda-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem) auto;
+  align-items: end;
+  gap: var(--space-4);
+  & .field-error, & .field-hint { grid-column: 1 / -1; }
+}
+@media (max-width: 48rem) {
+  .busqueda-form { grid-template-columns: minmax(0, 1fr); }
+}
+.busqueda-resultados { display: flex; flex-direction: column; gap: var(--space-4); }
+.busqueda-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--rule-ink);
+}
+.pasaje {
+  padding-block: var(--space-5);
+  border-block-end: var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--measure-answer);
+}
+.pasaje-titulo {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  & a { color: var(--color-ink); text-underline-offset: 0.2em; }
+  & a:not(:hover) { text-decoration: none; }
+}
+.pasaje-meta { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
+.pasaje-texto { margin: var(--space-2) 0 0; font-family: var(--font-read); line-height: 1.6; }

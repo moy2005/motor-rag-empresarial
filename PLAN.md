@@ -723,16 +723,24 @@ Una fase se cierra solo cuando cumple **todos** sus criterios, con CI en verde, 
 - Búsqueda vectorial, léxica y RRF con alcance autorizado.
 - Pantalla de búsqueda.
 - Pruebas de recall con alcances muy estrechos.
-- Comparar tamaños de fragmento, parámetros HNSW y modelos. Decidir sobre reranker y `department_id` en `chunk`.
+- Evaluación real con Cloudflare, nunca en CI. Por cada pregunta guarda el resultado y las **señales de la búsqueda**: parecido semántico, coincidencia de palabras y de códigos, acuerdo entre listas y distancia entre el primer y el segundo resultado. Son los datos de entrenamiento de la red propia.
+- **Memoria de búsquedas:** el vector de una pregunta ya hecha se guarda y se reutiliza. Las búsquedas repetidas no gastan cuota.
+- Comparar tamaños de fragmento, parámetros HNSW y modelos de Cloudflare. Decidir sobre `department_id` en `chunk`.
+- **Reranker de Cloudflare** (`bge-reranker-base`), probado solo con los 10 mejores resultados. Se queda si mejora el MRR lo suficiente para justificar su gasto de cuota.
+- **Red propia pequeña de abstención**, con su ADR. Se entrena fuera de la app con las señales de la evaluación y se valida con preguntas que no vio. La app solo carga sus pesos, de pocos KB y sin librerías pesadas, para que quepa en Render. Si los 100 ejemplos no alcanzan, empieza como un umbral calibrado.
+- La pantalla dice «No encontré pasajes que respondan» cuando la red o el umbral lo indican.
+- Confirmar el modelo del chat (hoy `gpt-oss-20b`, provisional según el ADR 0011).
 
-**Cierre:** objetivos de recuperación cumplidos o ajustados con justificación; 0 fugas; la búsqueda por código exacto funciona; informe comparativo publicado.
+**Cierre:** objetivos de recuperación y abstención cumplidos o ajustados con justificación; 0 fugas; la búsqueda por código exacto funciona; informe comparativo publicado con métricas y gasto de cuota de cada opción.
 
 ### Fase 7. Chat con evidencia
 
 - Conversaciones, reescritura de preguntas, streaming, cancelación, regeneración.
 - Prompt versionado, umbral de evidencia y validación de citas.
 - Visor de páginas como imagen, sincronizado y con el pasaje resaltado.
+- **Modo extractivo como normal:** marca la frase de los pasajes que mejor responde, con bge-m3, sin generar texto. La respuesta escrita con el modelo de chat queda como opción, con un contador diario para no agotar la cuota.
 - Acotar la consulta, valorar respuestas, tratar fuentes revocadas.
+- **«¿Te sirvió?»** también en la pantalla de búsqueda. Cada voto se guarda como ejemplo para volver a entrenar la red propia.
 - Pruebas de inyección de prompt con documentos hostiles.
 
 **Cierre:** el recorrido completo pasa en Playwright; las citas abren la página y región correctas; toda la batería de ataques conocida se resiste; se cumplen las metas de citas y abstención. **Aquí ya hay una demo presentable.**
@@ -743,6 +751,8 @@ Una fase se cierra solo cuando cumple **todos** sus criterios, con CI en verde, 
 - Operación: trabajos, colas, modelos, reindexación.
 - Auditoría con filtros y exportación protegida contra inyección de fórmulas en CSV.
 - Políticas de retención y modelos permitidos por departamento.
+- Neuronas de Cloudflare gastadas al día, por modelo.
+- Volver a entrenar la red propia con los votos de «¿Te sirvió?». La nueva solo reemplaza a la anterior si mejora las métricas contra la línea base.
 
 **Cierre:** cada gráfica responde una pregunta concreta; ningún panel revela contenido a quien no debe verlo; se cambia de modelo de embeddings sin interrumpir el servicio.
 
@@ -750,7 +760,7 @@ Una fase se cierra solo cuando cumple **todos** sus criterios, con CI en verde, 
 
 - Auditoría de seguridad completa y corrección de hallazgos.
 - Carga con 100,000 fragmentos, análisis de consultas lentas y presupuesto de peso por página (JavaScript total < 40 KB comprimido).
-- Simulación de caídas de Redis, Cloudflare y PostgreSQL.
+- Simulación de caídas de Redis, Cloudflare y PostgreSQL, y de cuota agotada: la búsqueda sigue por palabras y códigos, y la red propia decide con las señales que tenga.
 - Backups automáticos y **restauración ensayada**.
 - Revisión visual y de accesibilidad con datos extremos.
 
@@ -796,7 +806,7 @@ Usar `impeccable` **y** `taste-skill` sobre las mismas pantallas daría criterio
 | Riesgo | Señal temprana | Respuesta |
 |---|---|---|
 | 16 GB de RAM insuficientes | Intercambio a disco con todo levantado | Perfiles de Compose y límite de memoria en WSL |
-| Se agota la cuota diaria de IA | Errores de cuota durante el desarrollo | IA simulada en pruebas, caché de embeddings, evaluación por lotes pequeños |
+| Se agota la cuota diaria de IA | Errores de cuota durante el desarrollo | IA simulada en pruebas, memoria de búsquedas, modo extractivo como normal en el chat, reranker solo con pocos pasajes y evaluación por lotes pequeños. La respuesta escrita es lo que más gasta: unas 60 neuronas por pregunta |
 | Cloudflare retira un modelo, como ocurrió con Qwen3 30B en noviembre de 2026 | Error 410 | Modelo definido por configuración, alternativa probada y evaluación antes de cambiar |
 | Modelo débil en español o en citas | Fidelidad por debajo de la meta | Comparar modelos en la fase 6; proveedor externo opcional |
 | RLS degrada la búsqueda | p95 fuera de objetivo | Optimizar la política; documentar cualquier excepción |
@@ -811,6 +821,8 @@ Usar `impeccable` **y** `taste-skill` sobre las mismas pantallas daría criterio
 | Publicación | **Render**, desde GitHub |
 | Presupuesto | **$0 al inicio**, con planes gratuitos que se detienen al llegar al límite. Pago después, cuando haya uso real |
 | IA | **Cloudflare Workers AI desde el desarrollo** (ADR 0011). Ollama queda como opción futura para instalaciones privadas |
+| Publicación y costo | **Solo Render y Cloudflare en planes gratuitos.** Sin planes de pago ni servidor propio |
+| Modelos | `bge-m3` para el significado, reranker de Cloudflare si la evaluación lo justifica, modelo de chat para la respuesta escrita y una **red propia pequeña** que corre dentro de la app y no gasta cuota |
 | Propósito | Portafolio con repositorio **público**, preparado para una edición comercial |
 | Dedicación | **15 horas por semana**, unas 18.5 semanas en total |
 | Permisos | Visibilidad de organización, departamento o restringida. El administrador **no lee contenido** por su rol |
