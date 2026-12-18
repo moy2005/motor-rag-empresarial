@@ -14,6 +14,17 @@ def _set(value: str) -> None:
         cursor.execute("SELECT set_config(%s, %s, true)", [SETTING, value])
 
 
+def _jit(enabled: bool) -> None:
+    """Sin JIT mientras se actúa como una persona (ADR 0019).
+
+    Las políticas de RLS agregan cientos de subconsultas. PostgreSQL sobreestima su costo y
+    decide compilarlas con JIT: con 100,000 fragmentos, compilar tomaba 7.5 s de una búsqueda
+    de 7.8 s. Sin JIT, la misma consulta tarda unos 300 ms.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute("SET LOCAL jit TO " + ("DEFAULT" if enabled else "off"))
+
+
 @contextmanager
 def acting_as(user_id: UUID) -> Iterator[None]:
     """Abre una transacción en la que la base solo deja ver lo que `user_id` puede leer.
@@ -23,10 +34,12 @@ def acting_as(user_id: UUID) -> Iterator[None]:
     """
     with transaction.atomic():
         _set(str(user_id))
+        _jit(enabled=False)
         try:
             yield
         finally:
             _set("")
+            _jit(enabled=True)
 
 
 def current_user_id() -> UUID | None:

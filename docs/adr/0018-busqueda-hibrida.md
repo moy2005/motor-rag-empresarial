@@ -11,7 +11,7 @@ La fase 6 necesita una búsqueda sin LLM que sirva para la pantalla de búsqueda
 - **Tres listas, una sola respuesta.** Cada búsqueda corre tres consultas, cada una con hasta 50 candidatos:
   - **Por significado:** distancia coseno con el vector de la pregunta.
   - **Por palabras:** `content_tsv @@ consulta`, ordenada con `ts_rank_cd`. Basta con que el fragmento tenga cualquier palabra de la pregunta (OR): una pregunta completa casi nunca tiene todas sus palabras en un mismo fragmento.
-  - **Por código:** solo si la pregunta trae uno. Es una expresión regular sobre `content` que acepta el código como palabra completa, con cualquier separador o ninguno. Usa el índice de trigramas.
+  - **Por código:** solo si la pregunta trae uno. Es una expresión regular sobre `content` que acepta el código como palabra completa, con cualquier separador o ninguno. Usa el índice de trigramas (dentro de una función, ADR 0019).
 - **Fusión en Python con RRF (`k = 60`).** Cada lista aporta 1/(60 + puesto). Los empates se resuelven por el mejor puesto y luego por el id, así que el orden es siempre el mismo. Fusionar en Python permite sumar la tercera lista y probar la regla con Hypothesis. Solo se fusionan ids ya autorizados: no se filtra nada en Python.
 - **Diversificación:** como mucho 2 fragmentos por documento antes de pasar a otros. Lo que sobra va al final, en su orden.
 - **Español sin acentos.** La configuración `es_motor_rag` copia `spanish` y pasa `unaccent` antes de sacar la raíz. `chunk.content_tsv` es una columna generada (`GENERATED ALWAYS … STORED`): PostgreSQL la recalcula y no puede desincronizarse, como prevé el plan. Tiene un índice GIN, y `content` otro GIN de trigramas.
@@ -31,6 +31,6 @@ La fase 6 necesita una búsqueda sin LLM que sirva para la pantalla de búsqueda
 ## Consecuencias
 
 - Una búsqueda hace hasta 5 consultas: el modelo de vectores, las tres listas y el detalle de los fragmentos elegidos. Además llama una vez a la IA.
-- **Costo de RLS:** cada fila pasa por la cadena de políticas (vector, fragmento, versión, documento), con unas seis llamadas a funciones de permisos por fragmento. Con el corpus de evaluación (99 fragmentos), la lista por significado tarda unos 0.2 s. El PR 4 mide el p95 con 100,000 fragmentos y, si no se cumplen los 500 ms, optimiza las políticas. Ver el riesgo «RLS degrada la búsqueda» en el plan.
+- **Costo de RLS:** cada fila pasa por la cadena de políticas (vector, fragmento, versión, documento), con unas seis llamadas a funciones de permisos por fragmento. Con el corpus de evaluación (99 fragmentos), la lista por significado tarda unos 0.2 s. Con 100,000 fragmentos tardaba de 9 a 18 s: el [ADR 0019](0019-velocidad-de-busqueda.md) lo resolvió sin quitar barreras.
 - Los códigos de una o dos cifras («3 años») no se buscan como código, para no meter ruido. Sí se buscan los números de tres cifras o más, incluidos los años.
 - Cambiar la configuración de texto exige recalcular la columna: es una migración.

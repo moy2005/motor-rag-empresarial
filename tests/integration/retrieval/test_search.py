@@ -125,6 +125,26 @@ def test_without_ai_the_lexical_search_still_works(
     assert result.degradation is degradation
     assert loaded.codes[result.passages[0].document_id] == "POL-RH-001"
     assert all(p.ranked.rank_in(Source.SEMANTIC) is None for p in result.passages)
+    assert result.signals is not None
+    assert not result.signals.semantic
+    assert result.signals.semantic_top == 0
+
+
+def test_signals_come_from_the_real_lists(loaded: Loaded) -> None:
+    result = search(loaded.user("lucia"), "¿Cuándo se usa el formato RH-11?")
+    signals = result.signals
+    assert signals is not None
+    assert signals.semantic
+    assert 0 < signals.semantic_top <= 1
+    assert signals.semantic_gap >= 0
+    assert signals.lexical_top > 0
+    assert signals.lexical_count > 0
+    assert signals.code_count > 0
+    assert signals.query_codes == 1
+    # Sin códigos en la pregunta no hay lista de códigos.
+    plain = search(loaded.user("lucia"), "politica de vacaciones").signals
+    assert plain is not None
+    assert (plain.code_count, plain.query_codes) == (0, 0)
 
 
 def test_each_barrier_holds_alone(loaded: Loaded) -> None:

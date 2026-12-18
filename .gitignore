@@ -21,6 +21,8 @@ htmlcov/
 /ui/static/dist/
 /test-results/
 /var/
+/evals/resultados/*
+!/evals/resultados/linea-base.json
 
 # Sistema y editor
 .DS_Store

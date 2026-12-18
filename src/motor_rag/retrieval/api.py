@@ -9,6 +9,8 @@ from motor_rag.retrieval.application.search import search as _search
 from motor_rag.retrieval.domain.fusion import Ranked, Source
 from motor_rag.retrieval.domain.query import MAX_LENGTH, EmptyQueryError, QueryTooLongError
 from motor_rag.retrieval.domain.results import Degradation, Passage, SearchResult
+from motor_rag.retrieval.domain.signals import Signals
+from motor_rag.retrieval.infrastructure.memory import CacheVectorMemory
 from motor_rag.retrieval.infrastructure.queries import PostgresChunkIndex
 
 __all__ = [
@@ -21,6 +23,7 @@ __all__ = [
     "Ranked",
     "SearchResult",
     "SearchSettings",
+    "Signals",
     "Source",
     "search",
 ]
@@ -44,4 +47,5 @@ def search(
             index=PostgresChunkIndex(),
             embedder=embedding_provider(),
             settings=settings or SearchSettings(),
+            memory=CacheVectorMemory(),
         )

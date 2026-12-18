@@ -4,6 +4,7 @@ Funciones puras. Un resultado se compara con las preguntas de referencia por có
 documento y página, no por identificadores de la base: así el corpus sirve en cualquier carga.
 """
 
+import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
@@ -15,10 +16,13 @@ TARGETS = {"recall": 0.90, "mrr": 0.70, "abstention": 0.90}
 
 @dataclass(frozen=True, slots=True)
 class Hit:
-    """Un resultado de la búsqueda, en orden: el documento y, si se sabe, la página."""
+    """Un resultado de la búsqueda, en orden: el documento y sus páginas, si se saben.
+
+    Un pasaje puede cruzar de una página a otra: sirve si alguna es la esperada.
+    """
 
     document: str
-    page: int | None = None
+    pages: tuple[int, ...] = ()
 
 
 def _relevant(question: Question, hit: Hit, *, by_page: bool) -> bool:
@@ -26,7 +30,7 @@ def _relevant(question: Question, hit: Hit, *, by_page: bool) -> bool:
         if item.document != hit.document:
             continue
         # En Word la página depende de quién lo dibuje: ahí basta con el documento.
-        if not by_page or item.page is None or item.page == hit.page:
+        if not by_page or item.page is None or item.page in hit.pages:
             return True
     return False
 
@@ -130,6 +134,16 @@ def summarize(scores: Sequence[Score]) -> Summary:
         false_abstention=_mean(float(not s.abstention_ok) for s in answerable),
         leaks=sum(len(s.leaked) for s in scores),
     )
+
+
+def percentile(values: Sequence[float], share: float) -> float:
+    """Percentil por rango más cercano: el p95 es un valor que de verdad ocurrió."""
+    if not values:
+        raise ValueError("Sin tiempos no hay percentil.")
+    if not 0 < share <= 1:
+        raise ValueError("El percentil va de 0 (excluido) a 1.")
+    ordered = sorted(values)
+    return ordered[max(1, math.ceil(len(ordered) * share)) - 1]
 
 
 def by_kind(scores: Sequence[Score]) -> dict[Kind, Summary]:

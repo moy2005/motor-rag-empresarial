@@ -43,6 +43,32 @@ Para ver los archivos sin cargarlos:
 docker compose run --rm web python manage.py cargar_corpus --exportar var/evals
 ```
 
+## Evaluar la búsqueda
+
+Con el corpus cargado y la ingesta terminada:
+
+```powershell
+docker compose run --rm web python manage.py evaluar
+```
+
+Corre las 100 preguntas como cada persona, con la búsqueda real y la IA de Cloudflare: gasta pocas neuronas de la cuota gratis (un vector por pregunta; las repetidas salen de la memoria). Nunca corre en CI. Imprime las métricas por tipo de pregunta, los tiempos y las preguntas donde peor le fue, y guarda el detalle en `evals/resultados/ultima.json` (o en `--salida`). Con `--solo P001 P002` corre solo esas preguntas.
+
+El detalle guarda, por pregunta, las señales de la búsqueda (qué tan parecidos son los mejores resultados, cuántas palabras coinciden, si las listas coinciden). Con ellas se entrenará el detector de «no encontré pasajes que respondan» (PR 5).
+
+### Línea base
+
+`evals/resultados/linea-base.json`, del 2026-12-16, con `@cf/baai/bge-m3`:
+
+| Métrica | Resultado | Meta |
+|---|---|---|
+| Recall@10 (documento) | 1.00 | ≥ 0.90 |
+| Recall@10 (página) | 0.99 | |
+| MRR | 0.94 | ≥ 0.70 |
+| Abstención correcta | 0.00 | ≥ 0.90 |
+| Fugas | 0 | 0 |
+
+La abstención es 0 porque la búsqueda siempre devuelve algo: todavía no sabe decir «no encontré». Eso llega en el PR 5. Lo más débil son los sinónimos (MRR 0.84). Los tiempos (p50 386 ms, p95 1.3 s) incluyen la llamada a Cloudflare para el vector de la pregunta. Sin esa llamada, la búsqueda tarda menos de 0.5 s (ver `docs/operacion/carga.md`).
+
 ## Cambiarlo
 
 Después de editar un documento o una pregunta, corre las pruebas:

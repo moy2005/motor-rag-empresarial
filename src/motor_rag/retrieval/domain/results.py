@@ -5,6 +5,7 @@ from enum import StrEnum
 from uuid import UUID
 
 from motor_rag.retrieval.domain.fusion import Ranked
+from motor_rag.retrieval.domain.signals import Signals
 
 
 class Degradation(StrEnum):
@@ -33,3 +34,4 @@ class Passage:
 class SearchResult:
     passages: tuple[Passage, ...]
     degradation: Degradation | None = None
+    signals: Signals | None = None  # None si la persona no puede leer nada

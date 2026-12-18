@@ -302,10 +302,15 @@ def can_read(person: Person, document: SourceDocument) -> bool:
 def _check_documents(organization: Organization, documents: Iterable[SourceDocument]) -> list[str]:
     problems = []
     seen: set[str] = set()
+    titles: set[str] = set()
     for doc in documents:
         if doc.code in seen:
             problems.append(f"{doc.code}: código repetido")
         seen.add(doc.code)
+        # La evaluación reconoce cada resultado por su título y su departamento.
+        if doc.title in titles:
+            problems.append(f"{doc.code}: título repetido «{doc.title}»")
+        titles.add(doc.title)
         if organization.department(doc.department) is None:
             problems.append(f"{doc.code}: departamento desconocido «{doc.department}»")
         if doc.visibility not in VISIBILITIES:

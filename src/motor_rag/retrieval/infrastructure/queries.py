@@ -34,7 +34,10 @@ def _rows(sql: str, params: Sequence[Any]) -> list[tuple[Any, ...]]:
 
 
 def _candidates(rows: list[tuple[Any, ...]]) -> list[Candidate]:
-    return [Candidate(chunk_id, document_id) for chunk_id, document_id in rows]
+    return [
+        Candidate(chunk_id, document_id, float(strength))
+        for chunk_id, document_id, strength in rows
+    ]
 
 
 class PostgresChunkIndex:
@@ -57,8 +60,10 @@ class PostgresChunkIndex:
         with connection.cursor() as cursor:
             cursor.execute("SET LOCAL hnsw.iterative_scan = strict_order")
             cursor.execute("SELECT set_config('hnsw.ef_search', %s, true)", [str(EF_SEARCH)])
+        # La distancia se calcula dos veces con la misma expresión: así el ORDER BY sigue
+        # usando el índice HNSW. Similitud = 1 - distancia coseno.
         sql = f"""
-            SELECT c.id, v.document_id
+            SELECT c.id, v.document_id, 1 - (e.embedding <=> %s::vector)
             FROM chunk_embedding e
             JOIN chunk c ON c.id = e.chunk_id
             JOIN document_version v ON v.id = c.version_id
@@ -67,26 +72,16 @@ class PostgresChunkIndex:
             ORDER BY e.embedding <=> %s::vector, c.id
             LIMIT %s
         """  # noqa: S608 (`allowed` lo arma el ORM, con parámetros)
-        return _candidates(_rows(sql, [found[0][0], *params, _vector(vector), limit]))
+        literal = _vector(vector)
+        return _candidates(_rows(sql, [literal, found[0][0], *params, literal, limit]))
 
     def lexical(
         self, read: ReadFilter, text: str, *, limit: int, department_ids: frozenset[UUID] | None
     ) -> list[Candidate]:
-        allowed, params = readable_versions_sql(read, department_ids)
         # Cualquier palabra sirve (OR): una pregunta completa casi nunca tiene todas sus
         # palabras en un mismo fragmento. ts_rank_cd premia los que tienen más y más juntas.
-        sql = f"""
-            SELECT c.id, v.document_id
-            FROM chunk c
-            JOIN document_version v ON v.id = c.version_id,
-                 CAST(replace(plainto_tsquery('es_motor_rag', %s)::text, ' & ', ' | ')
-                      AS tsquery) q
-            WHERE c.content_tsv @@ q
-              AND c.version_id IN ({allowed})
-            ORDER BY ts_rank_cd(c.content_tsv, q) DESC, c.id
-            LIMIT %s
-        """  # noqa: S608
-        return _candidates(_rows(sql, [text, *params, limit]))
+        # Con muchas coincidencias, la función prefiere las que tienen al menos dos (ADR 0019).
+        return self._matches("search_lexical", text, read, limit, department_ids)
 
     def codes(
         self,
@@ -98,19 +93,28 @@ class PostgresChunkIndex:
     ) -> list[Candidate]:
         if not patterns:
             return []
+        return self._matches("search_codes", list(patterns), read, limit, department_ids)
+
+    @staticmethod
+    def _matches(
+        function: str,
+        query: str | list[str],
+        read: ReadFilter,
+        limit: int,
+        department_ids: frozenset[UUID] | None,
+    ) -> list[Candidate]:
+        """Palabras y códigos usan sus índices dentro de una función de la base, que aplica
+        la regla de lectura a la persona de la transacción (ADR 0019). Aquí se vuelve a
+        filtrar con la regla de la aplicación: cada barrera detiene sola lo que no se lee."""
         allowed, params = readable_versions_sql(read, department_ids)
-        matches = " OR ".join(["c.content ~* %s"] * len(patterns))
-        hits = " + ".join(["(c.content ~* %s)::int"] * len(patterns))
+        departments = None if department_ids is None else list(department_ids)
         sql = f"""
-            SELECT c.id, v.document_id
-            FROM chunk c
-            JOIN document_version v ON v.id = c.version_id
-            WHERE c.version_id IN ({allowed})
-              AND ({matches})
-            ORDER BY {hits} DESC, c.id
-            LIMIT %s
-        """  # noqa: S608
-        return _candidates(_rows(sql, [*params, *patterns, *patterns, limit]))
+            SELECT h.chunk_id, h.document_id, h.strength
+            FROM {function}(%s, %s::uuid[], %s) h
+            WHERE h.version_id IN ({allowed})
+            ORDER BY h.strength DESC, h.chunk_id
+        """  # noqa: S608 (`function` es una de dos constantes; `allowed` lo arma el ORM)
+        return _candidates(_rows(sql, [query, departments, limit, *params]))
 
     def passages(self, read: ReadFilter, ranked: Sequence[Ranked]) -> list[Passage]:
         if not ranked:

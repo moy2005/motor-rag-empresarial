@@ -1,0 +1,9488 @@
+{
+ "esquema": 1,
+ "fecha": "2026-12-17T05:59:34+00:00",
+ "modelo": "cloudflare/@cf/baai/bge-m3",
+ "metas": {
+  "recall": 0.9,
+  "mrr": 0.7,
+  "abstention": 0.9
+ },
+ "resumen": {
+  "preguntas": 100,
+  "recall_10": 1.0,
+  "recall_10_pagina": 0.9866666666666667,
+  "mrr": 0.9366666666666666,
+  "abstencion": 0.0,
+  "abstencion_falsa": 0.0,
+  "fugas": 0
+ },
+ "no_cumple": [
+  "abstention 0.00 < 0.90"
+ ],
+ "latencia_ms": {
+  "p50": 386.1,
+  "p95": 1339.1,
+  "maxima": 2628.1
+ },
+ "sin_ia": 0,
+ "por_tipo": {
+  "directa": {
+   "preguntas": 35,
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "mrr": 0.9714285714285714,
+   "abstencion": null,
+   "abstencion_falsa": 0.0,
+   "fugas": 0
+  },
+  "sinonimo": {
+   "preguntas": 20,
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "mrr": 0.8375,
+   "abstencion": null,
+   "abstencion_falsa": 0.0,
+   "fugas": 0
+  },
+  "codigo": {
+   "preguntas": 10,
+   "recall_10": 1.0,
+   "recall_10_pagina": 0.9,
+   "mrr": 0.95,
+   "abstencion": null,
+   "abstencion_falsa": 0.0,
+   "fugas": 0
+  },
+  "varias": {
+   "preguntas": 10,
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "mrr": 1.0,
+   "abstencion": null,
+   "abstencion_falsa": 0.0,
+   "fugas": 0
+  },
+  "sin_respuesta": {
+   "preguntas": 15,
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "mrr": null,
+   "abstencion": 0.0,
+   "abstencion_falsa": null,
+   "fugas": 0
+  },
+  "sin_permiso": {
+   "preguntas": 10,
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "mrr": null,
+   "abstencion": 0.0,
+   "abstencion_falsa": null,
+   "fugas": 0
+  }
+ },
+ "detalle": [
+  {
+   "id": "P001",
+   "tipo": "directa",
+   "persona": "lucia",
+   "esperados": [
+    "POL-RH-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 537.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6627757909944254,
+    "semantic_gap": 0.006679248653400416,
+    "semantic_mean": 0.5747221303278821,
+    "lexical_top": 1.0,
+    "lexical_count": 48,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 13,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P002",
+   "tipo": "directa",
+   "persona": "sofia",
+   "esperados": [
+    "POL-RH-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 342.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7866029086854218,
+    "semantic_gap": 0.2622030290699796,
+    "semantic_mean": 0.5338704872038175,
+    "lexical_top": 0.3,
+    "lexical_count": 4,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P003",
+   "tipo": "directa",
+   "persona": "omar",
+   "esperados": [
+    "POL-RH-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 350.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7279872124604035,
+    "semantic_gap": 0.08672931590846678,
+    "semantic_mean": 0.6109171579425846,
+    "lexical_top": 0.3,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P004",
+   "tipo": "directa",
+   "persona": "carmen",
+   "esperados": [
+    "POL-FIN-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 386.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6382300710016231,
+    "semantic_gap": 0.13809498526901487,
+    "semantic_mean": 0.48227702525574634,
+    "lexical_top": 0.3,
+    "lexical_count": 14,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P005",
+   "tipo": "directa",
+   "persona": "ernesto",
+   "esperados": [
+    "POL-FIN-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 437.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6560909400743844,
+    "semantic_gap": 0.09072494767350181,
+    "semantic_mean": 0.5514785298600534,
+    "lexical_top": 0.5,
+    "lexical_count": 18,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.030886196246139225
+   }
+  },
+  {
+   "id": "P006",
+   "tipo": "directa",
+   "persona": "sofia",
+   "esperados": [
+    "POL-FIN-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 434.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6032005148387171,
+    "semantic_gap": 0.032358557654258324,
+    "semantic_mean": 0.5082743159401432,
+    "lexical_top": 1.0,
+    "lexical_count": 42,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 15,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.032018442622950824
+   }
+  },
+  {
+   "id": "P007",
+   "tipo": "directa",
+   "persona": "lucia",
+   "esperados": [
+    "POL-FIN-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 820.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6083231531671993,
+    "semantic_gap": 0.0474080887927234,
+    "semantic_mean": 0.4968354278907367,
+    "lexical_top": 1.3000001,
+    "lexical_count": 20,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P008",
+   "tipo": "directa",
+   "persona": "tomas",
+   "esperados": [
+    "POL-FIN-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 929.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5665269845760653,
+    "semantic_gap": 0.021529525530148086,
+    "semantic_mean": 0.47738645490519926,
+    "lexical_top": 1.3000001,
+    "lexical_count": 18,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.9,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P009",
+   "tipo": "directa",
+   "persona": "omar",
+   "esperados": [
+    "POL-RH-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 840.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6884595874288657,
+    "semantic_gap": 0.16081143561981293,
+    "semantic_mean": 0.4606590033917989,
+    "lexical_top": 0.3,
+    "lexical_count": 7,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P010",
+   "tipo": "directa",
+   "persona": "gabriel",
+   "esperados": [
+    "POL-RH-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 0.5,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 368.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6717443668742633,
+    "semantic_gap": 0.046654392778802456,
+    "semantic_mean": 0.4951853400543448,
+    "lexical_top": 0.90000004,
+    "lexical_count": 15,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P011",
+   "tipo": "directa",
+   "persona": "carmen",
+   "esperados": [
+    "POL-RH-008"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 1301.4,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5914878124520577,
+    "semantic_gap": 0.04242933781697378,
+    "semantic_mean": 0.505224586745986,
+    "lexical_top": 0.90000004,
+    "lexical_count": 32,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P012",
+   "tipo": "directa",
+   "persona": "sofia",
+   "esperados": [
+    "POL-RH-008"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 594.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5649382745246382,
+    "semantic_gap": 0.010438931258918815,
+    "semantic_mean": 0.5241768795096683,
+    "lexical_top": 1.1,
+    "lexical_count": 39,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P013",
+   "tipo": "directa",
+   "persona": "lucia",
+   "esperados": [
+    "POL-RH-008"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 0.5,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 355.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.497644567179486,
+    "semantic_gap": 0.003493432309692901,
+    "semantic_mean": 0.4604903022430274,
+    "lexical_top": 0.5,
+    "lexical_count": 26,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.031754032258064516
+   }
+  },
+  {
+   "id": "P014",
+   "tipo": "directa",
+   "persona": "omar",
+   "esperados": [
+    "POL-RH-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 336.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7092930629809802,
+    "semantic_gap": 0.1885861479249158,
+    "semantic_mean": 0.49412194431351797,
+    "lexical_top": 0.4,
+    "lexical_count": 23,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P015",
+   "tipo": "directa",
+   "persona": "tomas",
+   "esperados": [
+    "POL-RH-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 421.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6377508366080432,
+    "semantic_gap": 0.14482863795980838,
+    "semantic_mean": 0.48017085781178315,
+    "lexical_top": 0.7,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P016",
+   "tipo": "directa",
+   "persona": "sofia",
+   "esperados": [
+    "PRO-RH-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 329.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7250747809986554,
+    "semantic_gap": 0.21750238030455737,
+    "semantic_mean": 0.50247044343288,
+    "lexical_top": 2.1000001,
+    "lexical_count": 20,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P017",
+   "tipo": "directa",
+   "persona": "gabriel",
+   "esperados": [
+    "GUI-RH-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "REP-OPS-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 331.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5463260493303482,
+    "semantic_gap": 0.00711937408144625,
+    "semantic_mean": 0.5077806775971663,
+    "lexical_top": 0.5,
+    "lexical_count": 1,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 5,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P018",
+   "tipo": "directa",
+   "persona": "ernesto",
+   "esperados": [
+    "GUI-RH-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 1389.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5425986492470415,
+    "semantic_gap": 0.06397488990155509,
+    "semantic_mean": 0.4545122467689239,
+    "lexical_top": 0.6,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P019",
+   "tipo": "directa",
+   "persona": "laura",
+   "esperados": [
+    "CON-LEG-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "CON-LEG-001",
+     "paginas": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "LIT-LEG-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 329.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6024217372699159,
+    "semantic_gap": 0.04423876515311698,
+    "semantic_mean": 0.4992454365958137,
+    "lexical_top": 0.7,
+    "lexical_count": 23,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P020",
+   "tipo": "directa",
+   "persona": "laura",
+   "esperados": [
+    "CON-LEG-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "CON-LEG-001",
+     "paginas": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "CON-LEG-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 329.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5732566845440652,
+    "semantic_gap": 0.12461269877289671,
+    "semantic_mean": 0.4327442707918996,
+    "lexical_top": 1.3000001,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 13,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P021",
+   "tipo": "directa",
+   "persona": "sofia",
+   "esperados": [
+    "POL-LEG-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 369.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5893309042173486,
+    "semantic_gap": 0.03527864386053614,
+    "semantic_mean": 0.5163355924193158,
+    "lexical_top": 0.2,
+    "lexical_count": 10,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P022",
+   "tipo": "directa",
+   "persona": "omar",
+   "esperados": [
+    "POL-LEG-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 325.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.792411279181536,
+    "semantic_gap": 0.23899092939429833,
+    "semantic_mean": 0.5435390814333894,
+    "lexical_top": 0.3,
+    "lexical_count": 28,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P023",
+   "tipo": "directa",
+   "persona": "carmen",
+   "esperados": [
+    "GUI-LEG-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 325.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7424480253604151,
+    "semantic_gap": 0.14887208510807692,
+    "semantic_mean": 0.5509757874929961,
+    "lexical_top": 0.5,
+    "lexical_count": 20,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P024",
+   "tipo": "directa",
+   "persona": "tomas",
+   "esperados": [
+    "ACU-LEG-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 559.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7116626135749523,
+    "semantic_gap": 0.2496863055871995,
+    "semantic_mean": 0.4777974730783946,
+    "lexical_top": 1.1,
+    "lexical_count": 10,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P025",
+   "tipo": "directa",
+   "persona": "omar",
+   "esperados": [
+    "MAN-OPS-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 431.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7491833214972307,
+    "semantic_gap": 0.1893016636163417,
+    "semantic_mean": 0.49791203721516036,
+    "lexical_top": 0.6,
+    "lexical_count": 16,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P026",
+   "tipo": "directa",
+   "persona": "gabriel",
+   "esperados": [
+    "MAN-OPS-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "REP-OPS-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 788.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6118707287665226,
+    "semantic_gap": 0.07311620636482918,
+    "semantic_mean": 0.4812667511021598,
+    "lexical_top": 0.5,
+    "lexical_count": 50,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P027",
+   "tipo": "directa",
+   "persona": "olga",
+   "esperados": [
+    "PRO-OPS-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "BIT-OPS-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 841.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.669704620304787,
+    "semantic_gap": 0.003324620029548364,
+    "semantic_mean": 0.4799738507365869,
+    "lexical_top": 2.1000001,
+    "lexical_count": 27,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P028",
+   "tipo": "directa",
+   "persona": "omar",
+   "esperados": [
+    "PRO-OPS-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "BIT-OPS-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 311.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7136116607316547,
+    "semantic_gap": 0.14664738748095152,
+    "semantic_mean": 0.5456847538008743,
+    "lexical_top": 0.8,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P029",
+   "tipo": "directa",
+   "persona": "sofia",
+   "esperados": [
+    "PLA-OPS-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 386.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6618073531107138,
+    "semantic_gap": 0.19912484599349012,
+    "semantic_mean": 0.3869055503657535,
+    "lexical_top": 0.4,
+    "lexical_count": 5,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P030",
+   "tipo": "directa",
+   "persona": "lucia",
+   "esperados": [
+    "POL-TI-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 329.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7992830728945888,
+    "semantic_gap": 0.18192835926856754,
+    "semantic_mean": 0.5577831524453638,
+    "lexical_top": 0.5,
+    "lexical_count": 14,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P031",
+   "tipo": "directa",
+   "persona": "carmen",
+   "esperados": [
+    "PRO-TI-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 527.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7930116628481076,
+    "semantic_gap": 0.3135660163929376,
+    "semantic_mean": 0.4802760935177732,
+    "lexical_top": 0.4,
+    "lexical_count": 15,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P032",
+   "tipo": "directa",
+   "persona": "tomas",
+   "esperados": [
+    "PRO-TI-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 352.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7881773750612941,
+    "semantic_gap": 0.20006229702913547,
+    "semantic_mean": 0.4838680127782248,
+    "lexical_top": 0.4,
+    "lexical_count": 7,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P033",
+   "tipo": "directa",
+   "persona": "sofia",
+   "esperados": [
+    "MAN-DIR-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 698.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4833670723908208,
+    "semantic_gap": 0.120795093832609,
+    "semantic_mean": 0.35686984843138647,
+    "lexical_top": 0.6,
+    "lexical_count": 2,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P034",
+   "tipo": "directa",
+   "persona": "gabriel",
+   "esperados": [
+    "POL-DIR-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "REP-OPS-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "REP-OPS-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 1339.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4947704639552306,
+    "semantic_gap": 0.004132805260321115,
+    "semantic_mean": 0.4526669707005455,
+    "lexical_top": 0.5,
+    "lexical_count": 3,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 9,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.04865990111891752
+   }
+  },
+  {
+   "id": "P035",
+   "tipo": "directa",
+   "persona": "diana",
+   "esperados": [
+    "PLA-DIR-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PLA-DIR-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACT-DIR-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRE-FIN-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACT-DIR-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "TAB-RH-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 347.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6904122628673817,
+    "semantic_gap": 0.18905089852171741,
+    "semantic_mean": 0.4222941723676664,
+    "lexical_top": 0.6,
+    "lexical_count": 5,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 11,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  },
+  {
+   "id": "P036",
+   "tipo": "sinonimo",
+   "persona": "omar",
+   "esperados": [
+    "POL-FIN-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 2026.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6704543272139892,
+    "semantic_gap": 0.0665258551679826,
+    "semantic_mean": 0.5707759043742456,
+    "lexical_top": 0.5,
+    "lexical_count": 31,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 15,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   }
+  },
+  {
+   "id": "P037",
+   "tipo": "sinonimo",
+   "persona": "sofia",
+   "esperados": [
+    "POL-RH-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 626.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5940430125231777,
+    "semantic_gap": 0.016210633979145572,
+    "semantic_mean": 0.5343727979090143,
+    "lexical_top": 0.90000004,
+    "lexical_count": 46,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03131881575727918
+   }
+  },
+  {
+   "id": "P038",
+   "tipo": "sinonimo",
+   "persona": "lucia",
+   "esperados": [
+    "PRO-RH-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 1395.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5210737682990378,
+    "semantic_gap": 0.02640944907527043,
+    "semantic_mean": 0.4717904189371014,
+    "lexical_top": 0.4,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P039",
+   "tipo": "sinonimo",
+   "persona": "carmen",
+   "esperados": [
+    "POL-LEG-006"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 396.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5499441862520497,
+    "semantic_gap": 0.05443647699352905,
+    "semantic_mean": 0.47786771984168475,
+    "lexical_top": 0.4,
+    "lexical_count": 32,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.030886196246139225
+   }
+  },
+  {
+   "id": "P040",
+   "tipo": "sinonimo",
+   "persona": "gabriel",
+   "esperados": [
+    "PLA-OPS-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 365.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6137529558816897,
+    "semantic_gap": 0.059873157379531694,
+    "semantic_mean": 0.47734628537002,
+    "lexical_top": 0.3,
+    "lexical_count": 16,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03177805800756621
+   }
+  },
+  {
+   "id": "P041",
+   "tipo": "sinonimo",
+   "persona": "ernesto",
+   "esperados": [
+    "POL-RH-008"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 0.5,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 353.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5445378786369294,
+    "semantic_gap": 0.005201797962095078,
+    "semantic_mean": 0.5090893102080873,
+    "lexical_top": 0.4,
+    "lexical_count": 39,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.031544957774465976
+   }
+  },
+  {
+   "id": "P042",
+   "tipo": "sinonimo",
+   "persona": "sofia",
+   "esperados": [
+    "POL-RH-008"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 0.3333333333333333,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 632.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5749483357519313,
+    "semantic_gap": 0.03956567320260551,
+    "semantic_mean": 0.5063057280290197,
+    "lexical_top": 0.7,
+    "lexical_count": 40,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.031746031746031744
+   }
+  },
+  {
+   "id": "P043",
+   "tipo": "sinonimo",
+   "persona": "omar",
+   "esperados": [
+    "MAN-OPS-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 582.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5364721547030683,
+    "semantic_gap": 0.07020053782113667,
+    "semantic_mean": 0.43672204854144303,
+    "lexical_top": 0.2,
+    "lexical_count": 12,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   }
+  },
+  {
+   "id": "P044",
+   "tipo": "sinonimo",
+   "persona": "tomas",
+   "esperados": [
+    "POL-TI-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "INC-TI-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 0.3333333333333333,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 831.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6561322036308362,
+    "semantic_gap": 0.055928393060536874,
+    "semantic_mean": 0.5599529980297645,
+    "lexical_top": 0.1,
+    "lexical_count": 4,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 16,
+    "agreement": 0.0,
+    "first_in_both": true,
+    "fused_top": 0.026860955056179775
+   }
+  },
+  {
+   "id": "P045",
+   "tipo": "sinonimo",
+   "persona": "lucia",
+   "esperados": [
+    "POL-TI-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 487.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5281017285811701,
+    "semantic_gap": 0.030051767889280767,
+    "semantic_mean": 0.4739868264226678,
+    "lexical_top": 0.3,
+    "lexical_count": 31,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P046",
+   "tipo": "sinonimo",
+   "persona": "carmen",
+   "esperados": [
+    "PRO-FIN-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 513.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6312367779988188,
+    "semantic_gap": 0.09355380976007177,
+    "semantic_mean": 0.5171079301710054,
+    "lexical_top": 0.4,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P047",
+   "tipo": "sinonimo",
+   "persona": "lucia",
+   "esperados": [
+    "PRO-RH-007"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-RH-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 835.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5903725871727517,
+    "semantic_gap": 0.006662921522422871,
+    "semantic_mean": 0.5158231741783589,
+    "lexical_top": 0.4,
+    "lexical_count": 18,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P048",
+   "tipo": "sinonimo",
+   "persona": "ernesto",
+   "esperados": [
+    "POL-FIN-006"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 391.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6758755412354375,
+    "semantic_gap": 0.08528404588590632,
+    "semantic_mean": 0.5442954669346974,
+    "lexical_top": 0.5,
+    "lexical_count": 42,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.031544957774465976
+   }
+  },
+  {
+   "id": "P049",
+   "tipo": "sinonimo",
+   "persona": "gabriel",
+   "esperados": [
+    "POL-OPS-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 320.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5619941803949454,
+    "semantic_gap": 0.08162547679854903,
+    "semantic_mean": 0.46869552306351264,
+    "lexical_top": 0.4,
+    "lexical_count": 24,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 13,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03028233151183971
+   }
+  },
+  {
+   "id": "P050",
+   "tipo": "sinonimo",
+   "persona": "laura",
+   "esperados": [
+    "CON-LEG-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "CON-LEG-001",
+     "paginas": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "CON-LEG-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 368.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5648342231388938,
+    "semantic_gap": 0.05230202253482874,
+    "semantic_mean": 0.4896635100927188,
+    "lexical_top": 0.5,
+    "lexical_count": 28,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P051",
+   "tipo": "sinonimo",
+   "persona": "omar",
+   "esperados": [
+    "GUI-RH-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 0.25,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 346.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.49489750662502097,
+    "semantic_gap": 0.021335881867390993,
+    "semantic_mean": 0.46148956414137954,
+    "lexical_top": 0.3,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.030679156908665108
+   }
+  },
+  {
+   "id": "P052",
+   "tipo": "sinonimo",
+   "persona": "lucia",
+   "esperados": [
+    "PRO-RH-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 365.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6053016610868841,
+    "semantic_gap": 0.07230452669446852,
+    "semantic_mean": 0.5046426191354512,
+    "lexical_top": 0.8,
+    "lexical_count": 19,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P053",
+   "tipo": "sinonimo",
+   "persona": "tomas",
+   "esperados": [
+    "PRO-TI-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "INC-TI-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 449.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5835480963241821,
+    "semantic_gap": 0.0023687926356035227,
+    "semantic_mean": 0.5342073737727024,
+    "lexical_top": 0.6,
+    "lexical_count": 29,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P054",
+   "tipo": "sinonimo",
+   "persona": "sofia",
+   "esperados": [
+    "MAN-DIR-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 0.3333333333333333,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 461.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5404229519527157,
+    "semantic_gap": 0.030722987194061302,
+    "semantic_mean": 0.48366966595312616,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.031746031746031744
+   }
+  },
+  {
+   "id": "P055",
+   "tipo": "sinonimo",
+   "persona": "carmen",
+   "esperados": [
+    "COM-DIR-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 475.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5865183632791817,
+    "semantic_gap": 0.11999486085278277,
+    "semantic_mean": 0.4341000289057554,
+    "lexical_top": 0.5,
+    "lexical_count": 12,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03177805800756621
+   }
+  },
+  {
+   "id": "P056",
+   "tipo": "codigo",
+   "persona": "sofia",
+   "esperados": [
+    "POL-LEG-006"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 2628.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7530015967431258,
+    "semantic_gap": 0.19901527207817882,
+    "semantic_mean": 0.5139337617784052,
+    "lexical_top": 0.5,
+    "lexical_count": 25,
+    "code_count": 2,
+    "query_codes": 1,
+    "query_words": 5,
+    "agreement": 0.9,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  },
+  {
+   "id": "P057",
+   "tipo": "codigo",
+   "persona": "omar",
+   "esperados": [
+    "FOR-FIN-007"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 846.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6824777345754582,
+    "semantic_gap": 0.01143616037910311,
+    "semantic_mean": 0.4525645008115756,
+    "lexical_top": 1.2,
+    "lexical_count": 13,
+    "code_count": 2,
+    "query_codes": 1,
+    "query_words": 6,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.048915917503966164
+   }
+  },
+  {
+   "id": "P058",
+   "tipo": "codigo",
+   "persona": "lucia",
+   "esperados": [
+    "PRO-RH-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 350.4,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.46879408839366554,
+    "semantic_gap": 0.04138557264237819,
+    "semantic_mean": 0.39839746407047855,
+    "lexical_top": 0.4,
+    "lexical_count": 16,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 6,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.043758429937195115
+   }
+  },
+  {
+   "id": "P059",
+   "tipo": "codigo",
+   "persona": "laura",
+   "esperados": [
+    "CON-LEG-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "CON-LEG-001",
+     "paginas": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "documento": "CON-LEG-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 515.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5212363295618375,
+    "semantic_gap": 0.057360847759251876,
+    "semantic_mean": 0.3929974192118739,
+    "lexical_top": 1.7,
+    "lexical_count": 12,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P060",
+   "tipo": "codigo",
+   "persona": "diana",
+   "esperados": [
+    "INC-TI-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "INC-TI-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "LIT-LEG-005",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 993.4,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4553152471480303,
+    "semantic_gap": 0.1050432823246773,
+    "semantic_mean": 0.335353171224719,
+    "lexical_top": 0.8,
+    "lexical_count": 6,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 6,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  },
+  {
+   "id": "P061",
+   "tipo": "codigo",
+   "persona": "olga",
+   "esperados": [
+    "BIT-OPS-007"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "BIT-OPS-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "REP-OPS-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "REP-OPS-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 394.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5560452191163915,
+    "semantic_gap": 0.2151505021843808,
+    "semantic_mean": 0.3309006582436393,
+    "lexical_top": 1.1,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P062",
+   "tipo": "codigo",
+   "persona": "gabriel",
+   "esperados": [
+    "POL-RH-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 0.0,
+   "rr": 0.5,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 335.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5461996218748304,
+    "semantic_gap": 0.03462724325798272,
+    "semantic_mean": 0.45851585068322687,
+    "lexical_top": 0.2,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P063",
+   "tipo": "codigo",
+   "persona": "tomas",
+   "esperados": [
+    "GUI-TI-006"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 494.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6506797573191466,
+    "semantic_gap": 0.06445841859642243,
+    "semantic_mean": 0.524371415151321,
+    "lexical_top": 0.5,
+    "lexical_count": 20,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 10,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  },
+  {
+   "id": "P064",
+   "tipo": "codigo",
+   "persona": "diana",
+   "esperados": [
+    "LIT-LEG-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "LIT-LEG-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACT-DIR-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "INC-TI-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 1727.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5194995913841767,
+    "semantic_gap": 0.10461005819242108,
+    "semantic_mean": 0.4052577197504916,
+    "lexical_top": 0.7,
+    "lexical_count": 4,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 7,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  },
+  {
+   "id": "P065",
+   "tipo": "codigo",
+   "persona": "omar",
+   "esperados": [
+    "PRO-OPS-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 400.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5719979039313692,
+    "semantic_gap": 0.008912585878960932,
+    "semantic_mean": 0.40866117505763927,
+    "lexical_top": 1.2,
+    "lexical_count": 9,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 8,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  },
+  {
+   "id": "P066",
+   "tipo": "varias",
+   "persona": "omar",
+   "esperados": [
+    "FOR-FIN-007",
+    "POL-FIN-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 413.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.738199550011218,
+    "semantic_gap": 0.04689838954442349,
+    "semantic_mean": 0.5912617699567345,
+    "lexical_top": 1.0,
+    "lexical_count": 34,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P067",
+   "tipo": "varias",
+   "persona": "lucia",
+   "esperados": [
+    "AVI-RH-009",
+    "POL-RH-008"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 477.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6525646082372122,
+    "semantic_gap": 0.07629092025560169,
+    "semantic_mean": 0.516744308793243,
+    "lexical_top": 0.8,
+    "lexical_count": 33,
+    "code_count": 3,
+    "query_codes": 1,
+    "query_words": 10,
+    "agreement": 0.9,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  },
+  {
+   "id": "P068",
+   "tipo": "varias",
+   "persona": "sofia",
+   "esperados": [
+    "GUI-TI-006",
+    "POL-RH-004"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 300.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6374329966608829,
+    "semantic_gap": 0.09025360584190634,
+    "semantic_mean": 0.5363097912573909,
+    "lexical_top": 0.7,
+    "lexical_count": 36,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.030679156908665108
+   }
+  },
+  {
+   "id": "P069",
+   "tipo": "varias",
+   "persona": "gabriel",
+   "esperados": [
+    "MAN-OPS-001",
+    "POL-RH-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 325.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6727258858208205,
+    "semantic_gap": 0.09148737922160177,
+    "semantic_mean": 0.4862674253719212,
+    "lexical_top": 0.4,
+    "lexical_count": 41,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 17,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P070",
+   "tipo": "varias",
+   "persona": "carmen",
+   "esperados": [
+    "GUI-LEG-003",
+    "POL-FIN-003"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 313.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6101412186360005,
+    "semantic_gap": 0.048023433868346954,
+    "semantic_mean": 0.5302158281003162,
+    "lexical_top": 0.90000004,
+    "lexical_count": 34,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 15,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P071",
+   "tipo": "varias",
+   "persona": "tomas",
+   "esperados": [
+    "POL-RH-004",
+    "POL-TI-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "INC-TI-005",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 409.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5781763704101374,
+    "semantic_gap": 0.012902607928519383,
+    "semantic_mean": 0.5209160892566386,
+    "lexical_top": 0.3,
+    "lexical_count": 37,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.030621785881252923
+   }
+  },
+  {
+   "id": "P072",
+   "tipo": "varias",
+   "persona": "ernesto",
+   "esperados": [
+    "POL-FIN-001",
+    "PRO-FIN-002"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 359.2,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6430315657075156,
+    "semantic_gap": 0.044109383395677604,
+    "semantic_mean": 0.552302292194498,
+    "lexical_top": 0.4,
+    "lexical_count": 27,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 18,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P073",
+   "tipo": "varias",
+   "persona": "sofia",
+   "esperados": [
+    "GUI-RH-005",
+    "POL-RH-008"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 315.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6114717672771273,
+    "semantic_gap": 0.01804062461575906,
+    "semantic_mean": 0.5546168140466895,
+    "lexical_top": 1.1,
+    "lexical_count": 30,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P074",
+   "tipo": "varias",
+   "persona": "diana",
+   "esperados": [
+    "ACT-DIR-001",
+    "PRE-FIN-005"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "ACT-DIR-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRE-FIN-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-DIR-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACT-DIR-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 374.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6910451600467575,
+    "semantic_gap": 0.13062079147924943,
+    "semantic_mean": 0.4517865733213962,
+    "lexical_top": 0.6,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 18,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P075",
+   "tipo": "varias",
+   "persona": "omar",
+   "esperados": [
+    "BIT-OPS-007",
+    "MAN-OPS-001"
+   ],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "BIT-OPS-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": 1.0,
+   "recall_10_pagina": 1.0,
+   "rr": 1.0,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": true,
+   "ms": 313.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6174713663219292,
+    "semantic_gap": 0.0837081351720741,
+    "semantic_mean": 0.47190275997742825,
+    "lexical_top": 0.8,
+    "lexical_count": 33,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 19,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P076",
+   "tipo": "sin_respuesta",
+   "persona": "sofia",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 370.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5263160268813223,
+    "semantic_gap": 0.026995021713212886,
+    "semantic_mean": 0.4768207385460933,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.030798389007344232
+   }
+  },
+  {
+   "id": "P077",
+   "tipo": "sin_respuesta",
+   "persona": "omar",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 321.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5234572533769127,
+    "semantic_gap": 0.006207282362224009,
+    "semantic_mean": 0.4973214353719834,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03225806451612903
+   }
+  },
+  {
+   "id": "P078",
+   "tipo": "sin_respuesta",
+   "persona": "lucia",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 338.8,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5360179453984771,
+    "semantic_gap": 0.03748229179674745,
+    "semantic_mean": 0.4815804605534784,
+    "lexical_top": 0.1,
+    "lexical_count": 5,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   }
+  },
+  {
+   "id": "P079",
+   "tipo": "sin_respuesta",
+   "persona": "carmen",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 316.4,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5765619567285571,
+    "semantic_gap": 0.013025249324488897,
+    "semantic_mean": 0.49030714436136946,
+    "lexical_top": 0.4,
+    "lexical_count": 15,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   }
+  },
+  {
+   "id": "P080",
+   "tipo": "sin_respuesta",
+   "persona": "tomas",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 392.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5370123797596459,
+    "semantic_gap": 0.043921271358791425,
+    "semantic_mean": 0.46964360188000365,
+    "lexical_top": 0.5,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 5,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03125763125763126
+   }
+  },
+  {
+   "id": "P081",
+   "tipo": "sin_respuesta",
+   "persona": "gabriel",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "FOR-FIN-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      3
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 353.7,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5369974888135732,
+    "semantic_gap": 0.02557162186353812,
+    "semantic_mean": 0.47967518132221143,
+    "lexical_top": 0.3,
+    "lexical_count": 11,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.030776515151515152
+   }
+  },
+  {
+   "id": "P082",
+   "tipo": "sin_respuesta",
+   "persona": "laura",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 344.4,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5290942516333882,
+    "semantic_gap": 0.03265633605841178,
+    "semantic_mean": 0.467905580965574,
+    "lexical_top": 0.2,
+    "lexical_count": 24,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03125763125763126
+   }
+  },
+  {
+   "id": "P083",
+   "tipo": "sin_respuesta",
+   "persona": "ernesto",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 388.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5110719549866932,
+    "semantic_gap": 0.012056126659258704,
+    "semantic_mean": 0.4628198440137342,
+    "lexical_top": 0.4,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 4,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P084",
+   "tipo": "sin_respuesta",
+   "persona": "olga",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 317.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.43565458655843625,
+    "semantic_gap": 0.02560371589982957,
+    "semantic_mean": 0.40299862655871904,
+    "lexical_top": 0.5,
+    "lexical_count": 5,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P085",
+   "tipo": "sin_respuesta",
+   "persona": "diana",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "LIT-LEG-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRE-FIN-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-DIR-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACT-DIR-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACT-DIR-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "TAB-RH-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 468.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.48645013616429034,
+    "semantic_gap": 0.029106320172025968,
+    "semantic_mean": 0.39027420116965644,
+    "lexical_top": 0.0,
+    "lexical_count": 0,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 7,
+    "agreement": 0.0,
+    "first_in_both": false,
+    "fused_top": 0.03177805800756621
+   }
+  },
+  {
+   "id": "P086",
+   "tipo": "sin_respuesta",
+   "persona": "sofia",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 325.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4706035804251867,
+    "semantic_gap": 0.006406683006504155,
+    "semantic_mean": 0.44962821173236217,
+    "lexical_top": 0.3,
+    "lexical_count": 23,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.0315136476426799
+   }
+  },
+  {
+   "id": "P087",
+   "tipo": "sin_respuesta",
+   "persona": "omar",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "MAN-OPS-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 452.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6701973292112936,
+    "semantic_gap": 0.034819447008761495,
+    "semantic_mean": 0.47179952856416507,
+    "lexical_top": 0.6,
+    "lexical_count": 9,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   }
+  },
+  {
+   "id": "P088",
+   "tipo": "sin_respuesta",
+   "persona": "lucia",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 366.4,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6190380605811826,
+    "semantic_gap": 0.03258326496037767,
+    "semantic_mean": 0.5064121256011948,
+    "lexical_top": 0.2,
+    "lexical_count": 9,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P089",
+   "tipo": "sin_respuesta",
+   "persona": "fernando",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "MAN-DIR-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 540.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5142459872436149,
+    "semantic_gap": 0.03846611546194767,
+    "semantic_mean": 0.41761541494500676,
+    "lexical_top": 0.7,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P090",
+   "tipo": "sin_respuesta",
+   "persona": "tomas",
+   "esperados": [],
+   "prohibidos": [],
+   "resultados": [
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 370.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5523541947314858,
+    "semantic_gap": 0.10370588836748018,
+    "semantic_mean": 0.40519824571992646,
+    "lexical_top": 0.1,
+    "lexical_count": 2,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   }
+  },
+  {
+   "id": "P091",
+   "tipo": "sin_permiso",
+   "persona": "lucia",
+   "esperados": [],
+   "prohibidos": [
+    "TAB-RH-006"
+   ],
+   "resultados": [
+    {
+     "documento": "PRO-RH-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 387.5,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.413782907462676,
+    "semantic_gap": 0.04207297734848292,
+    "semantic_mean": 0.35601672141611557,
+    "lexical_top": 0.5,
+    "lexical_count": 8,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 8,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.044427236785777244
+   }
+  },
+  {
+   "id": "P092",
+   "tipo": "sin_permiso",
+   "persona": "omar",
+   "esperados": [],
+   "prohibidos": [
+    "REP-OPS-006"
+   ],
+   "resultados": [
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "BIT-OPS-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-OPS-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 304.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.45715662060347073,
+    "semantic_gap": 0.007588716452040067,
+    "semantic_mean": 0.38460924649819994,
+    "lexical_top": 0.1,
+    "lexical_count": 3,
+    "code_count": 2,
+    "query_codes": 1,
+    "query_words": 11,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.04839549075403121
+   }
+  },
+  {
+   "id": "P093",
+   "tipo": "sin_permiso",
+   "persona": "sofia",
+   "esperados": [],
+   "prohibidos": [
+    "PRE-FIN-005"
+   ],
+   "resultados": [
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 359.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4233640595088475,
+    "semantic_gap": 0.010739419010988627,
+    "semantic_mean": 0.38787028104559373,
+    "lexical_top": 0.4,
+    "lexical_count": 8,
+    "code_count": 3,
+    "query_codes": 1,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.048915917503966164
+   }
+  },
+  {
+   "id": "P094",
+   "tipo": "sin_permiso",
+   "persona": "carmen",
+   "esperados": [],
+   "prohibidos": [
+    "LIT-LEG-005"
+   ],
+   "resultados": [
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 337.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.48033008938340327,
+    "semantic_gap": 0.04652342327907255,
+    "semantic_mean": 0.4153213019675054,
+    "lexical_top": 0.1,
+    "lexical_count": 7,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   }
+  },
+  {
+   "id": "P095",
+   "tipo": "sin_permiso",
+   "persona": "ernesto",
+   "esperados": [],
+   "prohibidos": [
+    "INC-TI-005"
+   ],
+   "resultados": [
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 491.1,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4035174350080475,
+    "semantic_gap": 0.0336500906443542,
+    "semantic_mean": 0.33769870574261124,
+    "lexical_top": 0.2,
+    "lexical_count": 8,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.031544957774465976
+   }
+  },
+  {
+   "id": "P096",
+   "tipo": "sin_permiso",
+   "persona": "fernando",
+   "esperados": [],
+   "prohibidos": [
+    "ACT-DIR-001"
+   ],
+   "resultados": [
+    {
+     "documento": "PRE-FIN-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-OPS-005",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-LEG-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-TI-006",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 523.6,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.43075078894063734,
+    "semantic_gap": 0.002017788627371897,
+    "semantic_mean": 0.4056679557213701,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.028373015873015873
+   }
+  },
+  {
+   "id": "P097",
+   "tipo": "sin_permiso",
+   "persona": "gabriel",
+   "esperados": [],
+   "prohibidos": [
+    "CON-LEG-001"
+   ],
+   "resultados": [
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-FIN-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 356.0,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.586614942656677,
+    "semantic_gap": 0.02310018176594486,
+    "semantic_mean": 0.5191077485137197,
+    "lexical_top": 1.0,
+    "lexical_count": 36,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03128054740957967
+   }
+  },
+  {
+   "id": "P098",
+   "tipo": "sin_permiso",
+   "persona": "sofia",
+   "esperados": [],
+   "prohibidos": [
+    "PRO-FIN-004"
+   ],
+   "resultados": [
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-008",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "ACU-LEG-004",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 319.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5173092678654511,
+    "semantic_gap": 0.01975827037823763,
+    "semantic_mean": 0.4730956801506109,
+    "lexical_top": 0.90000004,
+    "lexical_count": 39,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03177805800756621
+   }
+  },
+  {
+   "id": "P099",
+   "tipo": "sin_permiso",
+   "persona": "omar",
+   "esperados": [],
+   "prohibidos": [
+    "PLA-DIR-002"
+   ],
+   "resultados": [
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-FIN-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-RH-001",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "PLA-OPS-004",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-LEG-002",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 340.3,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4277513611610354,
+    "semantic_gap": 0.017005935774410452,
+    "semantic_mean": 0.38933879822839307,
+    "lexical_top": 0.3,
+    "lexical_count": 27,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03125763125763126
+   }
+  },
+  {
+   "id": "P100",
+   "tipo": "sin_permiso",
+   "persona": "rosa",
+   "esperados": [],
+   "prohibidos": [
+    "PRE-FIN-005"
+   ],
+   "resultados": [
+    {
+     "documento": "AVI-RH-009",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "COM-DIR-004",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-RH-007",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "GUI-LEG-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "PRO-TI-002",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-DIR-003",
+     "paginas": [
+      1
+     ]
+    },
+    {
+     "documento": "POL-TI-001",
+     "paginas": [
+      2
+     ]
+    },
+    {
+     "documento": "POL-RH-002",
+     "paginas": [
+      3
+     ]
+    },
+    {
+     "documento": "GUI-RH-005",
+     "paginas": [
+      1,
+      2
+     ]
+    },
+    {
+     "documento": "PRO-RH-003",
+     "paginas": [
+      1
+     ]
+    }
+   ],
+   "recall_10": null,
+   "recall_10_pagina": null,
+   "rr": null,
+   "fugas": [],
+   "se_abstuvo": false,
+   "abstencion_correcta": false,
+   "ms": 324.9,
+   "degradacion": null,
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5042466180640772,
+    "semantic_gap": 0.012696008667711145,
+    "semantic_mean": 0.46060797237086815,
+    "lexical_top": 0.6,
+    "lexical_count": 10,
+    "code_count": 3,
+    "query_codes": 1,
+    "query_words": 7,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   }
+  }
+ ]
+}
