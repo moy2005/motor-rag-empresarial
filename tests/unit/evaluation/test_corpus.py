@@ -99,6 +99,13 @@ class TestCheck:
             "P016: PRO-RH-003 es Word; no lleva página"
         ]
 
+    def test_repeated_titles(self, corpus: Corpus) -> None:
+        first, second, *_ = corpus.documents
+        twin = dataclasses.replace(second, title=first.title)
+        assert check(corpus.organization, [first, twin], []) == [
+            f"{twin.code}: título repetido «{first.title}»"
+        ]
+
     def test_repeated_ids(self, corpus: Corpus) -> None:
         first = question(corpus, "P001")
         assert check(corpus.organization, corpus.documents, [first, first]) == ["P001: id repetido"]

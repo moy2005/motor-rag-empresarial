@@ -10,6 +10,14 @@ from motor_rag.retrieval.domain.fusion import Candidate, Ranked
 from motor_rag.retrieval.domain.results import Passage
 
 
+class VectorMemory(Protocol):
+    """Vectores de preguntas ya hechas, para no volver a pedirlos a la IA (ADR 0019)."""
+
+    def recall(self, key: str) -> list[float] | None: ...
+
+    def keep(self, key: str, vector: list[float]) -> None: ...
+
+
 class ChunkIndex(Protocol):
     """Consultas sobre los fragmentos. Todas reciben el alcance y lo aplican en el SQL;
     RLS lo vuelve a aplicar (ADR 0010)."""

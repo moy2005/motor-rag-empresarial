@@ -12,6 +12,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Búsqueda híbrida autorizada, sin LLM (ADR 0018): por significado con bge-m3, por palabras en español sin acentos y por código exacto (`INC-2041`, `FIN07`), fusionadas con RRF y con como mucho dos fragmentos por documento. Cada consulta filtra por lo que la persona puede leer y RLS lo vuelve a filtrar.
 - Si la IA no responde o se agota su cuota, la búsqueda sigue por palabras y por código, y avisa la causa.
 - Pantalla «Buscar» (`/buscar/`), ahora la página de inicio: pasajes de los documentos que la persona puede leer, con título, páginas, sección, departamento y un extracto alrededor de lo buscado. Filtro por departamento y «Mostrar más resultados». Funciona sin JavaScript; con HTMX solo cambia la lista. Si la IA no está disponible, avisa que los resultados son solo por palabras.
+- Comando `evaluar`: corre las 100 preguntas de referencia con la búsqueda real y guarda un reporte en JSON y en texto: Recall@10, MRR, abstención, fugas y tiempos, por tipo de pregunta. Guarda también las señales de cada búsqueda, para entrenar después el detector de «no hay respuesta». Solo en desarrollo, nunca en CI.
+- Memoria de vectores de pregunta por persona (24 h): repetir una búsqueda no gasta cuota de la IA. Guarda un hash, nunca el texto.
+- Base de carga con 100,000 fragmentos y comando `medir_busqueda` (`docs/operacion/carga.md`).
+
+### Cambiado
+
+- La búsqueda es unas 40 veces más rápida con 100,000 fragmentos: p95 de 336 ms, antes 18 s (ADR 0019). Las políticas de RLS calculan los permisos una vez por consulta, no por fila, con la misma regla; sin JIT mientras se actúa como una persona; y la búsqueda por palabras y por código usa sus índices.
+- Con muchas coincidencias, la búsqueda por palabras prefiere los fragmentos que tienen al menos dos palabras de la pregunta.
+- Rol nuevo `motor_search` en PostgreSQL, sin inicio de sesión. Si tu volumen es anterior, ver `docs/operacion/arranque.md`.
 
 ## 0.5.0 - 2026-12-16
 

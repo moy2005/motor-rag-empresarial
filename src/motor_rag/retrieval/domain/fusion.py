@@ -22,6 +22,10 @@ class Source(StrEnum):
 class Candidate:
     chunk_id: UUID
     document_id: UUID
+    # Qué tan fuerte fue la coincidencia en su propia lista: similitud coseno (significado),
+    # ts_rank_cd (palabras) o cuántos códigos contiene. No se comparan entre listas: RRF
+    # solo usa el puesto. Sirve para las señales de la búsqueda.
+    strength: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)

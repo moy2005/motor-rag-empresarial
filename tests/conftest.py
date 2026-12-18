@@ -1,4 +1,5 @@
 import pytest
+from django.core.cache import caches
 from hypothesis import settings
 
 # Sin límite de tiempo por ejemplo: con la cobertura activa y el equipo ocupado, un ejemplo
@@ -6,6 +7,12 @@ from hypothesis import settings
 # print_blob deja en el error la forma de repetir el caso exacto.
 settings.register_profile("motor_rag", deadline=None, print_blob=True)
 settings.load_profile("motor_rag")
+
+
+@pytest.fixture(autouse=True)
+def _forget_query_vectors() -> None:
+    """La memoria de búsquedas vive en el proceso: cada prueba empieza sin ella."""
+    caches["query_vectors"].clear()
 
 
 @pytest.fixture(autouse=True)

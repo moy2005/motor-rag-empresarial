@@ -167,3 +167,19 @@ def test_rls_follows_changes_inside_the_transaction(
         assert "contrato" in visible_titles()
         Membership.objects.filter(user=person).delete()
         assert visible_titles() == {"manual"}
+
+
+def jit_setting() -> str:
+    with connection.cursor() as cursor:
+        cursor.execute("SHOW jit")
+        row = cursor.fetchone()
+    assert row
+    return str(row[0])
+
+
+def test_acting_as_turns_jit_off_and_back(world: dict[str, Department]) -> None:
+    """Con RLS, compilar con JIT tomaba más que la consulta misma (ADR 0019)."""
+    before = jit_setting()
+    with acting_as(make_person("reader", True, world).id):
+        assert jit_setting() == "off"
+    assert jit_setting() == before
