@@ -68,6 +68,18 @@ Se revisaron la ingesta, el extractor, el reintento y el avance en vivo.
 - **Sin hallazgos:** el extractor no registra nombres de archivo ni contenido; la imagen de producción comprueba la huella del tokenizador.
 - **Pendiente con fase asignada:** antivirus y cuota de subida por persona, fase 9. Cola aparte para el OCR, cuando el volumen lo pida.
 
+## Revisión de la fase 6
+
+Se revisaron la búsqueda, sus funciones en la base, las políticas nuevas, la memoria de vectores, la neurona de abstención y la evaluación ([informe](../evaluacion/fase-6.md)).
+
+- **Corregido:** si Cloudflare cortaba la conexión a mitad de la respuesta, la búsqueda respondía 500. Ahora sigue por palabras y avisa.
+- **Funciones que omiten RLS:** `search_lexical` y `search_codes` son la única lectura de contenido para la aplicación sin RLS, para poder usar sus índices ([ADR 0019](../adr/0019-velocidad-de-busqueda.md)). Aplican la regla de lectura con la persona de la transacción, fijan `search_path`, no arman SQL con texto y solo devuelven ids y puntuaciones. Sin persona no devuelven nada. Su dueño, `motor_search`, no puede iniciar sesión ni escribir. La aplicación vuelve a filtrar con su propia regla.
+- **Políticas reescritas:** la misma regla que `DocumentAccessPolicy`; una prueba compara la política, la vista y la función anterior en cada combinación de membresía, visibilidad, acceso compartido y archivo.
+- **Memoria de vectores:** la llave es por persona, para que el tiempo de respuesta no revele qué buscó otra; guarda el hash, no el texto.
+- **Neurona de abstención:** sus pesos son un archivo del repositorio, validado al cargarlo. Solo agrega un aviso: no cambia qué pasajes se ven.
+- **Sin hallazgos:** fugas en la evaluación real (0 en 100 preguntas), inyección en la búsqueda (parámetros y largo máximo), secretos (gitleaks).
+- **Pendiente con fase asignada:** `motor_search` y `motor_worker` necesitan crearse con superusuario; en Render se resuelve en la fase 9.
+
 ## Riesgos aceptados
 
 - Quien puede leer un documento puede copiarlo. No se intenta impedirlo; se registra el acceso.
