@@ -1,6 +1,6 @@
 [project]
 name = "motor-rag-empresarial"
-version = "0.5.0"
+version = "0.6.0"
 description = "Plataforma RAG privada con permisos por departamento y citas verificables."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"

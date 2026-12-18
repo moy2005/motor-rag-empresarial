@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.6.0 - 2026-12-17
+
+Fase 6: búsqueda y evaluación.
+
 ### Agregado
 
 - Corpus de evaluación en `evals/`: una empresa ficticia con 6 departamentos, 12 personas, 40 documentos (PDF con texto, escaneados, Word y Markdown, con tablas y páginas a dos columnas) y 100 preguntas de referencia de seis tipos, cada una con la frase exacta que la respalda.
@@ -28,6 +32,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ### Corregido
 
 - Si Cloudflare cortaba la conexión a mitad de la respuesta, la búsqueda fallaba en vez de seguir por palabras.
+
+### Seguridad
+
+- Las búsquedas por palabras y por código corren en dos funciones de la base que aplican la regla de lectura por su cuenta, con un rol que no puede iniciar sesión ni escribir (ADR 0019). La aplicación vuelve a filtrar su resultado.
+- Las políticas de RLS reescritas tienen la misma regla que la aplicación, comprobada en cada combinación.
+- 0 fugas en la evaluación real con las 100 preguntas de referencia.
+- Revisión de seguridad de la fase 6 en el modelo de amenazas.
 
 ## 0.5.0 - 2026-12-16
 

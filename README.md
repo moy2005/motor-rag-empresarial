@@ -2,7 +2,7 @@
 
 Aplicación web para consultar documentos internos con preguntas en lenguaje natural. Cada respuesta cita la página de origen y solo usa documentos que la persona tiene permiso de leer.
 
-**Estado:** v0.5.0. Fase 5, ingesta, cerrada; siguiente: fase 6, búsqueda y evaluación. Arranque: [docs/operacion/arranque.md](docs/operacion/arranque.md).
+**Estado:** v0.6.0. Fase 6, búsqueda y evaluación, cerrada; siguiente: fase 7, chat con evidencia. Arranque: [docs/operacion/arranque.md](docs/operacion/arranque.md).
 
 ## Documentación
 
