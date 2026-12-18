@@ -89,6 +89,7 @@ def search_page(request: HttpRequest) -> HttpResponse:
                 ],
                 quota=result.degradation is Degradation.AI_QUOTA,
                 unavailable=result.degradation is Degradation.AI_UNAVAILABLE,
+                no_clear_answer=result.no_clear_answer,
                 renewal=_renewal(),
                 more_url=f"?{more.urlencode()}"
                 if limit == FIRST_PAGE and len(result.passages) == FIRST_PAGE

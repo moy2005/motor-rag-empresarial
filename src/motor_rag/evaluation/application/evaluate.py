@@ -27,6 +27,11 @@ def no_results(found: Found) -> bool:
     return not found.hits
 
 
+def search_says(found: Found) -> bool:
+    """Lo que muestra la pantalla: no hay resultados o la neurona de abstención lo indica."""
+    return not found.hits or found.no_clear_answer
+
+
 @dataclass(frozen=True, slots=True)
 class Record:
     question: Question
@@ -61,7 +66,7 @@ def evaluate(
     questions: Sequence[Question],
     *,
     searcher: Searcher,
-    abstains: Callable[[Found], bool] = no_results,
+    abstains: Callable[[Found], bool] = search_says,
     limit: int = TOP_K,
 ) -> Evaluation:
     if not questions:

@@ -32,6 +32,7 @@ class Found:
     signals: dict[str, float | int | bool]
     milliseconds: float
     degradation: str | None  # «ai_quota» o «ai_unavailable» si faltó la IA
+    no_clear_answer: bool = False  # la búsqueda cree que nada responde (ADR 0020)
 
 
 class Searcher(Protocol):

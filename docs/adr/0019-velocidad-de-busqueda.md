@@ -22,7 +22,7 @@ El plan pide que una búsqueda tarde menos de 500 ms (p95) con 100,000 fragmento
 
 - **Marcar los operadores como `LEAKPROOF`:** exige superusuario y no es cierto: un error de una expresión regular puede revelar datos.
 - **Buscar con `motor_worker` o dar `BYPASSRLS` a la aplicación:** la aplicación tendría credenciales que omiten RLS. Con `motor_search` nadie puede conectarse con ese rol; solo existen dos funciones que aplican la regla.
-- **Desnormalizar `department_id` en `chunk`:** no resuelve el problema de los índices. Se decide en el PR 5 de la fase 6.
+- **Desnormalizar `department_id` en `chunk`:** no resuelve el problema de los índices. Descartada (`docs/evaluacion/fase-6.md`).
 - **Índice RUM** (ordena dentro del índice): no está en Render ni en la imagen de pgvector.
 
 ## Consecuencias

@@ -627,7 +627,7 @@ Sin esto, "funciona bien" es solo una impresión. Se crea un corpus ficticio de 
 | Recall@10 (la fuente correcta aparece) | ≥ 0.90 |
 | MRR | ≥ 0.70 |
 | Citas que respaldan la afirmación | ≥ 0.90 |
-| Abstención correcta | ≥ 0.90 |
+| Abstención correcta | ≥ 0.90 en el chat. En la búsqueda solo avisa, sin falsas alarmas: 0.40 en la fase 6 ([ADR 0020](docs/adr/0020-neurona-de-abstencion.md)) |
 | Fugas de contenido no autorizado | 0 |
 
 Todo cambio de fragmentación, modelo o prompt se compara contra la línea base. La fidelidad se revisa a mano en una muestra, además de usar un LLM como juez.

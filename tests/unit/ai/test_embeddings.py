@@ -1,5 +1,6 @@
 """Adaptadores de vectores. Cloudflare se prueba con respuestas grabadas: nunca con la red."""
 
+import http.client
 import io
 import json
 import math
@@ -68,6 +69,8 @@ class Recorder:
         self.requests.append(request)
         if isinstance(self.answer, Exception):
             raise self.answer
+        if isinstance(self.answer, bytes):
+            return Response(self.answer)
         return Response(json.dumps(self.answer).encode())
 
 
@@ -121,9 +124,23 @@ class TestCloudflare:
         with pytest.raises(AIResponseError):
             CloudflareEmbeddings("cuenta", "token").embed(["uno", "dos"])
 
-    def test_network_errors_are_transient(self, cf: Recorder) -> None:
-        cf.answer = urllib.error.URLError("sin red")
+    @pytest.mark.parametrize(
+        "error",
+        [
+            urllib.error.URLError("sin red"),
+            TimeoutError(),
+            http.client.IncompleteRead(b"{", 100),  # la conexión se cortó a la mitad
+            http.client.RemoteDisconnected("cerrada"),
+        ],
+    )
+    def test_network_errors_are_transient(self, cf: Recorder, error: Exception) -> None:
+        cf.answer = error
         with pytest.raises(AIUnavailableError):
+            CloudflareEmbeddings("cuenta", "token").embed(["uno"])
+
+    def test_answer_that_is_not_json(self, cf: Recorder) -> None:
+        cf.answer = b"<html>error</html>"
+        with pytest.raises(AIResponseError):
             CloudflareEmbeddings("cuenta", "token").embed(["uno"])
 
     def test_errors_never_carry_the_token(self, cf: Recorder) -> None:

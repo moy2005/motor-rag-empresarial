@@ -24,6 +24,10 @@ Usar Cloudflare Workers AI en desarrollo y en línea, tras los puertos `LLMProvi
 
 Se usa `gpt-oss-20b` de forma provisional. Son solo dos preguntas: la elección definitiva se hace en la fase 6. Se repite con `python scripts/check_ai.py`.
 
+## Confirmación (fase 6, 17/12/2026)
+
+Se confirma `gpt-oss-20b`. Con 9 preguntas del corpus y sus 5 mejores pasajes respondió bien todas: 6 con cita y 3 abstenciones. Gasta unas 20 neuronas por pregunta, no 60: alcanza para unas 500 preguntas de chat al día. Necesita `max_tokens` de al menos 1024, porque su razonamiento usa el mismo espacio; con razonamiento «low» tarda alrededor de 1 s. `qwen3-30b-a3b-fp8` ya no existe y `glm-5.3-flash` exige el plan de pago. Detalle en `docs/evaluacion/fase-6.md`.
+
 ## Alternativas
 
 - **Ollama en desarrollo:** sin cuota ni internet, pero con otro modelo, más espacio y más memoria. Queda como adaptador futuro para empresas que no permitan enviar datos fuera.

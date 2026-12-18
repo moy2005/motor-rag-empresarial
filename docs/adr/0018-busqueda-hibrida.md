@@ -26,7 +26,7 @@ La fase 6 necesita una búsqueda sin LLM que sirva para la pantalla de búsqueda
 - **Fusionar en SQL**, como el ejemplo del plan: una sola ida a la base, pero suma la lista de códigos con SQL más difícil de probar.
 - **Consulta con AND (`websearch_to_tsquery`):** precisa, pero casi no encuentra nada con preguntas en lenguaje natural.
 - **Repetir la regla de lectura en SQL propio:** sería una tercera copia de la regla, además de Python y RLS. Reusar la traducción de la biblioteca evita esa copia.
-- **`department_id` en `chunk`:** acortaría la cadena de permisos, pero es una desnormalización. Se decide en el PR 5 de la fase 6, con mediciones.
+- **`department_id` en `chunk`:** acortaría la cadena de permisos, pero es una desnormalización. Descartada en la fase 6: la búsqueda ya cumple sin ella (ADR 0019 y `docs/evaluacion/fase-6.md`).
 
 ## Consecuencias
 

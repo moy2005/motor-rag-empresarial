@@ -1,5 +1,6 @@
 """bge-m3 en Cloudflare Workers AI (ADR 0003 y 0011)."""
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -56,8 +57,17 @@ class CloudflareEmbeddings:
                 return cast(dict[str, Any], json.load(response))
         except urllib.error.HTTPError as error:
             raise classify(error.code, error.read()) from None
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
-            raise AIUnavailableError(str(error)) from None
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            http.client.HTTPException,  # p. ej. la conexión se cortó a mitad de la respuesta
+        ) as error:
+            raise AIUnavailableError(
+                f"Cloudflare no respondió completo: {type(error).__name__}"
+            ) from None
+        except ValueError:
+            raise AIResponseError("respuesta que no es JSON") from None
 
 
 def classify(status: int, body: bytes) -> Exception:

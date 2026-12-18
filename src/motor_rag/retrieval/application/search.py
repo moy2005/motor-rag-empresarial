@@ -8,6 +8,7 @@ from uuid import UUID
 from motor_rag.access.api import AccessScope, DocumentAccessPolicy
 from motor_rag.ai.api import AIError, AIQuotaExceededError, EmbeddingProvider
 from motor_rag.retrieval.application.ports import ChunkIndex, VectorMemory
+from motor_rag.retrieval.domain.abstention import AbstentionModel
 from motor_rag.retrieval.domain.fusion import Candidate, Source, diversify, fuse
 from motor_rag.retrieval.domain.query import Query, code_pattern
 from motor_rag.retrieval.domain.results import Degradation, SearchResult
@@ -52,6 +53,7 @@ def search(
     embedder: EmbeddingProvider,
     settings: SearchSettings = SearchSettings(),
     memory: VectorMemory | None = None,
+    abstention: AbstentionModel | None = None,
 ) -> SearchResult:
     """Debe correr dentro de `acting_as(actor.user_id)`: la base aplica RLS a cada consulta."""
     query = Query.parse(raw)
@@ -87,6 +89,8 @@ def search(
         )
     fused = fuse(lists)
     chosen = diversify(fused, per_document=settings.per_document, limit=limit)
-    return SearchResult(
-        tuple(index.passages(read, chosen)), degradation, measure(query, lists, fused)
-    )
+    passages = tuple(index.passages(read, chosen))
+    signals = measure(query, lists, fused)
+    model = f"{embedder.model.provider}/{embedder.model.name}"
+    unclear = bool(passages) and abstention is not None and abstention.abstains(signals, model)
+    return SearchResult(passages, degradation, signals, no_clear_answer=unclear)

@@ -10,6 +10,9 @@
     <c-notice tone="warn" title="La búsqueda por significado no respondió">Ves resultados solo por palabras y códigos. Vuelve a intentarlo en unos minutos.</c-notice>
     {% endif %}
     {% if items %}
+    {% if no_clear_answer %}
+    <c-notice title="No encontré pasajes que respondan claramente">Estos son los más parecidos a tu pregunta. Revísalos con cuidado, o prueba con otras palabras o con un código exacto.</c-notice>
+    {% endif %}
     <p class="result-line" role="status"><span>{{ items|length }} pasaje{{ items|length|pluralize }} para «{{ query }}»</span><span>Los más útiles primero</span></p>
     <ol class="busqueda-lista">
       {% for item in items %}
