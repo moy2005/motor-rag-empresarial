@@ -15,12 +15,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Comando `evaluar`: corre las 100 preguntas de referencia con la búsqueda real y guarda un reporte en JSON y en texto: Recall@10, MRR, abstención, fugas y tiempos, por tipo de pregunta. Guarda también las señales de cada búsqueda, para entrenar después el detector de «no hay respuesta». Solo en desarrollo, nunca en CI.
 - Memoria de vectores de pregunta por persona (24 h): repetir una búsqueda no gasta cuota de la IA. Guarda un hash, nunca el texto.
 - Base de carga con 100,000 fragmentos y comando `medir_busqueda` (`docs/operacion/carga.md`).
+- Aviso «No encontré pasajes que respondan claramente» en la búsqueda, con los pasajes más parecidos debajo. Lo decide una neurona propia sobre tres señales de la búsqueda, entrenada con la evaluación (`entrenar_abstencion`, ADR 0020): detecta 40 % de las preguntas sin respuesta y nunca se activó con una que sí la tenía.
+- Informe de la fase 6 (`docs/evaluacion/fase-6.md`): reranker, modelos de vectores, abstención y modelo del chat, con su gasto de cuota.
 
 ### Cambiado
 
 - La búsqueda es unas 40 veces más rápida con 100,000 fragmentos: p95 de 336 ms, antes 18 s (ADR 0019). Las políticas de RLS calculan los permisos una vez por consulta, no por fila, con la misma regla; sin JIT mientras se actúa como una persona; y la búsqueda por palabras y por código usa sus índices.
 - Con muchas coincidencias, la búsqueda por palabras prefiere los fragmentos que tienen al menos dos palabras de la pregunta.
 - Rol nuevo `motor_search` en PostgreSQL, sin inicio de sesión. Si tu volumen es anterior, ver `docs/operacion/arranque.md`.
+- Se confirma `gpt-oss-20b` como modelo del chat (ADR 0011). Se descartan el reranker de Cloudflare, otros modelos de vectores y `department_id` en `chunk`.
+
+### Corregido
+
+- Si Cloudflare cortaba la conexión a mitad de la respuesta, la búsqueda fallaba en vez de seguir por palabras.
 
 ## 0.5.0 - 2026-12-16
 

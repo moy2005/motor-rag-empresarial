@@ -9,6 +9,7 @@ from motor_rag.evaluation.application.load import LoadReport
 from motor_rag.evaluation.infrastructure.files import Corpus
 from motor_rag.identity.models import User
 from motor_rag.retrieval import api
+from motor_rag.retrieval.api import ABSTENTION_FEATURES, AbstentionModel
 from tests.integration.library.support import PASSWORD, logged
 from tests.integration.retrieval.test_search import Exhausted
 
@@ -109,3 +110,30 @@ def test_quota_notice(corpus: Corpus, monkeypatch: pytest.MonkeyPatch) -> None:
     assert "Se agotó la cuota diaria de la IA" in page
     assert "La cuota se renueva a las 18:00" in page
     assert "Política de vacaciones" in page
+
+
+def test_no_clear_answer_notice_keeps_the_results(
+    corpus: Corpus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La neurona (ADR 0020) solo avisa: los pasajes se muestran igual."""
+    always = AbstentionModel(
+        embedding_model="fake/palabras-1024",
+        features=ABSTENTION_FEATURES,
+        mean=(0.0, 0.0, 0.0),
+        scale=(1.0, 1.0, 1.0),
+        weights=(0.0, 0.0, 0.0),
+        bias=5.0,
+        threshold=0.5,
+    )
+    client = login("lucia")
+    assert "respondan claramente" not in client.get(URL, {"q": "prima vacacional"}).content.decode()
+    monkeypatch.setattr(api, "abstention_model", lambda: always)
+    page = client.get(URL, {"q": "prima vacacional"}).content.decode()
+    assert "No encontré pasajes que respondan claramente" in page
+    assert "Política de vacaciones" in page
+    # Sin la IA no hay señales de significado: no avisa. Otra pregunta: la repetida usaría
+    # el vector guardado en la memoria y no le haría falta la IA.
+    monkeypatch.setattr(api, "embedding_provider", lambda: Exhausted(AIQuotaExceededError()))
+    page = client.get(URL, {"q": "prima vacacional anual"}).content.decode()
+    assert "Se agotó la cuota" in page
+    assert "respondan claramente" not in page

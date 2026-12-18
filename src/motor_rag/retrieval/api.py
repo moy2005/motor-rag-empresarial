@@ -6,16 +6,28 @@ from motor_rag.access.api import acting_as, scope_for
 from motor_rag.ai.api import embedding_provider
 from motor_rag.retrieval.application.search import MAX_LIMIT, SearchSettings
 from motor_rag.retrieval.application.search import search as _search
+from motor_rag.retrieval.domain.abstention import FEATURES as ABSTENTION_FEATURES
+from motor_rag.retrieval.domain.abstention import (
+    AbstentionModel,
+    AbstentionModelError,
+    sigmoid,
+)
 from motor_rag.retrieval.domain.fusion import Ranked, Source
 from motor_rag.retrieval.domain.query import MAX_LENGTH, EmptyQueryError, QueryTooLongError
 from motor_rag.retrieval.domain.results import Degradation, Passage, SearchResult
 from motor_rag.retrieval.domain.signals import Signals
+from motor_rag.retrieval.infrastructure.abstention import WEIGHTS as ABSTENTION_WEIGHTS
+from motor_rag.retrieval.infrastructure.abstention import abstention_model
 from motor_rag.retrieval.infrastructure.memory import CacheVectorMemory
 from motor_rag.retrieval.infrastructure.queries import PostgresChunkIndex
 
 __all__ = [
+    "ABSTENTION_FEATURES",
+    "ABSTENTION_WEIGHTS",
     "MAX_LENGTH",
     "MAX_LIMIT",
+    "AbstentionModel",
+    "AbstentionModelError",
     "Degradation",
     "EmptyQueryError",
     "Passage",
@@ -26,6 +38,7 @@ __all__ = [
     "Signals",
     "Source",
     "search",
+    "sigmoid",
 ]
 
 
@@ -48,4 +61,5 @@ def search(
             embedder=embedding_provider(),
             settings=settings or SearchSettings(),
             memory=CacheVectorMemory(),
+            abstention=abstention_model(),
         )

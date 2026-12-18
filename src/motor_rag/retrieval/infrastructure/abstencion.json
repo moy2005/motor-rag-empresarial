@@ -1,0 +1,38 @@
+{
+ "esquema": 1,
+ "fecha": "2026-12-18T02:33:41+00:00",
+ "fuente": "evals/resultados/linea-base.json",
+ "validacion": {
+  "metodo": "dejando una fuera",
+  "sin_respuesta_detectadas": 10,
+  "sin_respuesta": 25,
+  "falsas_alarmas": 0,
+  "con_respuesta": 75,
+  "auc": 0.8816
+ },
+ "modelo": {
+  "modelo_de_vectores": "cloudflare/@cf/baai/bge-m3",
+  "senales": [
+   "semantic_top",
+   "semantic_gap",
+   "lexical_top"
+  ],
+  "media": [
+   0.5936365364500792,
+   0.07192950011030882,
+   0.590000007
+  ],
+  "escala": [
+   0.09392769761429413,
+   0.06942758155763083,
+   0.3879433096987246
+  ],
+  "pesos": [
+   -0.7214832972360722,
+   -0.4568762583912548,
+   -0.4674856194836229
+  ],
+  "sesgo": -1.436474762528914,
+  "umbral": 0.5333344357658224
+ }
+}

@@ -46,4 +46,5 @@ class RetrievalSearcher:
             signals=result.signals.as_dict() if result.signals else {},
             milliseconds=elapsed,
             degradation=result.degradation.value if result.degradation else None,
+            no_clear_answer=result.no_clear_answer,
         )

@@ -21,3 +21,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0017. Extractor aislado con LibreOffice y Tesseract](0017-extractor-aislado.md)
 - [0018. Búsqueda híbrida autorizada](0018-busqueda-hibrida.md)
 - [0019. Velocidad de la búsqueda con permisos](0019-velocidad-de-busqueda.md)
+- [0020. «No encontré pasajes que respondan»: una neurona sobre las señales](0020-neurona-de-abstencion.md)
