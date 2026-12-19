@@ -40,6 +40,10 @@ class Message(models.Model):
         max_length=20, choices=[(s.value, s.value) for s in Status], blank=True
     )
     mode = models.CharField(max_length=20, choices=[(m.value, m.value) for m in Mode], blank=True)
+    # Solo respuestas: la pregunta que responden. Puede haber una extractiva y varias escritas.
+    reply_to = models.ForeignKey("self", on_delete=models.CASCADE, null=True, related_name="+")
+    # Solo preguntas de seguimiento: la pregunta completa con la que se buscó.
+    search_text = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -51,9 +55,11 @@ class Message(models.Model):
             ),
             models.CheckConstraint(
                 condition=(
-                    Q(role=Role.PERSON, status="", mode="")
+                    Q(role=Role.PERSON, status="", mode="", reply_to__isnull=True)
                     | Q(
                         role=Role.ASSISTANT,
+                        reply_to__isnull=False,
+                        search_text="",
                         status__in=[s.value for s in Status],
                         mode__in=[m.value for m in Mode],
                     )
@@ -96,3 +102,23 @@ class Citation(models.Model):
 
     def __str__(self) -> str:
         return f"{self.message_id} [{self.marker}]"
+
+
+class GenerationRun(models.Model):
+    """Con qué instrucciones y en cuánto tiempo se escribió una respuesta. El modelo y lo que
+    gastó están en `ai_call`."""
+
+    message = models.OneToOneField(
+        Message, on_delete=models.CASCADE, primary_key=True, related_name="+"
+    )
+    call = models.OneToOneField("ai.AICall", on_delete=models.PROTECT, related_name="+")
+    prompt = models.CharField(max_length=40)
+    finish_reason = models.CharField(max_length=20, blank=True)
+    first_text_ms = models.PositiveIntegerField(null=True)
+    duration_ms = models.PositiveIntegerField()
+
+    class Meta:
+        db_table = "generation_run"
+
+    def __str__(self) -> str:
+        return f"{self.message_id} {self.prompt}"

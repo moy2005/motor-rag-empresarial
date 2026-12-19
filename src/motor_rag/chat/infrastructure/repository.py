@@ -1,15 +1,34 @@
 """Conversaciones en PostgreSQL. RLS deja ver y escribir solo las propias (migración 0002)."""
 
 from collections.abc import Sequence
+from datetime import datetime
 from uuid import UUID
 
-from django.db import transaction
+from django.db import ProgrammingError, transaction
 from django.db.models import Max
 
 from motor_rag.ai.api import EmbeddingProvider
-from motor_rag.chat.application.ports import NewCitation, StoredCitation, StoredMessage
-from motor_rag.chat.domain.conversation import ConversationSummary, Mode, Role, Status
-from motor_rag.chat.infrastructure.models import Citation, Conversation, Message
+from motor_rag.chat.application.ports import (
+    NewCitation,
+    NewRun,
+    SourceGoneError,
+    StoredCitation,
+    StoredMessage,
+    WritingJob,
+)
+from motor_rag.chat.domain.conversation import (
+    IN_PROGRESS,
+    ConversationSummary,
+    Mode,
+    Role,
+    Status,
+)
+from motor_rag.chat.infrastructure.models import (
+    Citation,
+    Conversation,
+    GenerationRun,
+    Message,
+)
 
 
 class DjangoConversationStore:
@@ -35,24 +54,44 @@ class DjangoConversationStore:
             content=text,
         ).id
 
+    def previous_questions(self, question_id: UUID, limit: int) -> list[str]:
+        question = Message.objects.get(id=question_id)
+        rows = Message.objects.filter(
+            conversation_id=question.conversation_id,
+            role=Role.PERSON,
+            sequence__lt=question.sequence,
+        ).order_by("-sequence")[:limit]
+        return [m.search_text or m.content for m in reversed(rows)]
+
+    def understand(self, question_id: UUID, search_text: str) -> None:
+        Message.objects.filter(id=question_id, role=Role.PERSON).update(search_text=search_text)
+
+    def _reply(self, question: Message, status: Status, mode: Mode) -> Message:
+        return Message.objects.create(
+            conversation_id=question.conversation_id,
+            sequence=self._next(question.conversation_id),
+            role=Role.ASSISTANT,
+            status=status,
+            mode=mode,
+            reply_to=question,
+        )
+
     @transaction.atomic
     def add_answer(
         self,
-        conversation_id: UUID,
+        question_id: UUID,
         status: Status,
         mode: Mode,
         citations: Sequence[NewCitation],
     ) -> UUID:
-        message = Message.objects.create(
-            conversation_id=conversation_id,
-            sequence=self._next(conversation_id),
-            role=Role.ASSISTANT,
-            status=status,
-            mode=mode,
-        )
+        message = self._reply(Message.objects.get(id=question_id), status, mode)
+        self._cite(message.id, citations)
+        return message.id
+
+    def _cite(self, message_id: UUID, citations: Sequence[NewCitation]) -> None:
         Citation.objects.bulk_create(
             Citation(
-                message=message,
+                message_id=message_id,
                 marker=c.marker,
                 chunk_id=c.chunk_id,
                 start=c.start,
@@ -61,7 +100,76 @@ class DjangoConversationStore:
             )
             for c in citations
         )
-        return message.id
+
+    def writing_now(self, user_id: UUID, since: datetime) -> tuple[UUID, UUID] | None:
+        row = (
+            Message.objects.filter(
+                conversation__user_id=user_id, status__in=IN_PROGRESS, created_at__gte=since
+            )
+            .values_list("id", "reply_to_id")
+            .first()
+        )
+        return row if row and row[1] else None
+
+    @transaction.atomic
+    def request_written(self, question_id: UUID) -> UUID | None:
+        question = Message.objects.filter(
+            id=question_id, role=Role.PERSON, conversation__archived_at__isnull=True
+        ).first()
+        if question is None:
+            return None
+        return self._reply(question, Status.PENDING, Mode.WRITTEN).id
+
+    @transaction.atomic
+    def claim_written(self, message_id: UUID, since: datetime) -> WritingJob | None:
+        # El cambio de estado es atómico: si llegan dos conexiones, solo una escribe.
+        taken = Message.objects.filter(
+            id=message_id, mode=Mode.WRITTEN, status=Status.PENDING, created_at__gte=since
+        ).update(status=Status.WRITING)
+        if not taken:
+            return None
+        message = Message.objects.select_related("reply_to").get(id=message_id)
+        question = message.reply_to
+        if question is None:  # la base no lo permite
+            return None
+        again = Message.objects.filter(
+            reply_to=question, mode=Mode.WRITTEN, status=Status.ANSWERED
+        ).exists()
+        return WritingJob(question.id, question.search_text or question.content, again)
+
+    def finish_written(
+        self,
+        message_id: UUID,
+        status: Status,
+        text: str,
+        citations: Sequence[NewCitation],
+        run: NewRun | None,
+    ) -> None:
+        try:
+            with transaction.atomic():
+                changed = Message.objects.filter(id=message_id, status=Status.WRITING).update(
+                    status=status, content=text
+                )
+                if not changed:
+                    return
+                self._cite(message_id, citations)
+                if run is not None:
+                    GenerationRun.objects.create(
+                        message_id=message_id,
+                        call_id=run.call_id,
+                        prompt=run.prompt,
+                        finish_reason=run.finish_reason,
+                        first_text_ms=run.first_text_ms,
+                        duration_ms=run.duration_ms,
+                    )
+        except ProgrammingError as error:
+            # RLS rechaza citar un fragmento que la persona ya no puede leer.
+            raise SourceGoneError from error
+
+    def located(self, message_id: UUID) -> tuple[UUID, UUID] | None:
+        """La conversación y la pregunta de un mensaje, sea la pregunta o su respuesta."""
+        row = Message.objects.filter(id=message_id, conversation__archived_at__isnull=True).first()
+        return (row.conversation_id, row.reply_to_id or row.id) if row else None
 
     def recent(self, user_id: UUID, limit: int) -> list[ConversationSummary]:
         rows = Conversation.objects.filter(user_id=user_id, archived_at__isnull=True).order_by(
@@ -82,6 +190,9 @@ class DjangoConversationStore:
                 status=Status(m.status) if m.status else None,
                 created_at=m.created_at,
                 citations=tuple(by_message[m.id]),
+                mode=Mode(m.mode) if m.mode else None,
+                reply_to=m.reply_to_id,
+                search_text=m.search_text,
             )
             for m in rows
         ]

@@ -1,0 +1,4 @@
+<div class="answer" id="escribiendo-{{ message_id }}" aria-busy="true"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% include "chat/_blocks.html" %}
+  <p class="writing"><c-icon name="loader" class="spinner" />{% if blocks %}Escribiendo la respuesta…{% else %}Leyendo los documentos…{% endif %}</p>
+</div>

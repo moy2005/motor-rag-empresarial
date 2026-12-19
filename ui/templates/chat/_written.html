@@ -1,0 +1,45 @@
+{% with exchange=item.exchange written=item.exchange.written %}
+{% with qid=exchange.question_id status=written.status %}
+<section class="written" id="escrita-{{ qid }}" aria-labelledby="escrita-titulo-{{ qid }}"{% if oob %} hx-swap-oob="true"{% endif %}{% if written.in_progress %} hx-ext="ws" ws-connect="/ws/preguntar/{{ written.id }}/"{% endif %}>
+  <h3 id="escrita-titulo-{{ qid }}">{% if written %}Respuesta escrita por la IA{% else %}¿Prefieres una respuesta redactada?{% endif %}</h3>
+  {% if written.in_progress %}
+  {% include "chat/_writing.html" with message_id=written.id blocks=item.blocks oob=False %}
+  <div class="answer-actions"><c-button size="sm" icon="close" id="escrita-accion-{{ qid }}" ws-send="">Detener</c-button></div>
+  {% else %}
+  {% if item.write_error %}<div class="answer-state"><c-notice tone="warn" :title="item.write_error" /></div>{% endif %}
+  {% if written.revoked %}
+  <div class="answer-state"><c-notice tone="warn" title="Una fuente de esta respuesta ya no está disponible">Ya no puedes leer uno de los documentos citados, o tiene una versión nueva.</c-notice></div>
+  {% else %}
+  {% if item.blocks %}<div class="answer">{% include "chat/_blocks.html" with blocks=item.blocks answer=written %}</div>{% endif %}
+  {% if status == "no_evidence" %}
+  <div class="answer-state"><c-notice title="Los documentos que puedes consultar no responden esto">No invento lo que falta. Prueba con otras palabras o revisa las frases de arriba.</c-notice></div>
+  {% elif status == "unverified" %}
+  <div class="answer-state"><c-notice tone="warn" title="Descarté la respuesta porque no pude comprobarla">Tenía algo que no aparece tal cual en tus documentos. Pide otra versión o usa las frases de arriba, que son copia exacta.</c-notice></div>
+  {% elif status == "interrupted" %}
+  <div class="answer-state"><c-notice tone="warn" title="La respuesta quedó a la mitad">{% if item.blocks %}Esto es lo que alcancé a escribir y comprobar.{% else %}No alcancé a comprobar nada de lo escrito.{% endif %}</c-notice></div>
+  {% elif status == "limited" %}
+  <div class="answer-state"><c-notice tone="warn" title="Se acabó la cuota gratuita de la IA por hoy">Se renueva a las {{ quota.renews_at|date:"H:i" }}. Mientras tanto, las frases de arriba siguen funcionando.</c-notice></div>
+  {% elif status == "failed" %}
+  <div class="answer-state"><c-notice tone="err" title="La IA no respondió">Vuelve a intentarlo en unos minutos. Las frases de arriba no dependen de ella.</c-notice></div>
+  {% endif %}
+  {% if exchange.last_try %}<div class="answer-state">{% if exchange.last_try == "interrupted" %}<c-notice title="La otra versión quedó a la mitad">Te dejo la anterior.</c-notice>{% else %}<c-notice title="No logré escribir otra versión">Te dejo la anterior.</c-notice>{% endif %}</div>{% endif %}
+  {% if item.written_quotes %}
+  <div class="answer-sources">
+    <h4>Frases que la respaldan</h4>
+    {% include "chat/_sources.html" with quotes=item.written_quotes answer=written with_text=True %}
+  </div>
+  {% endif %}
+  {% endif %}
+  {% if quota.left %}
+  <form class="answer-actions" method="post" action="{% url 'chat:write' qid %}" hx-post="{% url 'chat:write' qid %}" hx-target="#escrita-{{ qid }}" hx-swap="outerHTML" hx-sync="this:drop">
+    {% csrf_token %}
+    <c-button type="submit" size="sm" icon="text" id="escrita-accion-{{ qid }}">{% if written %}Otra versión{% else %}Escribir la respuesta{% endif %}</c-button>
+  </form>
+  <p class="ask-hint">{% if written %}La escribió una IA: comprueba las citas antes de usarla. {% else %}La IA de Cloudflare lee tu pregunta y los pasajes que encontré, y cita cada frase. {% endif %}{% if quota.left == 1 %}Te queda 1 hoy.{% else %}Te quedan {{ quota.left }} hoy.{% endif %}</p>
+  {% else %}
+  <p class="ask-hint">Se acabaron las respuestas escritas de hoy. Se renuevan a las {{ quota.renews_at|date:"H:i" }}.</p>
+  {% endif %}
+  {% endif %}
+</section>
+{% endwith %}
+{% endwith %}

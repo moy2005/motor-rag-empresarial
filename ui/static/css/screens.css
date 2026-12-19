@@ -96,6 +96,23 @@
 
 .answer-state { max-width: var(--measure-answer); margin-block-start: var(--space-5); }
 
+/* Respuesta escrita por la IA: aparte de las frases copiadas y después de ellas. */
+.written {
+  max-width: calc(var(--measure-answer) + 10rem);
+  margin-block-start: var(--space-8);
+  padding-block-start: var(--space-5);
+  border-block-start: var(--rule);
+
+  & > h3 { font-size: var(--text-md); font-weight: 650; }
+  & > .answer { margin-block-start: var(--space-3); }
+  & .answer ul { margin-block: var(--space-3); padding-inline-start: 1.25rem; }
+  & .answer li + li { margin-block-start: var(--space-2); }
+  & > .answer-actions { margin-inline-start: 0; }
+  & > .answer-sources { margin-block-start: var(--space-5); }
+  & .answer-sources h4 { margin-block-end: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+}
+.understood { max-width: var(--measure-answer); margin-block-start: var(--space-2); color: var(--color-ink-2); }
+
 .writing { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink-2); font-size: var(--text-sm); }
 
 .ask {

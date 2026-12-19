@@ -68,7 +68,10 @@ def test_unclear_when_the_abstention_neuron_says_so() -> None:
 
 
 def message(
-    role: Role, citations: tuple[StoredCitation, ...] = (), content: str = ""
+    role: Role,
+    citations: tuple[StoredCitation, ...] = (),
+    content: str = "",
+    reply_to: UUID | None = None,
 ) -> StoredMessage:
     return StoredMessage(
         id=uuid4(),
@@ -77,6 +80,7 @@ def message(
         status=Status.ANSWERED if role is Role.ASSISTANT else None,
         created_at=NOW,
         citations=citations,
+        reply_to=reply_to,
     )
 
 
@@ -87,9 +91,9 @@ def cite(p: Passage, marker: int = 1) -> StoredCitation:
 
 def test_exchanges_pair_questions_with_answers() -> None:
     answered = message(Role.PERSON, content="¿Vacaciones?")
-    answer = message(Role.ASSISTANT, (cite(VACATIONS),))
+    answer = message(Role.ASSISTANT, (cite(VACATIONS),), reply_to=answered.id)
     pending = message(Role.PERSON, content="¿Y los viáticos?")
-    result = exchanges([answered, answer, pending], {VACATIONS.chunk_id: VACATIONS})
+    result = exchanges([answered, answer, pending], {VACATIONS.chunk_id: VACATIONS}, NOW)
     assert [e.question for e in result] == ["¿Vacaciones?", "¿Y los viáticos?"]
     assert result[1].answer is None
     quote = result[0].answer.quotes[0]  # type: ignore[union-attr]
@@ -109,8 +113,9 @@ def test_an_unreadable_source_hides_the_whole_answer() -> None:
         ((cite(VACATIONS), StoredCitation(2, None, 0, 3)), readable),  # se borró la versión
     ]
     for citations, cited in cases:
-        answer = message(Role.ASSISTANT, citations)
-        result = exchanges([message(Role.PERSON, content="¿?"), answer], cited)
+        question = message(Role.PERSON, content="¿?")
+        answer = message(Role.ASSISTANT, citations, reply_to=question.id)
+        result = exchanges([question, answer], cited, NOW)
         assert result[0].answer is not None
         assert result[0].answer.revoked
         assert result[0].answer.quotes == ()

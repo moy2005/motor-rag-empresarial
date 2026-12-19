@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "django_cotton",
     "motor_rag.shared",
     "motor_rag.audit",
+    "motor_rag.ai",
     "motor_rag.identity",
     "motor_rag.access",
     "motor_rag.library",
@@ -91,6 +92,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MIGRATION_MODULES = {
     "audit": "motor_rag.audit.infrastructure.migrations",
+    "ai": "motor_rag.ai.infrastructure.migrations",
     "identity": "motor_rag.identity.infrastructure.migrations",
     "access": "motor_rag.access.infrastructure.migrations",
     "library": "motor_rag.library.infrastructure.migrations",
@@ -222,6 +224,9 @@ CELERY_BEAT_SCHEDULE = {
 # "celery" manda los trabajos al worker; "inline" los corre en el momento (solo pruebas).
 INGESTION_DISPATCHER = "celery"
 AI_PROVIDER = ENV.ai_provider
+# Respuesta escrita (ADR 0023): neuronas al día entre todos y respuestas por persona.
+AI_CHAT_DAILY_NEURONS = ENV.ai_chat_daily_neurons
+AI_CHAT_DAILY_ANSWERS = ENV.ai_chat_daily_answers
 EXTRACTOR_URL = ENV.extractor_url
 CLOUDFLARE_ACCOUNT_ID = ENV.cloudflare_account_id
 CLOUDFLARE_API_TOKEN = ENV.cloudflare_api_token

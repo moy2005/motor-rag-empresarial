@@ -29,7 +29,7 @@
       <c-button variant="primary" type="submit" icon="send">Preguntar</c-button>
     </form>
     <div id="pregunta-error">{% if form.pregunta.errors %}{% include "chat/_ask_error.html" with message=form.pregunta.errors.0 %}{% endif %}</div>
-    <p class="ask-hint" id="pregunta-ayuda">Solo uso documentos que tienes permiso de ver. Las frases se copian tal cual: no invento texto.</p>
+    <p class="ask-hint" id="pregunta-ayuda">Solo uso documentos que tienes permiso de ver. Las frases se copian tal cual; si pides una respuesta escrita, sus citas se comprueban.</p>
   </section>
   {% if exchanges %}{% include "chat/_viewer.html" %}{% endif %}
 </div>

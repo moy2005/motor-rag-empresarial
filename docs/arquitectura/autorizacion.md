@@ -40,14 +40,17 @@ Cada tabla de contenido activa y fuerza RLS. Desde la fase 4:
 | `ingestion_job` | Si se ve su versión | Crear: quien sube la versión (editor o responsable), a su nombre. Avanzar: solo el worker |
 | `conversation`, `message` | Solo quien empezó la conversación | Solo quien empezó la conversación |
 | `citation` | Si se ve su mensaje | Crear: en un mensaje propio y solo hacia un fragmento que la persona puede leer en ese momento. Nadie la cambia. Si se borra la versión, la base la deja sin fragmento (ADR 0021) |
+| `generation_run` | Si se ve su mensaje | Si se ve su mensaje |
 
 La descarga pregunta a las dos barreras por separado antes de abrir el archivo: `can_read` en Python y `library_document_readable` en la base. Si cualquiera dice que no, responde 404 y no queda registro de descarga. El archivo sale siempre como adjunto, con `Content-Security-Policy: sandbox` y sin caché, para que el navegador no lo interprete dentro de la aplicación.
 
 La imagen de una página (`/paginas/<versión>/<n>.png`) revisa las dos barreras en cada petición, aunque ya esté guardada, y solo existe para la versión vigente. Sin permiso responde el mismo 404 que una página inexistente y nunca queda en caché ([ADR 0022](../adr/0022-visor-de-pagina.md)).
 
+La respuesta escrita usa una búsqueda nueva con los permisos del momento. Si la persona pierde una fuente mientras se escribe, la base rechaza la cita y la respuesta se descarta. El modelo nunca recibe respuestas anteriores ([ADR 0023](../adr/0023-respuesta-escrita.md)).
+
 Páginas, fragmentos, sus zonas y sus vectores se leen solo con `library_document_readable`: administrar no da lectura del contenido.
 
-El worker de ingesta usa su propio rol, `motor_worker`, que omite RLS y solo tiene los permisos que le dan las migraciones, tabla por tabla. Entra con `SET LOCAL ROLE` dentro de su transacción; la aplicación web no es miembro de ese rol y la base le negaría el cambio ([ADR 0015](../adr/0015-ingesta-y-rol-del-worker.md)). `file_blob` y `tag` no tienen RLS: no son contenido y no salen de la aplicación sin pasar por un documento.
+El worker de ingesta usa su propio rol, `motor_worker`, que omite RLS y solo tiene los permisos que le dan las migraciones, tabla por tabla. Entra con `SET LOCAL ROLE` dentro de su transacción; la aplicación web no es miembro de ese rol y la base le negaría el cambio ([ADR 0015](../adr/0015-ingesta-y-rol-del-worker.md)). `ai_call` tampoco tiene RLS: son números sin contenido, y la aplicación necesita sumar los de todos para cuidar la cuota. `file_blob` y `tag` no tienen RLS: no son contenido y no salen de la aplicación sin pasar por un documento.
 
 ## Gestión
 

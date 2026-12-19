@@ -44,12 +44,11 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | Tabla | Claves candidatas | Dependencias | Forma | Nota |
 |---|---|---|---|---|
 | `conversation` | `id` | `id → user, title, created_at, archived_at` | FNBC | |
-| `message` | `id`; `(conversation, sequence)` | `id → role, content, status, mode` | FNBC | El usuario se deduce de la conversación. `status` y `mode` solo en respuestas (CHECK) |
+| `message` | `id`; `(conversation, sequence)` | `id → role, content, status, mode, reply_to, search_text` | FNBC | El usuario se deduce de la conversación. `status`, `mode` y `reply_to` (la pregunta que responde) solo en respuestas; `search_text` (la pregunta de seguimiento, completa) solo en preguntas (CHECK). Una pregunta puede tener varias respuestas escritas |
 | `retrieval_run` | `id`; `message` | `id → embedding_model, parameters, duration_ms` | FNBC | `parameters` es JSONB histórico |
 | `retrieval_hit` | `id`; `(run, chunk)` | `(run, chunk) → vector_rank, lexical_rank, fused_score, in_prompt` | FNBC | |
-| `llm_model`, `model_price` | `id`; `(model, valid_from)` | `(model, valid_from) → precios` | FNBC | El costo se calcula, no se guarda |
-| `prompt_version` | `id`; `(name, version)` | `id → template` | FNBC | Inmutable |
-| `generation_run` | `id`; `message` | `id → llm_model, prompt_version, tokens, ttft_ms, finish_reason` | FNBC | |
+| `ai_call` | `id` | `id → user_id, purpose, model, created_at, reserved, neurons, input_tokens, output_tokens` | FNBC | Una fila por llamada al modelo de chat, sin contenido. El gasto del día se suma, no se guarda ([ADR 0023](../adr/0023-respuesta-escrita.md)). `user_id` sin llave foránea: el gasto no cambia si la persona se da de baja |
+| `generation_run` | `message`; `call` | `message → call, prompt, finish_reason, first_text_ms, duration_ms` | FNBC | Solo respuestas escritas. Modelo y tokens están en `ai_call`. `prompt` es el nombre de las instrucciones, que viven en el código y no cambian (ADR 0023) |
 | `citation` | `id`; `(message, marker)` | `(message, marker) → chunk, start, end, score` | FNBC | La frase es `chunk.content[start:end]`: se calcula, no se copia, y el fragmento no cambia (ADR 0021). `chunk` en NULL si se borró su versión |
 | `feedback` | `id`; `message` | `message → rating, reason, comment` | FNBC | Sin `user`: se deduce del mensaje (3FN) |
 | `eval_*` | por tabla | | FNBC | |

@@ -1,0 +1,1 @@
+{% url 'chat:citation' answer.id q.quote.marker as cita %}<a class="cite" href="{{ cita }}" hx-get="{{ cita }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top" data-cite="{{ answer.id }}-{{ q.quote.marker }}" aria-label="Fuente {{ q.quote.marker }}: {{ q.quote.title }}">{{ q.quote.marker }}</a>

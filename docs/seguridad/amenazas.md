@@ -30,14 +30,14 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 |---|---|---|---|---|
 | A1 | Leer fragmentos de otro departamento (I) | Política única y RLS ([autorización](../arquitectura/autorizacion.md)) | Matriz rol × visibilidad × ruta | 3, 6 |
 | A2 | Probar identificadores ajenos (I) | UUIDv7 y 404 idéntico | `test_route_matrix.py`: cada ruta de documento, con cada intruso, responde igual que con un documento inexistente | 4 |
-| A3 | Ver respuestas viejas tras perder acceso (I) | Revisar acceso al mostrar y al reenviar historial | Revocar y reabrir la conversación | 7 |
+| A3 | Ver respuestas viejas tras perder acceso (I) | Revisar el acceso al mostrar; el modelo nunca recibe respuestas anteriores; solo se guarda texto con citas | `test_chat_security.py` y `test_written.py`: perder el acceso antes, durante y después de escribir | 7 |
 | A4 | Caché compartida entre alcances (I) | Alcance dentro de la clave | Misma pregunta, dos personas | 7 |
-| A5 | Instrucciones ocultas en un documento (T, E) | Contenido delimitado, LLM sin herramientas, salida saneada | Corpus de documentos hostiles | 7 |
-| A6 | Enlace o imagen en la respuesta que extrae datos (I) | Sin HTML ni recursos remotos; CSP | Respuesta simulada con imagen externa | 7 |
+| A5 | Instrucciones ocultas en un documento (T, E) | Pasajes delimitados que no pueden cerrar su marca, LLM sin herramientas, citas y cifras comprobadas ([ADR 0023](../adr/0023-respuesta-escrita.md)) | `test_written.py`: documento que intenta salir de su pasaje. Falta el corpus de documentos hostiles (PR 5) | 7 |
+| A6 | Enlace o imagen en la respuesta que extrae datos (I) | El texto del modelo se muestra como texto simple, sin HTML, Markdown ni enlaces; CSP en la fase 9 | `test_written.py`: respuesta con `<script>` y un enlace externo | 7 |
 | A7 | Archivo que agota recursos (D) | Límites de tamaño, páginas y tiempo; proceso aislado | Bomba ZIP, PDF enorme | 4, 5 |
 | A8 | Vulnerabilidad en el extractor (E) | Contenedor propio en red interna, sin internet ni base; solo lectura, sin root ni capacidades, con topes de memoria, CPU y procesos ([ADR 0017](../adr/0017-extractor-aislado.md)) | Salida a internet y conexión a la base desde el extractor, ambas rechazadas; pruebas de CI con `--network none`; con extractor, la web no abre PDF (`test_ingestion_through_the_service`) | 5 |
 | A9 | Robo o fijación de sesión (S) | Cookies seguras, rotación, 2FA | Atributos de cookie, rotación al entrar | 3 |
-| A10 | CSRF y WebSocket de otro sitio (S, T) | Token CSRF y `Origin`; el WebSocket exige sesión | `test_progress.py`: conexión sin sesión y con origen ajeno, ambas rechazadas | 3, 5 |
+| A10 | CSRF y WebSocket de otro sitio (S, T) | Token CSRF y `Origin`; el WebSocket exige sesión, y el del chat solo escribe una respuesta pedida antes con POST | `test_progress.py`: conexión sin sesión y con origen ajeno, ambas rechazadas; `test_written.py`: sin sesión y respuesta ajena | 3, 5, 7 |
 | A11 | Fuerza bruta (S) | Límite por cuenta e IP; errores uniformes | Intentos repetidos | 3 |
 | A12 | Administrador se concede acceso sin rastro (R, E) | Auditoría inmutable | `UPDATE` y `DELETE` rechazados por la base | 3 |
 | A13 | La deduplicación revela archivos ajenos (I) | Nunca informar la coincidencia | `test_security.py`: misma respuesta, página y bitácora que con un archivo nuevo | 4 |
@@ -45,7 +45,7 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A19 | Nombre de archivo que rompe rutas o encabezados (T) | Solo el nombre, sin rutas ni caracteres de control; el almacén usa el hash | `test_safe_filename_strips_paths_and_controls` y descarga con nombre hostil | 4 |
 | A20 | Ver la imagen de una página ajena, o después de perder el acceso (I) | Permiso y RLS en cada petición, aunque la imagen esté guardada; `no-store`; se borra con el archivo ([ADR 0022](../adr/0022-visor-de-pagina.md)) | `tests/integration/chat/test_viewer.py`: páginas ajenas, acceso revocado y versión anterior | 7 |
 | A14 | Contenido en logs o errores (I) | Enmascarado central | Buscar textos señuelo en los logs | 1, 9 |
-| A15 | Agotar la cuota de IA (D) | Cuota por usuario y global | Superar la cuota | 7 |
+| A15 | Agotar la cuota de IA (D) | Límite diario por persona y entre todos; se aparta el gasto máximo antes de llamar; una respuesta a la vez | `test_written.py`: superar cada límite | 7 |
 | A16 | Secretos publicados en GitHub (I) | Gitleaks en pre-commit y CI | Secreto de prueba bloqueado | 1 |
 | A17 | Dependencia comprometida (T) | Lockfile con hashes y análisis | CI | 1 |
 

@@ -59,6 +59,34 @@ Otras 71 frases son de Markdown, que no tiene páginas: se muestran como texto. 
 
 Esta medición mostró una frase cortada en la respuesta: un renglón que empezaba con número («5 días hábiles antes del viaje…») se tomaba por título. Se corrigió en la ingesta. Los resultados de arriba son anteriores a esa corrección.
 
+## Respuesta escrita (ADR 0023)
+
+Las 100 preguntas con `gpt-oss-20b`, las instrucciones `respuesta-v1` y 8 pasajes. Después, la comprobación de citas del código final sobre esas respuestas.
+
+**Cuántos pasajes mandar.** Preguntas, de las 75 con respuesta, cuya evidencia completa está en los pasajes:
+
+| Máximo por documento | 5 pasajes | 8 pasajes | 10 pasajes |
+|---|---|---|---|
+| 2 | 66 | 70 | 70 |
+| **4** | 67 | **71** | 72 |
+
+**Resultado:**
+
+| Tipo | Preguntas | Mostró respuesta | No encontró | Descartada |
+|---|---|---|---|---|
+| Con respuesta | 75 | 71 | 3 | 1 |
+| Sin respuesta o sin permiso | 25 | 0 | 25 | 0 |
+
+- **Correctas:** las 71, leídas una por una contra la evidencia esperada. En 67, las frases citadas la incluyen completa.
+- **«No encontré» con respuesta en el corpus:** en P036 y P056 la evidencia no estaba en los pasajes; en P008 sí estaba, en una tabla.
+- **Descartada:** P001. El documento dice «12 días, más 2 por año» y el modelo calculó 16, que no está escrito en el pasaje citado.
+- **Citas:** en 111 de 112 oraciones que afirman algo hay al menos una frase que las respalda (puntuación de 0.6 o más). Antes de comprobarlas, 27 de 116 venían sin cita y varias citaban un pasaje por otro.
+- **Costo:** 27 neuronas en promedio, 40 como máximo. Primer texto: p50 0.4 s, p95 0.7 s. Respuesta completa: p50 0.5 s, p95 1.0 s, sin contar la búsqueda ni la comprobación de citas.
+
+**Falla conocida: tablas en un solo renglón.** Al extraer la tabla de viáticos queda «Concepto Nacional Internacional Hospedaje 2,200 pesos 180 dólares Alimentos 750 pesos 70 dólares…». Para «¿Cuánto es el tope de alimentos en un viaje internacional?», las 4 respuestas dijeron «750 pesos o 70 dólares»; lo correcto es 70 dólares. Una regla sobre tablas en las instrucciones no cambió ninguna. El corpus no tiene preguntas de este tipo, así que los números de arriba no lo reflejan.
+
+**Gasto de esta medición:** unas 3,800 neuronas, contando las pruebas de instrucciones.
+
 ## Gasto de cuota en la respuesta extractiva
 
 Tres corridas con las 100 preguntas, unas 220 neuronas en total.
