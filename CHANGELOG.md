@@ -11,6 +11,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Al abrir una conversación se revisan de nuevo los permisos: si una fuente ya no se puede leer o cambió de versión, se oculta toda la respuesta y se pide volver a preguntar.
 - Avisos en el chat: sin evidencia, sin respuesta clara (la neurona de la fase 6) y búsqueda por significado no disponible. Funciona sin JavaScript; con HTMX, las preguntas siguientes se agregan al hilo.
 - Visor de página junto a la respuesta (ADR 0022): al abrir una cita se ve la página del documento como imagen, con la frase resaltada. Tiene vista de texto, página anterior y siguiente, y regreso a la frase citada. El permiso se revisa en cada imagen. Word se ve con sus páginas si está el extractor; Markdown, como texto.
+- Respuesta escrita por la IA, opcional, con el botón «Escribir la respuesta» (ADR 0023): usa solo los documentos que la persona puede leer y muestra las frases exactas que respaldan cada cita. Se descarta si no se puede comprobar o si trae una cifra que no está en sus fuentes. El texto aparece poco a poco, y se puede detener o pedir otra versión. Funciona sin JavaScript.
+- Límite diario para la respuesta escrita: 40 por persona y 8,000 neuronas entre todos (`AI_CHAT_DAILY_ANSWERS` y `AI_CHAT_DAILY_NEURONS`). La pantalla dice cuántas quedan y a qué hora se renuevan.
+- Preguntas de seguimiento: «¿y en el quinto año?» se entiende con las anteriores, y la pantalla muestra cómo se entendió.
 
 ### Corregido
 

@@ -2,6 +2,7 @@
 <article class="exchange" id="p-{{ exchange.question_id }}" aria-labelledby="q-{{ exchange.question_id }}">
   <h2 class="question" id="q-{{ exchange.question_id }}">{{ exchange.question }}</h2>
   <p class="byline">{{ exchange.asked_at|date:"j \d\e F, H:i"|lower }}</p>
+  {% if exchange.understood %}<p class="understood">La entendí como: «{{ exchange.understood }}»</p>{% endif %}
   {% if not answer %}
   <div class="answer-state"><c-notice tone="err" title="Esta pregunta se quedó sin respuesta">Algo falló al buscar en los documentos. Vuelve a preguntar.</c-notice></div>
   {% elif answer.revoked %}
@@ -14,25 +15,15 @@
   <div class="answer extracto">
     {% for q in item.quotes %}
     <blockquote class="extracto-cita">
-      <p>{% if q.quote.before %}{{ q.quote.before }} {% endif %}<mark class="evidence">{{ q.quote.text }}</mark>{% if q.quote.after %} {{ q.quote.after }}{% endif %}{% url 'chat:citation' answer.id q.quote.marker as cita %}<a class="cite" href="{{ cita }}" hx-get="{{ cita }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top" data-cite="{{ answer.id }}-{{ q.quote.marker }}" aria-label="Fuente {{ q.quote.marker }}: {{ q.quote.title }}">{{ q.quote.marker }}</a></p>
+      <p>{% if q.quote.before %}{{ q.quote.before }} {% endif %}<mark class="evidence">{{ q.quote.text }}</mark>{% if q.quote.after %} {{ q.quote.after }}{% endif %}{% include "chat/_cite.html" %}</p>
     </blockquote>
     {% endfor %}
   </div>
   <section class="answer-sources" aria-labelledby="fuentes-{{ exchange.question_id }}">
     <h3 id="fuentes-{{ exchange.question_id }}">Fuentes</h3>
-    <ol class="sources">
-      {% for q in item.quotes %}
-      <li>
-        {% url 'chat:citation' answer.id q.quote.marker as cita %}
-        <a class="source" href="{{ cita }}" hx-get="{{ cita }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top" data-cite="{{ answer.id }}-{{ q.quote.marker }}">
-          <span class="source-n">{{ q.quote.marker }}</span>
-          <span class="source-text"><span class="source-title">{{ q.quote.title }}</span>{% if q.meta %}<span class="source-meta">{{ q.meta }}</span>{% endif %}</span>
-          <span class="source-action">{% if q.quote.pages %}Ver página{% else %}Ver texto{% endif %}<c-icon name="next" /></span>
-        </a>
-      </li>
-      {% endfor %}
-    </ol>
+    {% include "chat/_sources.html" with quotes=item.quotes %}
   </section>
+  {% include "chat/_written.html" with oob=False %}
   {% endif %}
 </article>
 {% endwith %}

@@ -1,10 +1,10 @@
-"""Pantalla «Preguntar»: respuestas con frases de los documentos, sin generar texto (ADR 0021).
+"""Pantalla «Preguntar»: respuestas con frases de los documentos, sin generar texto (ADR 0021),
+y la respuesta escrita por el modelo cuando alguien la pide (ADR 0023).
 
 Funciona sin JavaScript: el formulario hace POST y vuelve a la conversación. Con HTMX, la
 primera pregunta abre la conversación y las siguientes se agregan al hilo.
 """
 
-from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
@@ -13,52 +13,25 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
 
 from motor_rag.chat.api import (
     MAX_QUESTION,
     CitedPage,
     Exchange,
-    Quote,
     ask,
     cited_page,
     conversation,
     recent_conversations,
+    request_written,
+    write,
+    writing_quota,
+    written_exchange,
 )
 from motor_rag.chat.interface.forms import AskForm
-from motor_rag.retrieval.api import pages_label
+from motor_rag.chat.interface.presenter import view_of, written_context
 from motor_rag.shared.domain.errors import DomainError, NotFoundError
-
-
-@dataclass(frozen=True, slots=True)
-class QuoteView:
-    quote: Quote
-    meta: str  # «Página 3 · Solicitud y autorización»
-
-
-@dataclass(frozen=True, slots=True)
-class ExchangeView:
-    exchange: Exchange
-    quotes: tuple[QuoteView, ...]
-
-
-def _view(exchange: Exchange) -> ExchangeView:
-    quotes = exchange.answer.quotes if exchange.answer else ()
-    return ExchangeView(
-        exchange,
-        tuple(
-            QuoteView(
-                q,
-                " · ".join(
-                    part
-                    for part in (pages_label(q.pages), q.section if q.section != q.title else "")
-                    if part
-                ),
-            )
-            for q in quotes
-        ),
-    )
 
 
 def _user(request: HttpRequest) -> UUID:
@@ -78,11 +51,14 @@ def _page(
     form: AskForm,
     status: int = 200,
     viewer: dict[str, Any] | None = None,
+    write_error: tuple[UUID, str] | None = None,
 ) -> HttpResponse:
+    refused, reason = write_error or (None, "")
     context: dict[str, Any] = {
         "conversation_id": conversation_id,
         "title": title,
-        "exchanges": [_view(e) for e in exchanges],
+        "exchanges": [view_of(e, reason if e.question_id == refused else "") for e in exchanges],
+        "quota": writing_quota(user_id),
         "recent": recent_conversations(user_id),
         "form": form,
         "max_length": MAX_QUESTION,
@@ -128,7 +104,7 @@ def _post(
                 request,
                 "chat/_exchange.html",
                 {
-                    "item": _view(asked.exchange),
+                    **written_context(user_id, asked.exchange),
                     "degraded": asked.degraded,
                     "oob": True,
                     "max_length": MAX_QUESTION,
@@ -182,6 +158,45 @@ def conversation_page(request: HttpRequest, conversation_id: UUID) -> HttpRespon
         exchanges=exchanges,
         form=form,
         status=422 if form.errors else 200,
+    )
+
+
+@login_required
+@never_cache
+@require_POST
+def write_answer(request: HttpRequest, question_id: UUID) -> HttpResponse:
+    """Pide la respuesta escrita. Con HTMX la escribe el WebSocket; sin JavaScript, aquí."""
+    user_id = _user(request)
+    htmx = bool(request.headers.get("HX-Request"))
+    error, status = "", 200
+    try:
+        try:
+            message_id = request_written(user_id, question_id)
+            if not htmx:
+                write(user_id, message_id)
+        except NotFoundError:
+            raise
+        except DomainError as refused:
+            error, status = refused.detail, refused.status
+        conversation_id, exchange = written_exchange(user_id, question_id)
+        if htmx:
+            context = written_context(user_id, exchange, write_error=error)
+            return render(request, "chat/_written.html", context)
+        if not error:
+            url = reverse("chat:conversation", args=[conversation_id])
+            return redirect(f"{url}#escrita-{question_id}")
+        title, exchanges = conversation(user_id, conversation_id)
+    except NotFoundError:
+        raise Http404 from None
+    return _page(
+        request,
+        user_id,
+        conversation_id=conversation_id,
+        title=title,
+        exchanges=exchanges,
+        form=AskForm(),
+        status=status,
+        write_error=(question_id, error),
     )
 
 

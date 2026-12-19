@@ -1,10 +1,14 @@
 """Interfaz pública del módulo. Otros módulos solo importan desde aquí."""
 
+import threading
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
+from django.utils import timezone
+
 from motor_rag.access.api import acting_as
-from motor_rag.ai.api import embedding_provider
+from motor_rag.ai.api import call_ledger, chat_provider, embedding_provider, renews_at
 from motor_rag.chat.application.ask import (
     cited_chunks,
     draft_answer,
@@ -12,10 +16,14 @@ from motor_rag.chat.application.ask import (
     open_question,
     save_answer,
 )
+from motor_rag.chat.application.understand import understand
+from motor_rag.chat.application.write import Tools, Writer, request_writing
 from motor_rag.chat.domain.conversation import (
     MAX_QUESTION,
+    AlreadyWritingError,
     Answer,
     ConversationSummary,
+    DailyAnswersSpentError,
     EmptyQuestionError,
     Exchange,
     QuestionTooLongError,
@@ -23,29 +31,45 @@ from motor_rag.chat.domain.conversation import (
     Status,
     clean_question,
 )
+from motor_rag.chat.domain.follow_up import HISTORY
+from motor_rag.chat.domain.written import Block
 from motor_rag.chat.infrastructure.repository import BatchedEmbedder, DjangoConversationStore
 from motor_rag.ingestion.api import PageImageUnavailableError, PageView, page_image, view_page
-from motor_rag.retrieval.api import Passage, passages_by_id, search
+from motor_rag.retrieval.api import Passage, SearchSettings, passages_by_id, search
 from motor_rag.shared.domain.errors import NotFoundError
 
 __all__ = [
     "MAX_QUESTION",
+    "AlreadyWritingError",
     "Answer",
     "Asked",
+    "Block",
     "CitedPage",
     "ConversationSummary",
+    "DailyAnswersSpentError",
     "EmptyQuestionError",
     "Exchange",
     "QuestionTooLongError",
     "Quote",
     "Status",
+    "Writer",
+    "WritingQuota",
     "ask",
     "cited_page",
     "conversation",
     "recent_conversations",
+    "request_written",
+    "write",
+    "writer",
+    "writing_quota",
+    "written_exchange",
 ]
 
 RECENT = 30
+# Para escribir se buscan más pasajes que para copiar frases, y hasta cuatro del mismo
+# documento: con ocho, 71 de las 75 preguntas reciben toda su evidencia (docs/evaluacion).
+WRITING_PASSAGES = 8
+WRITING_SETTINGS = SearchSettings(per_document=4)
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,13 +91,19 @@ def ask(
     store = DjangoConversationStore()
     with acting_as(user_id):
         conversation_id, question_id = open_question(store, user_id, conversation_id, question)
-    found = search(user_id, question, department_ids=department_ids)
-    draft = draft_answer(question, found, BatchedEmbedder(embedding_provider()))
+        previous = store.previous_questions(question_id, HISTORY)
+    complete = understand(
+        user_id, question, previous, provider=chat_provider(), ledger=call_ledger()
+    )
+    found = search(user_id, complete, department_ids=department_ids)
+    draft = draft_answer(complete, found, BatchedEmbedder(embedding_provider()))
     with acting_as(user_id):
-        answer_id = save_answer(store, conversation_id, draft)
+        if complete != question:
+            store.understand(question_id, complete)
+        answer_id = save_answer(store, question_id, draft)
         pair = [m for m in store.messages(conversation_id) if m.id in {question_id, answer_id}]
     cited = passages_by_id(user_id, cited_chunks(pair))
-    return Asked(conversation_id, exchanges(pair, cited)[0], draft.degraded)
+    return Asked(conversation_id, exchanges(pair, cited, timezone.now())[0], draft.degraded)
 
 
 def conversation(user_id: UUID, conversation_id: UUID) -> tuple[str, list[Exchange]]:
@@ -84,7 +114,63 @@ def conversation(user_id: UUID, conversation_id: UUID) -> tuple[str, list[Exchan
         if title is None:
             raise NotFoundError
         messages = store.messages(conversation_id)
-    return title, exchanges(messages, passages_by_id(user_id, cited_chunks(messages)))
+    cited = passages_by_id(user_id, cited_chunks(messages))
+    return title, exchanges(messages, cited, timezone.now())
+
+
+@dataclass(frozen=True, slots=True)
+class WritingQuota:
+    left: int  # respuestas escritas que le quedan hoy a esa persona
+    renews_at: datetime
+
+
+def writing_quota(user_id: UUID) -> WritingQuota:
+    return WritingQuota(call_ledger().answers_left(user_id), renews_at(timezone.now()))
+
+
+def _find(user_id: UUID, question: str) -> tuple[Passage, ...]:
+    return search(user_id, question, limit=WRITING_PASSAGES, settings=WRITING_SETTINGS).passages
+
+
+def _tools() -> Tools:
+    return Tools(
+        store=DjangoConversationStore(),
+        ledger=call_ledger(),
+        provider=chat_provider(),
+        embedder=BatchedEmbedder(embedding_provider()),
+        find=_find,
+    )
+
+
+def request_written(user_id: UUID, question_id: UUID) -> UUID:
+    """Pide que el modelo escriba la respuesta (ADR 0023). La escribe quien llame a `writer`."""
+    return request_writing(_tools(), user_id, question_id, timezone.now())
+
+
+def writer(user_id: UUID, message_id: UUID) -> Writer:
+    return Writer(_tools(), user_id, message_id)
+
+
+def write(user_id: UUID, message_id: UUID) -> None:
+    """Escribe la respuesta pedida, de principio a fin."""
+    writing = writer(user_id, message_id)
+    if writing.start(timezone.now()):
+        writing.read(threading.Event())
+        writing.finish()
+
+
+def written_exchange(user_id: UUID, message_id: UUID) -> tuple[UUID, Exchange]:
+    """La conversación y la pregunta con sus respuestas. `message_id`: la pregunta o una
+    respuesta suya."""
+    store = DjangoConversationStore()
+    with acting_as(user_id):
+        found = store.located(message_id)
+        if found is None:
+            raise NotFoundError
+        conversation_id, question_id = found
+        messages = [m for m in store.messages(conversation_id) if question_id in {m.id, m.reply_to}]
+    cited = passages_by_id(user_id, cited_chunks(messages))
+    return conversation_id, exchanges(messages, cited, timezone.now())[0]
 
 
 def recent_conversations(user_id: UUID) -> list[ConversationSummary]:

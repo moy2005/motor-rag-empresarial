@@ -52,9 +52,13 @@ def test_a_citation_cannot_point_to_an_unreadable_chunk(corpus: Corpus) -> None:
         hidden = Chunk.objects.exclude(id__in=readable)[0]
     with acting_as(lucia):
         conversation = Conversation.objects.create(user_id=lucia, title="Prueba")
+        question = Message.objects.create(
+            conversation=conversation, sequence=1, role="person", content="¿?"
+        )
         answer = Message.objects.create(
             conversation=conversation,
-            sequence=1,
+            sequence=2,
+            reply_to=question,
             role="assistant",
             status="answered",
             mode="extractive",

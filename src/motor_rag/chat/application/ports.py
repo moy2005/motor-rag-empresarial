@@ -34,6 +34,33 @@ class StoredMessage:
     status: Status | None
     created_at: datetime
     citations: tuple[StoredCitation, ...]
+    mode: Mode | None = None
+    reply_to: UUID | None = None  # la pregunta que responde
+    search_text: str = ""  # una pregunta de seguimiento, ya completa
+
+
+@dataclass(frozen=True, slots=True)
+class WritingJob:
+    """Lo que hace falta para escribir una respuesta pedida."""
+
+    question_id: UUID
+    question: str  # completa, si era de seguimiento
+    again: bool  # ya había otra versión
+
+
+@dataclass(frozen=True, slots=True)
+class NewRun:
+    """Cómo se generó una respuesta escrita. Sin contenido."""
+
+    call_id: UUID
+    prompt: str
+    finish_reason: str
+    first_text_ms: int | None
+    duration_ms: int
+
+
+class SourceGoneError(Exception):
+    """Una fuente dejó de ser legible mientras se escribía la respuesta."""
 
 
 class ConversationStore(Protocol):
@@ -47,9 +74,17 @@ class ConversationStore(Protocol):
 
     def add_question(self, conversation_id: UUID, text: str) -> UUID: ...
 
+    def previous_questions(self, question_id: UUID, limit: int) -> list[str]:
+        """Las anteriores de esa conversación, completas, de la más vieja a la más nueva."""
+        ...
+
+    def understand(self, question_id: UUID, search_text: str) -> None:
+        """Guarda la pregunta de seguimiento ya completa."""
+        ...
+
     def add_answer(
         self,
-        conversation_id: UUID,
+        question_id: UUID,
         status: Status,
         mode: Mode,
         citations: Sequence[NewCitation],
@@ -58,6 +93,29 @@ class ConversationStore(Protocol):
     def recent(self, user_id: UUID, limit: int) -> list[ConversationSummary]: ...
 
     def messages(self, conversation_id: UUID) -> list[StoredMessage]: ...
+
+    def writing_now(self, user_id: UUID, since: datetime) -> tuple[UUID, UUID] | None:
+        """La respuesta en curso de esa persona, desde `since`: mensaje y pregunta."""
+        ...
+
+    def request_written(self, question_id: UUID) -> UUID | None:
+        """Crea la respuesta pendiente. None si la pregunta no existe o es de otra persona."""
+        ...
+
+    def claim_written(self, message_id: UUID, since: datetime) -> WritingJob | None:
+        """La toma quien llega primero, si sigue pendiente y se pidió después de `since`."""
+        ...
+
+    def finish_written(
+        self,
+        message_id: UUID,
+        status: Status,
+        text: str,
+        citations: Sequence[NewCitation],
+        run: NewRun | None,
+    ) -> None:
+        """Lanza `SourceGoneError` si la persona ya no puede leer un fragmento citado."""
+        ...
 
     def citation(self, message_id: UUID, marker: int) -> tuple[UUID, StoredCitation] | None:
         """La cita y su conversación. None si no existe o es de otra persona."""

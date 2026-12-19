@@ -24,8 +24,7 @@
     }
   };
 
-  let lastCite = null;
-  let focusViewer = false;
+  let lastCite = null, focusViewer = false;
   const narrow = () => matchMedia("(width < 75rem)").matches;
 
   // Menús desplegables (<details>): se cierran al hacer clic fuera o con Escape.
@@ -76,6 +75,9 @@
     if (visor && (lost || (focusViewer && narrow()))) visor.focus();
     focusViewer = false;
   });
+  // Al terminar la respuesta escrita, «Detener» pasa a «Otra versión» sin perder el foco.
+  let kept = ""; document.addEventListener("htmx:oobBeforeSwap", () => { kept = document.activeElement?.id; });
+  document.addEventListener("htmx:oobAfterSwap", () => { if (kept && document.activeElement === document.body) document.getElementById(kept)?.focus({ preventScroll: true }); });
 
   // Subida con progreso: un archivo por petición. Sin JavaScript se envía igual. `data-upload-many`: JSON.
   const mb = (n) => `${(n / 1048576).toLocaleString("es-MX", { maximumFractionDigits: 1 })} MB`;
@@ -142,8 +144,5 @@
     input.value = "";
   });
 
-  document.addEventListener("DOMContentLoaded", () => {
-    syncToggles();
-    syncCites();
-  });
+  document.addEventListener("DOMContentLoaded", () => { syncToggles(); syncCites(); });
 })();

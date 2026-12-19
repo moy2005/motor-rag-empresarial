@@ -7,6 +7,7 @@ aunque la búsqueda falle.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 from motor_rag.ai.api import AIError
@@ -23,6 +24,7 @@ from motor_rag.chat.domain.conversation import (
     Quote,
     Role,
     Status,
+    seen_status,
     title_for,
 )
 from motor_rag.chat.domain.extractive import (
@@ -33,6 +35,7 @@ from motor_rag.chat.domain.extractive import (
     rank,
     spans,
 )
+from motor_rag.chat.domain.written import blocks
 from motor_rag.retrieval.api import Passage, SearchResult
 from motor_rag.shared.domain.errors import NotFoundError
 
@@ -91,12 +94,12 @@ def draft_answer(question: str, found: SearchResult, embedder: Embedder) -> Draf
     return Draft(status, citations, degraded=degraded)
 
 
-def save_answer(store: ConversationStore, conversation_id: UUID, draft: Draft) -> UUID:
-    return store.add_answer(conversation_id, draft.status, Mode.EXTRACTIVE, draft.citations)
+def save_answer(store: ConversationStore, question_id: UUID, draft: Draft) -> UUID:
+    return store.add_answer(question_id, draft.status, Mode.EXTRACTIVE, draft.citations)
 
 
-def _answer(message: StoredMessage, cited: Mapping[UUID, Passage]) -> Answer:
-    status = message.status or Status.NO_EVIDENCE
+def _answer(message: StoredMessage, cited: Mapping[UUID, Passage], now: datetime) -> Answer:
+    status = seen_status(message.status or Status.NO_EVIDENCE, message.created_at, now)
     quotes = []
     for citation in message.citations:
         passage = cited.get(citation.chunk_id) if citation.chunk_id else None
@@ -117,24 +120,53 @@ def _answer(message: StoredMessage, cited: Mapping[UUID, Passage]) -> Answer:
                 after=after,
             )
         )
-    return Answer(message.id, status, message.created_at, tuple(quotes))
+    return Answer(
+        message.id,
+        status,
+        message.created_at,
+        tuple(quotes),
+        blocks=blocks(message.content) if message.mode is Mode.WRITTEN else (),
+    )
 
 
 def cited_chunks(messages: Sequence[StoredMessage]) -> list[UUID]:
     return [c.chunk_id for m in messages for c in m.citations if c.chunk_id is not None]
 
 
-def exchanges(messages: Sequence[StoredMessage], cited: Mapping[UUID, Passage]) -> list[Exchange]:
-    """Cada pregunta con la respuesta que la sigue, si ya la tiene."""
+def _shown(written: Sequence[Answer]) -> tuple[Answer | None, Status | None]:
+    """De las versiones escritas, la que se muestra: la que está en curso, o la última buena.
+    También cómo terminó el último intento, si no es esa."""
+    if not written:
+        return None, None
+    last = written[-1]
+    good = [a for a in written if a.status is Status.ANSWERED]
+    if last.in_progress or not good:
+        return last, None
+    return good[-1], None if good[-1] is last else last.status
+
+
+def exchanges(
+    messages: Sequence[StoredMessage], cited: Mapping[UUID, Passage], now: datetime
+) -> list[Exchange]:
+    """Cada pregunta con sus respuestas, si ya las tiene."""
     result: list[Exchange] = []
-    for index, message in enumerate(messages):
-        if message.role is not Role.PERSON:
+    for question in messages:
+        if question.role is not Role.PERSON:
             continue
-        following = messages[index + 1] if index + 1 < len(messages) else None
-        answer = (
-            _answer(following, cited)
-            if following is not None and following.role is Role.ASSISTANT
-            else None
+        replies = [m for m in messages if m.reply_to == question.id]
+        copied = [m for m in replies if m.mode is not Mode.WRITTEN]
+        written, last_try = _shown(
+            [_answer(m, cited, now) for m in replies if m.mode is Mode.WRITTEN]
         )
-        result.append(Exchange(message.id, message.content, message.created_at, answer))
+        result.append(
+            Exchange(
+                question.id,
+                question.content,
+                question.created_at,
+                _answer(copied[-1], cited, now) if copied else None,
+                understood=question.search_text,
+                written=written,
+                last_try=last_try,
+            )
+        )
     return result

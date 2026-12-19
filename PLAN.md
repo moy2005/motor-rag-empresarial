@@ -281,12 +281,11 @@ erDiagram
 | `embedding_model` | provider, name, dimensions, is_active | Único (provider, name) |
 | `chunk_embedding` | chunk, embedding_model, embedding vector(1024) | Único (chunk, embedding_model) |
 | `conversation` | user, title, created_at, archived_at | Índice (user, created_at) |
-| `message` | conversation, sequence, role, content, status | Único (conversation, sequence) |
+| `message` | conversation, sequence, role, content, status, mode, reply_to, search_text | Único (conversation, sequence) |
 | `retrieval_run` | message, embedding_model, parameters, duration_ms | Uno por mensaje |
 | `retrieval_hit` | run, chunk, vector_rank, lexical_rank, fused_score, in_prompt | Único (run, chunk) |
-| `llm_model`, `model_price` | Modelo; precio con `valid_from` | Único (model, valid_from) |
-| `prompt_version` | name, version, template | Único (name, version); no se edita |
-| `generation_run` | message, llm_model, prompt_version, tokens, ttft_ms, finish_reason | Uno por mensaje |
+| `ai_call` | user_id, purpose, model, reserved, neurons, tokens | Una fila por llamada; el gasto del día se suma (ADR 0023) |
+| `generation_run` | message, call, prompt, finish_reason, first_text_ms, duration_ms | Uno por respuesta escrita; el prompt tiene versión en el código (ADR 0023) |
 | `citation` | message, marker, chunk | Único (message, marker) |
 | `feedback` | message, rating, reason, comment | Uno por mensaje |
 | `eval_dataset`, `eval_case`, `eval_run`, `eval_result` | Preguntas, fuentes esperadas y resultados | Único (run, case) |

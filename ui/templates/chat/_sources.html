@@ -1,0 +1,12 @@
+<ol class="sources">
+  {% for q in quotes %}
+  <li>
+    {% url 'chat:citation' answer.id q.quote.marker as cita %}
+    <a class="source" href="{{ cita }}" hx-get="{{ cita }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top" data-cite="{{ answer.id }}-{{ q.quote.marker }}">
+      <span class="source-n">{{ q.quote.marker }}</span>
+      <span class="source-text"><span class="source-title">{{ q.quote.title }}</span>{% if q.meta %}<span class="source-meta">{{ q.meta }}</span>{% endif %}{% if with_text %}<span class="source-phrase">«{{ q.quote.text|truncatechars:220 }}»</span>{% endif %}</span>
+      <span class="source-action">{% if q.quote.pages %}Ver página{% else %}Ver texto{% endif %}<c-icon name="next" /></span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>

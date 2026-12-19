@@ -1,11 +1,12 @@
 """Conversaciones: preguntas de una persona y lo que se le respondió."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from uuid import UUID
 
-from motor_rag.shared.domain.errors import DomainError
+from motor_rag.chat.domain.written import Block
+from motor_rag.shared.domain.errors import ConflictError, DomainError
 
 TITLE_LENGTH = 80
 
@@ -21,10 +22,30 @@ class Status(StrEnum):
     ANSWERED = "answered"
     UNCLEAR = "unclear"  # hay pasajes, pero ninguno responde con claridad (ADR 0020)
     NO_EVIDENCE = "no_evidence"  # no hay nada que la persona pueda leer sobre esto
+    # Solo respuestas escritas por el modelo (ADR 0023).
+    PENDING = "pending"  # pedida; empieza cuando la pantalla se conecta
+    WRITING = "writing"
+    INTERRUPTED = "interrupted"  # la persona la detuvo, o se cortó a la mitad
+    UNVERIFIED = "unverified"  # no se pudo comprobar contra los documentos: se descartó
+    LIMITED = "limited"  # se acabó el límite del día
+    FAILED = "failed"  # el modelo no respondió
+
+
+IN_PROGRESS = frozenset({Status.PENDING, Status.WRITING})
+# Una respuesta tarda segundos. Pasado este tiempo, quien la escribía ya no está.
+STALE_AFTER = timedelta(minutes=2)
+
+
+def seen_status(status: Status, created_at: datetime, now: datetime) -> Status:
+    """Una respuesta que quedó a medias hace rato se muestra como interrumpida."""
+    if status in IN_PROGRESS and now - created_at > STALE_AFTER:
+        return Status.INTERRUPTED
+    return status
 
 
 class Mode(StrEnum):
     EXTRACTIVE = "extractive"  # frases de los documentos, sin generar texto (ADR 0021)
+    WRITTEN = "written"  # texto del modelo con citas comprobadas (ADR 0023)
 
 
 def title_for(question: str) -> str:
@@ -59,6 +80,11 @@ class Answer:
     quotes: tuple[Quote, ...]
     # Alguna fuente ya no se puede leer: se oculta la respuesta completa (PLAN, 5).
     revoked: bool = False
+    blocks: tuple[Block, ...] = ()  # el texto del modelo; vacío en la extractiva
+
+    @property
+    def in_progress(self) -> bool:
+        return self.status in IN_PROGRESS
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +93,10 @@ class Exchange:
     question: str
     asked_at: datetime
     answer: Answer | None
+    understood: str = ""  # cómo se entendió una pregunta de seguimiento, si cambió
+    written: Answer | None = None
+    # Cómo terminó el último intento, si se muestra una versión anterior.
+    last_try: Status | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,3 +126,14 @@ def clean_question(raw: str) -> str:
     if len(text) > MAX_QUESTION:
         raise QuestionTooLongError
     return text
+
+
+class AlreadyWritingError(ConflictError):
+    code = "already_writing"
+    title = "Ya se está escribiendo otra respuesta. Espera a que termine."
+
+
+class DailyAnswersSpentError(DomainError):
+    code = "daily_answers_spent"
+    title = "Se acabaron las respuestas escritas de hoy."
+    status = 429

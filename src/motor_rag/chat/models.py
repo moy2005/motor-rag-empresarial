@@ -1,3 +1,8 @@
-from motor_rag.chat.infrastructure.models import Citation, Conversation, Message
+from motor_rag.chat.infrastructure.models import (
+    Citation,
+    Conversation,
+    GenerationRun,
+    Message,
+)
 
-__all__ = ["Citation", "Conversation", "Message"]
+__all__ = ["Citation", "Conversation", "GenerationRun", "Message"]

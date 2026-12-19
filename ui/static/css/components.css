@@ -218,13 +218,14 @@ textarea.input { resize: vertical; field-sizing: content; min-height: 4.5rem; ma
   & .source-text { display: flex; flex-direction: column; min-width: 0; }
   & .source-title { font-weight: 600; }
   & .source-meta { font-size: var(--text-sm); color: var(--color-ink-2); }
+  & .source-phrase { margin-block-start: var(--space-1); font-family: var(--font-read); font-size: var(--text-sm); color: var(--color-ink-2); }
   & .source-action { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); white-space: nowrap; }
 
   &[aria-current="true"] {
     background: var(--color-evidence);
     color: var(--color-on-evidence);
     & .source-n { background: var(--color-accent); color: var(--color-on-accent); }
-    & .source-meta, & .source-action { color: inherit; }
+    & .source-meta, & .source-phrase, & .source-action { color: inherit; }
   }
 
   &.source--revoked {
