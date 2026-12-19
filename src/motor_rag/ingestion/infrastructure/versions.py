@@ -1,3 +1,4 @@
+from collections.abc import Set
 from typing import BinaryIO
 from uuid import UUID
 
@@ -21,3 +22,6 @@ class LibraryVersions:
 
     def publish(self, version_id: UUID) -> bool:
         return library.publish_version(version_id)
+
+    def current(self, kinds: Set[library.FileKind]) -> list[tuple[UUID, UUID]]:
+        return library.published_versions(kinds)

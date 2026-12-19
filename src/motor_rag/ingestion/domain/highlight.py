@@ -26,7 +26,7 @@ class Area:
     y1: float
 
 
-def _letters(text: str) -> tuple[str, list[int]]:
+def letters_of(text: str) -> tuple[str, list[int]]:
     """Letras y números en minúsculas, y en qué posición del texto estaba cada uno."""
     kept: list[str] = []
     places: list[int] = []
@@ -40,8 +40,8 @@ def _letters(text: str) -> tuple[str, list[int]]:
 
 def mark(text: str, passage: str) -> tuple[int, int] | None:
     """`text[inicio:fin]` es la frase, con sus espacios y signos; None si no está completa."""
-    needle, _ = _letters(passage)
-    haystack, places = _letters(text)
+    needle, _ = letters_of(passage)
+    haystack, places = letters_of(text)
     at = haystack.find(needle) if needle else -1
     if at < 0:
         return None
@@ -88,13 +88,13 @@ def locate(
 
     Si la frase se repite en la página, gana la que está en la zona del fragmento (`near`).
     """
-    needle, _ = _letters(passage)
+    needle, _ = letters_of(passage)
     if not needle:
         return (), False
     letters: list[str] = []
     owners: list[tuple[int, int]] = []  # de cada letra: su caja y su posición en ella
     for index, box in enumerate(boxes):
-        kept, places = _letters(box.text)
+        kept, places = letters_of(box.text)
         letters.append(kept)
         owners.extend((index, place) for place in places)
     haystack = "".join(letters)

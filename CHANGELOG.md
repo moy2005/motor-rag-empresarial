@@ -15,8 +15,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Límite diario para la respuesta escrita: 40 por persona y 8,000 neuronas entre todos (`AI_CHAT_DAILY_ANSWERS` y `AI_CHAT_DAILY_NEURONS`). La pantalla dice cuántas quedan y a qué hora se renuevan.
 - Preguntas de seguimiento: «¿y en el quinto año?» se entiende con las anteriores, y la pantalla muestra cómo se entendió.
 
+- Tablas por filas y columnas al procesar PDF y Word (ADR 0024). Antes quedaban en un renglón y la respuesta escrita podía dar el valor de otra columna: en las preguntas sobre tablas, las correctas pasaron de 26 a 31 de 32. Una fila citada dice el nombre de sus columnas.
+- Comando `reprocesar`: aplica las mejoras de lectura a los documentos ya publicados, que siguen disponibles mientras tanto (`docs/operacion/arranque.md`).
+
 ### Corregido
 
+- Al volver a procesar un documento cuyo texto no cambió, o al reintentar su ingesta, se perdía en qué página estaba cada pasaje.
+- Una cifra escrita por la IA como «41 500» se tomaba por distinta de «41,500» y se descartaba la respuesta.
 - Al procesar PDF y Word, un renglón que empezaba con número («5 días hábiles antes…») se tomaba por título y cortaba la frase. Aplica a los documentos que se procesen desde ahora.
 
 ## 0.6.0 - 2026-12-17

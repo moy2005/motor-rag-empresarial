@@ -8,8 +8,9 @@ el fragmento, para resaltarla en su contexto.
 import math
 import re
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from itertools import zip_longest
 
 # Fin de frase seguido de algo que empieza otra, o un salto de línea (filas de tabla, viñetas).
 _BREAK = re.compile(r"(?<=[.!?…;])[ \t]+(?=[\"«¿¡(]?[A-ZÁÉÍÓÚÑ0-9])|[ \t]*\n+[ \t]*")
@@ -90,28 +91,52 @@ class Span:
     text: str
 
 
-def _clean(piece: str) -> str:
-    # Las filas de tabla en Markdown se leen mejor sin los bordes.
-    if piece.startswith("|"):
-        cells = [cell.strip() for cell in piece.strip("|").split("|")]
-        return " · ".join(cell for cell in cells if cell)
-    return piece
+def _cells(row: str) -> list[str]:
+    return [cell.strip() for cell in row.removeprefix("|").removesuffix("|").split("|")]
+
+
+def _clean(piece: str, header: Sequence[str] = ()) -> str:
+    """Una fila de tabla sin bordes y con el nombre de sus columnas: «Alimentos · Nacional: 750
+    pesos». La primera celda dice de qué es la fila y no lleva nombre."""
+    if not piece.startswith("|"):
+        return piece
+    cells = _cells(piece)
+    names = header if len(header) == len(cells) else [""] * len(cells)
+    return " · ".join(
+        f"{name}: {cell}" if index and name else cell
+        for index, (name, cell) in enumerate(zip(names, cells, strict=True))
+        if cell
+    )
+
+
+def _pieces(content: str) -> Iterator[tuple[int, int]]:
+    """Dónde empieza y termina cada frase o renglón. Una fila de tabla no se corta."""
+    start = 0
+    for match in _BREAK.finditer(content):
+        if "\n" not in match[0] and content.startswith("|", start):
+            continue
+        yield start, match.start()
+        start = match.end()
+    yield start, len(content)
 
 
 def spans(content: str, passage: int = 0) -> list[Span]:
-    """Frases de un fragmento con su posición. Omite títulos, bordes de tabla y frases cortas."""
+    """Frases de un fragmento con su posición. Omite títulos, encabezados y bordes de tabla, y
+    frases cortas."""
     found = []
-    start = 0
-    for match in [*_BREAK.finditer(content), None]:
-        end = match.start() if match else len(content)
-        piece = content[start:end].strip()
+    header: list[str] = []
+    pieces = [(start, content[start:end].strip()) for start, end in _pieces(content)]
+    for (start, piece), (_, following) in zip_longest(pieces, pieces[1:], fillvalue=(0, "")):
+        if not piece.startswith("|") or content[:start].endswith("\n\n"):
+            header = []  # termina la tabla
+        if piece.startswith("|") and following and _TABLE_RULE.match(following):
+            header = _cells(piece)
+            continue
         if piece and not piece.startswith("#") and not _TABLE_RULE.match(piece):
-            text = _clean(piece)
+            text = _clean(piece, header)
             if len(_WORD.findall(text)) >= MIN_WORDS:
                 offset = content.index(piece, start)
                 found.append(Span(passage, offset, offset + len(piece), text))
-        if match:
-            start = match.end()
     return found
 
 
@@ -182,11 +207,13 @@ def context(content: str, start: int, end: int) -> tuple[str, str, str]:
     paragraph_start = content.rfind("\n", 0, start) + 1
     paragraph_end = content.find("\n", end)
     paragraph_end = len(content) if paragraph_end == -1 else paragraph_end
-    inside = [s for s in spans(content) if paragraph_start <= s.start and s.end <= paragraph_end]
+    phrases = spans(content)
+    inside = [s for s in phrases if paragraph_start <= s.start and s.end <= paragraph_end]
     before = next((s for s in reversed(inside) if s.end <= start), None)
     after = next((s for s in inside if s.start >= end), None)
     return (
         content[before.start : start].strip() if before else "",
-        _clean(content[start:end]),
+        # Como se eligió: una fila de tabla lleva los nombres de sus columnas.
+        next((s.text for s in phrases if (s.start, s.end) == (start, end)), content[start:end]),
         content[end : after.end].strip() if after else "",
     )

@@ -18,7 +18,9 @@ _PAGE_NUMBER = re.compile(
     r"^\s*(?:p[aá]g(?:ina)?\.?\s*)?[-\u2013]?\s*\d{1,3}\s*[-\u2013]?\s*(?:(?:de|/)\s*\d{1,4})?\s*$",
     re.IGNORECASE,
 )
-_HYPHENATED = re.compile(r"(\w)-\n(?=[a-záéíóúüñ])")
+HYPHENATED = re.compile(r"(\w)-\n(?=[a-záéíóúüñ])")
+# El renglón de guiones de una tabla: no dice nada, así que no cuenta como borde.
+_TABLE_RULE = re.compile(r"^\|(?: --- \|)+$")
 _SPACES = re.compile(r"[ \t\u00a0]+")
 
 
@@ -35,7 +37,9 @@ def signature(line: str) -> str:
 
 
 def _edge_indexes(lines: list[str]) -> set[int]:
-    filled = [index for index, line in enumerate(lines) if line.strip()]
+    filled = [
+        index for index, line in enumerate(lines) if line.strip() and not _TABLE_RULE.match(line)
+    ]
     return set(filled[:EDGE_LINES] + filled[-EDGE_LINES:])
 
 
@@ -60,6 +64,12 @@ def clean(pages: list[ExtractedPage]) -> list[CleanPage]:
             for index, line in enumerate(lines)
             if index not in edges or not (_PAGE_NUMBER.match(line) or signature(line) in repeated)
         ]
-        text = _HYPHENATED.sub(r"\1", "\n".join(kept))
+        # Si el encabezado de la página era una tabla, se va completo.
+        kept = [
+            line
+            for above, line in zip(["", *kept], kept, strict=False)
+            if above.startswith("|") or not _TABLE_RULE.match(line)
+        ]
+        text = HYPHENATED.sub(r"\1", "\n".join(kept))
         result.append(CleanPage(page.number, text.strip("\n"), page.method))
     return result

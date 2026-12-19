@@ -8,7 +8,7 @@ Se necesita texto, coordenadas e imágenes de página, sin cerrar la puerta a un
 
 ## Decisión
 
-`pypdfium2` para texto, coordenadas e imágenes; `pdfplumber` para tablas.
+`pypdfium2` para texto, coordenadas e imágenes; `pdfplumber` para tablas. *Las tablas cambiaron en el [ADR 0024](0024-tablas-por-filas.md).*
 
 ## Alternativas
 

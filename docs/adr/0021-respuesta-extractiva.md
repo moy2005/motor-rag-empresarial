@@ -10,7 +10,7 @@ Una respuesta extractiva no puede inventar nada: cada palabra está en un docume
 
 ## Decisión
 
-- **De la búsqueda a las frases.** Se toman los 4 primeros pasajes de la búsqueda autorizada (ADR 0018) y se cortan en frases: fin de frase o salto de línea. Se omiten títulos, bordes de tabla y piezas de menos de tres palabras. Una fila de tabla se lee sin sus bordes.
+- **De la búsqueda a las frases.** Se toman los 4 primeros pasajes de la búsqueda autorizada (ADR 0018) y se cortan en frases: fin de frase o salto de línea. Se omiten títulos, bordes de tabla y piezas de menos de tres palabras. Una fila de tabla se lee sin sus bordes y con los nombres de sus columnas (ADR 0024).
 - **Puntuación.** Parecido de vectores entre la pregunta y la frase, **con su sección delante** («Días por antigüedad: 3 años · 16 días»), más 0.2 × la parte de las palabras de la pregunta que aparecen en la frase. Todo en una sola llamada a bge-m3: unas 0.5 neuronas por pregunta.
 - **Dos frases:** la mejor y la mejor de otro pasaje. Cada una se muestra con la frase anterior y la siguiente del mismo párrafo, y la elegida resaltada.
 - **La cita guarda la posición**, no el texto: `chunk`, `start` y `end` sobre `chunk.content`. El fragmento no cambia nunca, así que la posición no se desfasa. También guarda la puntuación, para entrenar después la abstención del chat.

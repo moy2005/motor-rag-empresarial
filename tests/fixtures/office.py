@@ -25,8 +25,28 @@ _RELS = (
 )
 
 
+def paragraph(text: str) -> str:
+    return f"<w:p><w:r><w:t>{escape(text)}</w:t></w:r></w:p>"
+
+
+def table(*rows: list[str | tuple[str, int]]) -> str:
+    """Cada celda es su texto, o su texto y cuántas columnas ocupa."""
+    xml = ""
+    for row in rows:
+        xml += "<w:tr>"
+        for cell in row:
+            text, span = cell if isinstance(cell, tuple) else (cell, 1)
+            size = f'<w:tcPr><w:gridSpan w:val="{span}"/></w:tcPr>' if span > 1 else ""
+            xml += f"<w:tc>{size}{paragraph(text)}</w:tc>"
+        xml += "</w:tr>"
+    return f"<w:tbl>{xml}</w:tbl>"
+
+
 def docx_with(paragraphs: list[str]) -> bytes:
-    body = "".join(f"<w:p><w:r><w:t>{escape(text)}</w:t></w:r></w:p>" for text in paragraphs)
+    return docx_from("".join(paragraph(text) for text in paragraphs))
+
+
+def docx_from(body: str) -> bytes:
     document = f'<w:document xmlns:w="{_NS}"><w:body>{body}</w:body></w:document>'
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:

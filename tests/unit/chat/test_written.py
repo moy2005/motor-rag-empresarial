@@ -249,3 +249,12 @@ class TestFollowUps:
             got = understand(uuid4(), "¿Y al quinto?", ["¿Días?"], provider=fake, ledger=ledger)
             assert got == "¿Días? ¿Y al quinto?"
             assert len(ledger.settled) == (0 if ledger.full else 1)
+
+
+def test_thousands_with_a_fixed_space_match_the_document() -> None:
+    assert normalize("Son 41\u202f500 pesos y 1\u00a0215\u00a0000 más.") == (
+        "Son 41,500 pesos y 1,215,000 más."
+    )
+    assert normalize("RH\u00a020 y 5\u00a0días") == "RH 20 y 5 días"
+    for phone in ("800\u202f555 0142", "800\u202f555\u202f0142", "55\u202f1234\u202f5678"):
+        assert normalize(phone) == phone.replace("\u202f", " ")

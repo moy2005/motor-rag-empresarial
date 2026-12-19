@@ -47,6 +47,6 @@ Con las 100 preguntas del corpus (`docs/evaluacion/fase-7.md`): se abstuvo en la
 
 - La pregunta y los pasajes salen a Cloudflare, igual que ya salían los textos para sus vectores. La pantalla lo dice.
 - Una cifra calculada por el modelo («12 más 2 por año son 16») se descarta aunque sea correcta: no está en el documento.
-- **La comprobación no entiende tablas aplanadas.** Al extraer un PDF, una tabla puede quedar en un renglón, y el modelo confunde sus columnas: para un viaje internacional dijo «750 pesos o 70 dólares», cuando 750 es el tope nacional. Las dos cifras están en la fuente, así que pasa. Cambiar las instrucciones no lo corrigió; hay que mejorar la extracción de tablas.
+- **La comprobación no entiende tablas aplanadas.** Al extraer un PDF, una tabla puede quedar en un renglón, y el modelo confunde sus columnas: para un viaje internacional dijo «750 pesos o 70 dólares», cuando 750 es el tope nacional. Las dos cifras están en la fuente, así que pasa. Cambiar las instrucciones no lo corrigió. Se resolvió en la extracción (ADR 0024); sigue pasando con tablas que no se reconocen, como las de un escaneo.
 - Una oración sin respaldo claro se muestra sin cita, si el resto de la respuesta sí la tiene.
 - Si el proceso se cae a la mitad, lo apartado cuenta como gastado ese día y la respuesta se ve como interrumpida a los 2 minutos.

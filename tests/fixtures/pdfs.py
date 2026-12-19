@@ -35,6 +35,27 @@ def text_pdf(pages: list[list[str]]) -> bytes:
     return _assemble(objects)
 
 
+def table_pdf(rows: list[list[str]], width: int = 150) -> bytes:
+    """Una página con una tabla: cada celda es un texto aparte, como la escribe Word."""
+    cells = b" ".join(
+        f"BT /F1 12 Tf {72 + column * width} {700 - row * 20} Td (".encode()
+        + _escape(cell)
+        + b") Tj ET"
+        for row, values in enumerate(rows)
+        for column, cell in enumerate(values)
+    )
+    return _assemble(
+        [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [4 0 R] /Count 1 >>",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>",
+            f"<< /Length {len(cells)} >>\nstream\n".encode() + cells + b"\nendstream",
+        ]
+    )
+
+
 def _assemble(objects: list[bytes]) -> bytes:
     out = bytearray(b"%PDF-1.4\n")
     offsets = []

@@ -19,6 +19,10 @@ _ODD = str.maketrans(
     | dict.fromkeys("\u2010\u2011", "-")
     | dict.fromkeys("\u00a0\u2007\u2009\u202f", " ")
 )
+# «41 500» con un espacio que no se corta: en el documento dice «41,500». Un teléfono
+# («800 555 0142») tiene más dígitos alrededor y se deja igual.
+_FIXED_SPACE = re.compile(r"[\u00a0\u2007\u2009\u202f]")
+_THOUSANDS = re.compile(rf"(?<!\d)(?<!\d\s)\d{{1,3}}(?:{_FIXED_SPACE.pattern}\d{{3}})+(?!\s?\d)")
 _SENTINEL = re.compile(rf"\[?{NOT_FOUND}\]?")
 _GROUP = re.compile(r"\[\s*(\d{1,2}(?:\s*[,;y]\s*\d{1,2})*)(?:†[^\]]*)?\s*\]")
 _MARK = re.compile(r"\[(\d{1,2})\]")
@@ -33,7 +37,8 @@ _UNFINISHED = re.compile(r"[\[【][^\]】]*$")
 
 def normalize(raw: str) -> str:
     """Texto simple con las citas siempre como [n]."""
-    text = unicodedata.normalize("NFC", raw).translate(_ODD)
+    text = unicodedata.normalize("NFC", raw)
+    text = _THOUSANDS.sub(lambda m: _FIXED_SPACE.sub(",", m[0]), text).translate(_ODD)
     text = _GROUP.sub(lambda m: "".join(f"[{int(n)}]" for n in re.findall(r"\d+", m[1])), text)
     text = _EMPHASIS.sub(r"\2", _HEADING.sub("", _SENTINEL.sub("", text)))
     text = re.sub(r"[ \t]+(?=(?:\[\d{1,2}\])+)", "", text)

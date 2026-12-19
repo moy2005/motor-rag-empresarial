@@ -1,7 +1,7 @@
 """Pipeline con piezas falsas: decide etapas, errores y reintentos sin base ni archivos."""
 
 import io
-from collections.abc import Iterator
+from collections.abc import Iterator, Set
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -187,6 +187,9 @@ class FakeVersions:
     def publish(self, version_id: UUID) -> bool:
         self.published = True
         return True
+
+    def current(self, kinds: Set[FileKind]) -> list[tuple[UUID, UUID]]:
+        return []
 
 
 @dataclass

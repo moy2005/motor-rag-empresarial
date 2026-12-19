@@ -51,6 +51,20 @@ Una empresa ficticia con 40 documentos, la misma que usa la evaluación (ver `ev
 docker compose run --rm web python manage.py cargar_corpus
 ```
 
+## Volver a procesar
+
+Cuando mejora la lectura de archivos, los documentos publicados conservan el texto anterior hasta que se vuelven a procesar. Siguen disponibles mientras tanto:
+
+```powershell
+docker compose restart worker
+```
+
+```powershell
+docker compose exec worker python manage.py reprocesar
+```
+
+Por defecto toma PDF y Word; `--tipo` elige otros. Solo gasta cuota de IA en el texto que cambió.
+
 ## Pruebas
 
 ```powershell

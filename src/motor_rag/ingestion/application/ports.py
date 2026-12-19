@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Set
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import datetime
@@ -91,6 +91,9 @@ class Versions(Protocol):
     def open(self, storage_key: str) -> BinaryIO: ...
     def failed(self, version_id: UUID, detail: str) -> None: ...
     def publish(self, version_id: UUID) -> bool: ...
+    def current(self, kinds: Set[FileKind]) -> list[tuple[UUID, UUID]]:
+        """Cada versión vigente de esos tipos y quién la subió."""
+        ...
 
 
 class Extractor(Protocol):
