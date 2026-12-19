@@ -77,6 +77,12 @@ Word y OCR con LibreOffice y Tesseract reales, en la imagen del extractor y sin 
 docker compose --profile test run --rm extractor-tests
 ```
 
+Recorrido completo en un navegador: subir, preguntar y abrir la cita, con accesibilidad en cada pantalla. La primera vez descarga Chromium:
+
+```powershell
+docker compose --profile test run --rm e2e
+```
+
 ## Calidad, igual que en CI
 
 ```powershell

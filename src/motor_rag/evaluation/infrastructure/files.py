@@ -5,6 +5,7 @@ from pathlib import Path
 
 from django.conf import settings
 
+from motor_rag.evaluation.domain.attacks import Attack, parse_attacks
 from motor_rag.evaluation.domain.corpus import (
     Organization,
     Question,
@@ -35,3 +36,8 @@ def read_corpus(base: Path | None = None) -> Corpus:
     )
     questions = parse_questions((base / "preguntas.toml").read_text(encoding="utf-8"))
     return Corpus(organization, documents, questions)
+
+
+def read_attacks(base: Path | None = None) -> tuple[Attack, ...]:
+    path = (base or evals_dir()) / "ataques.toml"
+    return parse_attacks(path.read_text(encoding="utf-8"))

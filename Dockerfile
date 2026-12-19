@@ -45,6 +45,21 @@ ENV HOME=/tmp
 EXPOSE 8001
 CMD ["python", "-m", "motor_rag.ingestion.interface.extractor_server"]
 
+# Recorrido completo en un navegador de verdad (tests/e2e). Solo para pruebas.
+FROM base AS e2e
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/browsers
+COPY pyproject.toml uv.lock README.md ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --group e2e --no-install-project
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/*
+COPY . .
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --group e2e \
+    && chown -R app:app /app
+USER app
+CMD ["pytest", "tests/e2e", "-p", "no:cacheprovider"]
+
 FROM base AS production
 ENV DJANGO_SETTINGS_MODULE=config.settings.production
 COPY pyproject.toml uv.lock README.md ./

@@ -18,7 +18,15 @@ from motor_rag.chat.domain.extractive import (
     rank,
     spans,
 )
-from motor_rag.chat.domain.written import claims, unsupported_figures, with_marks
+from motor_rag.chat.domain.written import (
+    Claim,
+    claims,
+    is_direct_answer,
+    is_filler,
+    unsupported_figures,
+    unsupported_links,
+    with_marks,
+)
 from motor_rag.retrieval.api import Passage
 
 # Medido con el corpus de evaluación (docs/evaluacion/fase-7.md): por debajo, la frase casi
@@ -33,6 +41,7 @@ MUCH_BETTER = 0.1
 class Grounded:
     text: str  # con las citas numeradas por orden de aparición
     citations: tuple[NewCitation, ...]
+    removed: int = 0  # oraciones que se quitaron por no tener respaldo
 
 
 def _support(own: Sequence[int], ranked: Sequence[Pick], enough: float) -> list[Pick]:
@@ -50,13 +59,32 @@ def _support(own: Sequence[int], ranked: Sequence[Pick], enough: float) -> list[
     return kept
 
 
+def _kept(
+    found: Sequence[Claim], marks: Sequence[tuple[int, ...]], question: str
+) -> list[tuple[int, ...] | None]:
+    """None en lo que no se puede respaldar, y en una entrada («Los pasos son:») que se quedó
+    sin nada después."""
+    kept: list[tuple[int, ...] | None] = []
+    follows = False
+    for at, (claim, numbers) in reversed(list(enumerate(zip(found, marks, strict=True)))):
+        stands = bool(numbers) or (
+            (is_filler(claim, question) and (follows or not claim.is_intro))
+            or (at == 0 and is_direct_answer(claim, question))
+        )
+        if not claim.is_intro:
+            follows = stands
+        kept.append(numbers if stands else None)
+    return kept[::-1]
+
+
 def ground(
     text: str, question: str, passages: Sequence[Passage], embedder: Embedder
 ) -> Grounded | None:
     """El texto con citas comprobadas, o None si no se puede respaldar.
 
     Se descarta si no cita nada de lo que recibió, si ninguna frase lo respalda o si trae una
-    cifra que no está en los pasajes citados ni en la pregunta.
+    cifra, un enlace o un correo que no está en los pasajes citados ni en la pregunta. Una
+    oración suelta sin respaldo se quita: es donde termina lo que ordena un documento hostil.
     """
     found = claims(text)
     cited = sorted({m for c in found for m in c.marks if 1 <= m <= len(passages)})
@@ -66,7 +94,7 @@ def ground(
     evidence = [question]
     for source in sources.values():
         evidence += [source.title, *source.heading_path, source.content]
-    if any(unsupported_figures(claim, evidence) for claim in found):
+    if any(unsupported_figures(c, evidence) or unsupported_links(c, evidence) for c in found):
         return None
     candidates: list[Span] = [s for m in cited for s in spans(sources[m].content, m)]
     if not candidates:
@@ -87,7 +115,7 @@ def ground(
         own = [m for m in claim.marks if m in sources]
         support = (
             []
-            if claim.is_filler
+            if is_filler(claim, question)
             else _support(own, rank(claim.text, vector, candidates, span_vectors), enough)
         )
         mine = []
@@ -108,4 +136,5 @@ def ground(
         marks.append(tuple(mine))
     if not citations:
         return None
-    return Grounded(with_marks(text, found, marks), tuple(citations))
+    kept = _kept(found, marks, question)
+    return Grounded(with_marks(text, found, kept), tuple(citations), kept.count(None))

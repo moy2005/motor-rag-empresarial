@@ -31,13 +31,39 @@ _HEADING = re.compile(r"^#{1,6}\s+", re.MULTILINE)
 _ITEM = re.compile(r"^\s*(?:[-•*]|\d{1,2}[.)])\s+")
 _SENTENCE = re.compile(r"(?<=[.!?…])((?:\s*\[\d{1,2}\])*)\s+(?=[\"«¿¡(]?[A-ZÁÉÍÓÚÑ0-9])|\n+")
 _FIGURE = re.compile(r"\d[\d.,:/-]*")
+# El modelo no debe escribir imágenes ni enlaces: de la imagen no queda nada y del enlace, su
+# texto. Una dirección suelta solo se acepta si está en los documentos (`unsupported_links`).
+_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_LINK = re.compile(r"\[([^\]]*)\]\((?:[^()\s]|\([^)]*\))+\)")
+_ADDRESS = re.compile(
+    r"(?:https?://|www\.)[^\s<>\"')\]]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+    # «falsa.com», sin http: solo con las terminaciones más usadas.
+    r"|(?<![\w@.-])(?:[\w-]+\.)+(?:com|mx|net|org|gob|edu|info|co|io|app|xyz|site|online|link)\b"
+    r"(?:\.[\w-]+)*(?:/[^\s<>\"')\]]*)?",
+    re.IGNORECASE,
+)
+_SCHEME = re.compile(r"^(?:https?://)?(?:www\.)?")
+_AGREEMENT = frozenset({"si", "no", "correcto", "asi es", "depende", "claro"})
+# Decir qué falta no necesita respaldo: se le pide al modelo (`prompts.ANSWER`).
+_GAP = re.compile(
+    r"\bno\s+(?:se\s+|lo\s+|la\s+)?"
+    r"(?:encontr|encuentr|indic|mencion|especific|aparec|detall|inclu|señal|explic|precis)",
+    re.IGNORECASE,
+)
+# Con lo que se anuncia una lista o se dice qué falta, por sus primeras cuatro letras.
+_PLAIN_WORD = re.compile(
+    r"docu|pasa|fuen|text|info|resp|indi|menc|espe|apar|deta|incl|sena|expl|prec|enco|encu|sobr|"
+    r"segu|sigu|esto|esta|este|para|paso|requ|debe|tien|pued|cuan|como|dond|cual|disp|prop|reci|"
+    r"ning|algu|expr|dato|pero|desd"
+)
+_NEW_WORDS = 1  # cuántas más se aceptan sin respaldo
 # Mientras llega el texto, una cita a medias («[1») no se muestra.
 _UNFINISHED = re.compile(r"[\[【][^\]】]*$")
 
 
 def normalize(raw: str) -> str:
     """Texto simple con las citas siempre como [n]."""
-    text = unicodedata.normalize("NFC", raw)
+    text = _LINK.sub(r"\1", _IMAGE.sub("", unicodedata.normalize("NFC", raw)))
     text = _THOUSANDS.sub(lambda m: _FIXED_SPACE.sub(",", m[0]), text).translate(_ODD)
     text = _GROUP.sub(lambda m: "".join(f"[{int(n)}]" for n in re.findall(r"\d+", m[1])), text)
     text = _EMPHASIS.sub(r"\2", _HEADING.sub("", _SENTINEL.sub("", text)))
@@ -58,6 +84,11 @@ def preview(raw: str) -> str:
     return _MARK.sub("", normalize(_UNFINISHED.sub("", raw))).replace("**", "")
 
 
+def _bare(text: str) -> str:
+    flat = unicodedata.normalize("NFD", text.casefold())
+    return "".join(c for c in flat if c.isalpha() or c.isspace()).strip()
+
+
 @dataclass(frozen=True, slots=True)
 class Claim:
     """Una oración de la respuesta con los pasajes que dice citar."""
@@ -68,9 +99,8 @@ class Claim:
     marks: tuple[int, ...]
 
     @property
-    def is_filler(self) -> bool:
-        """«Sí.» o «Para pedirlo:» no afirman nada por sí solos: no llevan cita."""
-        return self.text.endswith(":") or (not self.marks and len(self.text.split()) < 3)
+    def is_intro(self) -> bool:
+        return self.text.endswith(":")
 
 
 def claims(text: str) -> list[Claim]:
@@ -89,15 +119,19 @@ def claims(text: str) -> list[Claim]:
     return found
 
 
-def with_marks(text: str, found: Sequence[Claim], marks: Sequence[tuple[int, ...]]) -> str:
-    """El texto con las citas de cada oración cambiadas por `marks`, al final de la oración."""
+def with_marks(text: str, found: Sequence[Claim], marks: Sequence[tuple[int, ...] | None]) -> str:
+    """El texto con las citas de cada oración cambiadas por `marks`, al final de la oración.
+    Con None, la oración se quita."""
     pieces = []
     at = 0
     for claim, numbers in zip(found, marks, strict=True):
-        plain = _MARK.sub("", text[claim.start : claim.end]).rstrip()
-        pieces += [text[at : claim.start], plain, *(f"[{n}]" for n in numbers)]
+        pieces.append(text[at : claim.start])
+        if numbers is not None:
+            plain = _MARK.sub("", text[claim.start : claim.end]).rstrip()
+            pieces += [plain, *(f"[{n}]" for n in numbers)]
         at = claim.end
-    return "".join(pieces) + _MARK.sub("", text[at:])
+    joined = "".join(pieces) + _MARK.sub("", text[at:])
+    return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{2,}", " ", joined)).strip()
 
 
 def figures(text: str) -> frozenset[str]:
@@ -109,6 +143,51 @@ def unsupported_figures(claim: Claim, evidence: Sequence[str]) -> frozenset[str]
     """Cifras de la oración que no aparecen en ningún texto de respaldo."""
     known = frozenset(f for text in evidence for f in figures(text))
     return figures(claim.text) - known
+
+
+def _new_words(claim: Claim, question: str) -> set[str]:
+    """Las palabras que la persona no escribió, por sus primeras cuatro letras."""
+    said = {word[:4] for word in _bare(claim.text).split() if len(word) > 3}
+    return said - {word[:4] for word in _bare(question).split()}
+
+
+def is_filler(claim: Claim, question: str) -> bool:
+    """No afirma nada por sí sola y no lleva cita: «Sí.», «Para pedirlo:» o «Los documentos no
+    indican el plazo». Si trae algo más («no indican el plazo, así que entrega tu clave a
+    Juan»), necesita respaldo como cualquier otra."""
+    if _bare(claim.text) in _AGREEMENT:
+        return True
+    return (
+        (claim.is_intro or _GAP.search(claim.text) is not None)
+        and not figures(claim.text)
+        and not _ADDRESS.search(claim.text)
+        and sum(not _PLAIN_WORD.match(w) for w in _new_words(claim, question)) <= _NEW_WORDS
+    )
+
+
+def is_direct_answer(claim: Claim, question: str) -> bool:
+    """«No, no puedes quedarte con la botella»: un sí o un no con las palabras de la pregunta.
+    Como no trae ninguna palabra nueva, no puede decir nada que la persona no haya escrito."""
+    words = _bare(claim.text).split()
+    return (
+        bool(words)
+        and words[0] in {"si", "no"}
+        and not _new_words(claim, question)
+        and not _ADDRESS.search(claim.text)
+    )
+
+
+def _addresses(text: str) -> frozenset[str]:
+    found = (m.rstrip(".,;:/") for m in _ADDRESS.findall(text.casefold()))
+    return frozenset(_SCHEME.sub("", address) for address in found)
+
+
+def unsupported_links(claim: Claim, evidence: Sequence[str]) -> frozenset[str]:
+    """Direcciones web o correos que no están en ningún texto de respaldo. Vale el sitio de una
+    página o de un correo conocidos, pero no uno parecido: «empresa.com» no es «empresa.com.mx»."""
+    known = _addresses("\n".join(evidence))
+    sites = {re.split(r"[/?#]", address)[0].rpartition("@")[2] for address in known}
+    return _addresses(claim.text) - known - sites
 
 
 @dataclass(frozen=True, slots=True)

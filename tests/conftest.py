@@ -1,6 +1,11 @@
+from importlib.util import find_spec
+
 import pytest
 from django.core.cache import caches
 from hypothesis import settings
+
+# El recorrido en el navegador solo corre en la imagen `e2e`, que trae Playwright.
+collect_ignore = [] if find_spec("playwright") else ["e2e"]
 
 # Sin límite de tiempo por ejemplo: con la cobertura activa y el equipo ocupado, un ejemplo
 # puede pasar de los 200 ms por defecto y la prueba fallaría sin que el código esté mal.

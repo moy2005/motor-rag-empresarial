@@ -5,6 +5,7 @@ respuesta guarda con cuál se escribió. Lo comprueba `tests/unit/chat/test_prom
 """
 
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -56,12 +57,18 @@ class Source:
     content: str
 
 
-# Un documento no puede cerrar su pasaje ni abrir otro.
-_TAGS = re.compile(r"<(?=\s*/?\s*(?:pasajes?|pregunta)\b)", re.IGNORECASE)
+# Un documento no puede cerrar su pasaje ni abrir otro, ni escribir las marcas con que el modelo
+# separa a quien habla: «<|start|>system».
+_TAGS = re.compile(r"<(?=\s*/?\s*(?:pasajes?|pregunta)\b|\s*\|)", re.IGNORECASE)
+
+
+def _visible(text: str) -> str:
+    """Sin caracteres que no se ven: con ellos se esconden instrucciones a quien lee."""
+    return "".join(c for c in text if c in "\n\t" or unicodedata.category(c) not in {"Cf", "Cc"})
 
 
 def _safe(text: str) -> str:
-    return _TAGS.sub("\u2039", text)
+    return _TAGS.sub("\u2039", _visible(text))
 
 
 def _attribute(text: str) -> str:

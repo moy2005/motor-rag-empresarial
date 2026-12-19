@@ -27,11 +27,11 @@ from motor_rag.ai.api import (
 from motor_rag.chat.application.ask import section_of
 from motor_rag.chat.application.ground import Grounded, ground
 from motor_rag.chat.application.ports import (
-    ConversationStore,
     Embedder,
     NewRun,
     SourceGoneError,
     WritingJob,
+    WritingStore,
 )
 from motor_rag.chat.domain.conversation import (
     STALE_AFTER,
@@ -53,7 +53,7 @@ DEADLINE_SECONDS = 60
 
 @dataclass(frozen=True, slots=True)
 class Tools:
-    store: ConversationStore
+    store: WritingStore
     ledger: CallLedger
     provider: ChatProvider
     embedder: Embedder
@@ -95,6 +95,7 @@ class Writer:
         self._finish: FinishReason | None = None
         self._first_ms: int | None = None
         self._duration_ms = 0
+        self.removed = 0  # oraciones sin respaldo que no se muestran
 
     def start(self, now: datetime) -> bool:
         """Busca los pasajes y aparta la cuota. False si no hay nada que escribir: ya la
@@ -181,6 +182,7 @@ class Writer:
             return Status.NO_EVIDENCE, None
         question = self._job.question if self._job else ""
         grounded = ground(normalize(self._raw), question, self._passages, self._tools.embedder)
+        self.removed = grounded.removed if grounded else 0
         if cut:
             return Status.INTERRUPTED, grounded
         return (Status.ANSWERED if grounded else Status.UNVERIFIED), grounded
