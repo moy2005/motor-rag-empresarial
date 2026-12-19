@@ -31,7 +31,7 @@ def test_spans_keep_their_place_in_the_chunk() -> None:
     assert [s.text for s in found] == [
         "Al cumplir un año tienes 12 días.",
         "Después aumentan 2 días por año.",
-        "3 años · 16 días",
+        "3 años · Días: 16 días",
         "La jefa inmediata firma el formato RH-F03.",
     ]
     assert all(s.passage == 2 for s in found)
@@ -48,6 +48,30 @@ def test_spans_skip_headings_rules_and_short_pieces() -> None:
     assert "Antigüedad · Días" not in texts
     assert not any(set(t) <= set("|-: ") for t in texts)
     assert spans("") == []
+
+
+TABLE = (
+    "| Concepto | Nacional | Internacional |\n"
+    "| --- | --- | --- |\n"
+    "| Alimentos | 750 pesos. Con factura | 70 dólares |\n"
+    "| Traslados |  | 40 dólares |\n"
+    "\n"
+    "| Suelta | sin | encabezado |\n"
+    "| otra | con | más | celdas |"
+)
+
+
+def test_a_row_names_its_columns() -> None:
+    found = spans(TABLE)
+    assert [s.text for s in found] == [
+        "Alimentos · Nacional: 750 pesos. Con factura · Internacional: 70 dólares",
+        "Traslados · Internacional: 40 dólares",
+        "Suelta · sin · encabezado",
+        "otra · con · más · celdas",
+    ]
+    # La cita sigue apuntando a la fila tal como está en el documento.
+    assert TABLE[found[1].start : found[1].end] == "| Traslados |  | 40 dólares |"
+    assert context(TABLE, found[1].start, found[1].end)[1] == found[1].text
 
 
 def test_embedding_text_adds_the_section() -> None:
@@ -109,4 +133,4 @@ def test_context_stays_inside_the_paragraph() -> None:
     )
     assert context(TEXT, second.start, second.end)[0] == "Al cumplir un año tienes 12 días."
     row = spans(TEXT)[2]
-    assert context(TEXT, row.start, row.end) == ("", "3 años · 16 días", "")
+    assert context(TEXT, row.start, row.end) == ("", "3 años · Días: 16 días", "")

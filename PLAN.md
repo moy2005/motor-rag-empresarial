@@ -79,7 +79,7 @@ La propuesta es una buena base, pero estos puntos causarían problemas reales. C
 |---|---|---|
 | `VectorField(1536)` para todos los modelos | Los modelos tienen dimensiones distintas, y sus vectores no son comparables entre sí | `vector(1024)` fijo, tabla de embeddings ligada al modelo y reindexación para cambiarlo |
 | `nomic-embed-text` | Su versión habitual está orientada al inglés | `bge-m3`: multilingüe y de 1024 dimensiones. `text-embedding-3-small` puede reducirse a 1024 |
-| PyMuPDF | Licencia AGPL o comercial: limita distribuirlo como software cerrado | `pypdfium2` para texto y coordenadas, `pdfplumber` para tablas |
+| PyMuPDF | Licencia AGPL o comercial: limita distribuirlo como software cerrado | `pypdfium2` para texto y coordenadas; las tablas se reconocen con esas coordenadas (ADR 0024) |
 | `WHERE department_id IN (...)` junto a HNSW | HNSW aplica el filtro **después** de recorrer el índice y puede devolver muy pocos resultados | Iterative scan de pgvector ≥ 0.8, con recall medido por perfil de permisos |
 | `on_delete=CASCADE` en departamento | Borrar un departamento borraría todos sus documentos | `PROTECT` y archivado |
 | `auth.User` directo | Cambiarlo después de migrar es muy costoso | Usuario propio desde la primera migración |

@@ -83,9 +83,44 @@ Las 100 preguntas con `gpt-oss-20b`, las instrucciones `respuesta-v1` y 8 pasaje
 - **Citas:** en 111 de 112 oraciones que afirman algo hay al menos una frase que las respalda (puntuación de 0.6 o más). Antes de comprobarlas, 27 de 116 venían sin cita y varias citaban un pasaje por otro.
 - **Costo:** 27 neuronas en promedio, 40 como máximo. Primer texto: p50 0.4 s, p95 0.7 s. Respuesta completa: p50 0.5 s, p95 1.0 s, sin contar la búsqueda ni la comprobación de citas.
 
-**Falla conocida: tablas en un solo renglón.** Al extraer la tabla de viáticos queda «Concepto Nacional Internacional Hospedaje 2,200 pesos 180 dólares Alimentos 750 pesos 70 dólares…». Para «¿Cuánto es el tope de alimentos en un viaje internacional?», las 4 respuestas dijeron «750 pesos o 70 dólares»; lo correcto es 70 dólares. Una regla sobre tablas en las instrucciones no cambió ninguna. El corpus no tiene preguntas de este tipo, así que los números de arriba no lo reflejan.
+**Falla conocida: tablas en un solo renglón.** Al extraer la tabla de viáticos queda «Concepto Nacional Internacional Hospedaje 2,200 pesos 180 dólares Alimentos 750 pesos 70 dólares…». Para «¿Cuánto es el tope de alimentos en un viaje internacional?», las 4 respuestas dijeron «750 pesos o 70 dólares»; lo correcto es 70 dólares. Una regla sobre tablas en las instrucciones no cambió ninguna. El corpus no tiene preguntas de este tipo, así que los números de arriba no lo reflejan. Se corrigió después: ver la sección siguiente.
 
 **Gasto de esta medición:** unas 3,800 neuronas, contando las pruebas de instrucciones.
+
+## Tablas por filas (ADR 0024)
+
+**Reconocimiento.** En los 32 documentos con páginas del corpus (49 páginas), las 10 tablas salen iguales a su fuente y ninguna otra página cambió. Además se probaron 13 documentos hechos en Word y convertidos con LibreOffice: las 8 tablas bien, y ni listas, ni índice, ni texto justificado o a dos columnas se tomaron por tabla.
+
+**Respuesta escrita.** 16 preguntas nuevas, cuya respuesta está en una tabla, dos veces cada una:
+
+| | Correctas | Columna o fila equivocada | No encontró | Descartada |
+|---|---|---|---|---|
+| Antes | 26 de 32 | 3 | 1 | 2 |
+| **Ahora** | **31 de 32** | 0 | 0 | 1 |
+
+- El error más serio de antes: el estado de un litigio salió de la fila de otro expediente.
+- La descartada era correcta, pero escribía «41 500» donde el documento dice «41,500». Ya se aceptan como la misma cifra.
+
+De las 100 preguntas de referencia se repitieron las 54 cuyos pasajes tienen ahora una tabla. Las 15 sin respuesta siguen sin responderse. De las 39 con respuesta se muestran 38, todas correctas al leerlas. Se recuperaron P001 y P008. Se perdió P048: recibe la misma frase correcta en primer lugar, pero el modelo dice que no la encontró en 4 de 5 intentos (antes, en ninguno).
+
+**Frase copiada.** De 75 preguntas:
+
+| | Primera frase correcta | Alguna de las dos |
+|---|---|---|
+| Antes | 61 | 64 |
+| Fila sola | 59 | 61 |
+| **Fila con los nombres de sus columnas** | **60** | **63** |
+| También con el nombre de la primera columna | 60 | 62 |
+
+La que falta, P054, no tiene tablas: cambió al volver a procesar los documentos con el arreglo de títulos anterior. Antes, «correcta» incluía citar la tabla entera en un renglón; ahora es la fila.
+
+**Búsqueda.** Recall@10 1.00, por página 0.99, sin fugas, igual que antes. MRR 0.92 (antes 0.94).
+
+**Visor.** Las 42 filas citables de PDF se ubican completas en su página.
+
+**Un error que mostró esta medición:** al volver a procesar un texto que no cambió, se perdía en qué página estaba cada fragmento, y el recall por página bajó a 0.68. También podía pasar al reintentar una ingesta. Corregido y con prueba.
+
+**Gasto:** unas 3,600 neuronas.
 
 ## Gasto de cuota en la respuesta extractiva
 

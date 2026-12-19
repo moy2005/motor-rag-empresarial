@@ -1,6 +1,7 @@
 """Ingesta de una versión: validar, extraer, fragmentar, vectorizar y publicar. Cada etapa se
 puede repetir sin duplicar datos, así que un intento interrumpido se retoma desde el principio."""
 
+from collections.abc import Set
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -32,6 +33,8 @@ from motor_rag.ingestion.domain.jobs import (
     Stage,
 )
 from motor_rag.ingestion.domain.pages import ExtractedPage
+from motor_rag.ingestion.domain.tables import with_tables
+from motor_rag.library.api import FileKind
 
 # Cada cuántas páginas se informa el avance y se renueva el plazo.
 PROGRESS_EVERY = 10
@@ -93,7 +96,7 @@ class Pipeline:
         pages: list[ExtractedPage] = []
         with self.versions.open(file.storage_key) as source:
             for page in self.extractor.extract(source, file.kind):
-                pages.append(page)
+                pages.append(with_tables(page))
                 if len(pages) % PROGRESS_EVERY == 0:
                     self._progress(job_id, len(pages), file.page_count)
 
@@ -163,6 +166,24 @@ class Pipeline:
             self.jobs.fail(job_id, error.error_code, self.clock())
             self.versions.failed(version_id, ERROR_DETAILS[error.error_code])
         return Stage.FAILED
+
+
+def reprocess(
+    kinds: Set[FileKind],
+    *,
+    jobs: JobStore,
+    versions: Versions,
+    dispatcher: Dispatcher,
+    worker: WorkerTransaction,
+) -> list[UUID]:
+    """Pone en cola otra vez lo publicado. La versión sigue vigente mientras se procesa, y
+    también si falla. Se salta la que ya tiene un trabajo abierto."""
+    with worker():
+        queued = [
+            request_ingestion(version_id, uploader, jobs=jobs, dispatcher=dispatcher)
+            for version_id, uploader in versions.current(kinds)
+        ]
+    return [job_id for job_id in queued if job_id is not None]
 
 
 def recover_stalled(

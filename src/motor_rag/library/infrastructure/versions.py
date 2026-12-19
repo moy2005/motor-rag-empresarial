@@ -1,6 +1,7 @@
 """Lo que la ingesta necesita de una versión. Corre con el rol del worker (ADR 0015):
 la base no filtra por persona, así que nada de esto se expone a una petición web."""
 
+from collections.abc import Set
 from dataclasses import dataclass
 from typing import BinaryIO
 from uuid import UUID
@@ -39,6 +40,14 @@ def version_file(version_id: UUID) -> VersionFile | None:
         kind=kind,
         page_count=row.file_blob.page_count,
     )
+
+
+def published_versions(kinds: Set[FileKind]) -> list[tuple[UUID, UUID]]:
+    """Cada versión vigente de esos tipos y quién la subió, de la más vieja a la más nueva."""
+    rows = DocumentVersion.objects.filter(
+        is_active=True, file_blob__mime_type__in=[kind.mime_type for kind in kinds]
+    )
+    return list(rows.order_by("id").values_list("id", "uploaded_by_id"))
 
 
 def open_version_file(storage_key: str) -> BinaryIO:

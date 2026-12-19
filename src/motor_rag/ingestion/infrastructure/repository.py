@@ -187,7 +187,8 @@ class DjangoChunkStore:
         regions: dict[int, list[Region]],
     ) -> int:
         """Reemplaza los fragmentos de ese perfil; la base borra sus regiones y vectores en
-        cascada. Si no cambiaron, los deja como están y conservan sus vectores."""
+        cascada. Si no cambiaron, conservan su id y sus vectores; sus regiones sí se escriben
+        otra vez, porque se borraron con las páginas anteriores."""
         row, _ = ChunkingProfile.objects.get_or_create(
             strategy=profile.strategy,
             max_tokens=profile.max_tokens,
@@ -195,8 +196,12 @@ class DjangoChunkStore:
             tokenizer=profile.tokenizer,
         )
         current = Chunk.objects.filter(version_id=version_id, profile=row)
-        stored = list(current.order_by("chunk_index").values_list("content", "heading_path"))
-        if stored and stored == [(c.content, list(c.heading_path)) for c in chunks]:
+        stored = list(current.order_by("chunk_index"))
+        if stored and [(c.content, c.heading_path) for c in stored] == [
+            (c.content, list(c.heading_path)) for c in chunks
+        ]:
+            ChunkRegion.objects.filter(chunk__in=stored).delete()
+            self._save_regions(version_id, stored, chunks, regions)
             return len(stored)
         current.delete()
         saved = Chunk.objects.bulk_create(
@@ -211,6 +216,16 @@ class DjangoChunkStore:
             )
             for chunk in chunks
         )
+        self._save_regions(version_id, saved, chunks, regions)
+        return len(saved)
+
+    @staticmethod
+    def _save_regions(
+        version_id: UUID,
+        saved: list[Chunk],
+        chunks: list[DomainChunk],
+        regions: dict[int, list[Region]],
+    ) -> None:
         page_ids = dict(Page.objects.filter(version_id=version_id).values_list("page_number", "id"))
         ChunkRegion.objects.bulk_create(
             ChunkRegion(
@@ -226,7 +241,6 @@ class DjangoChunkStore:
             for position, region in enumerate(regions.get(chunk.index, []))
             if region.page in page_ids
         )
-        return len(saved)
 
 
 def content_hash(text: str) -> str:

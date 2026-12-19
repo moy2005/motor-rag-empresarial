@@ -3,7 +3,7 @@
 - Un fragmento nunca pasa de `max_tokens` y no mezcla secciones distintas.
 - Arranca con hasta `overlap_tokens` del final del anterior, si son de la misma sección.
 - Una tabla no se parte si cabe; si no cabe, se parte por filas y cada parte repite el
-  encabezado. Hoy se reconocen las tablas de Markdown; las de PDF llegan con el PR 4.
+  encabezado. Las de un PDF ya llegan escritas en Markdown (`tables.py`).
 """
 
 import re
@@ -160,8 +160,18 @@ def _plain_blocks(page: CleanPage) -> list[Block]:
     """PDF y Word: las líneas de un párrafo se unen hasta una que cierra con puntuación."""
     blocks: list[Block] = []
     lines: list[str] = []
+    table: list[str] = []
     for line in [*page.text.split("\n"), ""]:
         text = line.strip()
+        if _MD_TABLE.match(text):
+            if lines:
+                blocks.append(Block(Kind.PARAGRAPH, " ".join(lines), page.number))
+                lines = []
+            table.append(text)
+            continue
+        if table:
+            blocks.append(Block(Kind.TABLE, "\n".join(table), page.number))
+            table = []
         if not text or is_plain_heading(text):
             if lines:
                 blocks.append(Block(Kind.PARAGRAPH, " ".join(lines), page.number))

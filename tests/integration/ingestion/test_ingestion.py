@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import DatabaseError, IntegrityError, transaction
 from django.test import Client
 from django.utils import timezone
@@ -41,7 +43,7 @@ from motor_rag.ingestion.models import (
 )
 from motor_rag.library.models import Document, DocumentVersion, FileBlob
 from tests.fixtures.office import docx_with
-from tests.fixtures.pdfs import text_pdf
+from tests.fixtures.pdfs import table_pdf, text_pdf
 from tests.integration.library.support import all_documents, drain, logged, person, send
 
 pytestmark = pytest.mark.django_db
@@ -493,3 +495,85 @@ class TestSecurity:
         assert worker_rows(Chunk) == []
         assert worker_rows(ChunkRegion) == []
         assert worker_rows(ChunkEmbedding) == []
+
+
+TOPES = [
+    ["Concepto", "Nacional", "Internacional"],
+    ["Alimentos", "750 pesos", "70 dolares"],
+    ["Traslados", "400 pesos", "40 dolares"],
+]
+TOPES_MD = (
+    "| Concepto | Nacional | Internacional |\n"
+    "| --- | --- | --- |\n"
+    "| Alimentos | 750 pesos | 70 dolares |\n"
+    "| Traslados | 400 pesos | 40 dolares |"
+)
+
+
+class TestTablesAndReprocessing:
+    def test_a_pdf_table_reaches_its_chunk_by_rows(self, editor: Client, legal: Department) -> None:
+        send(editor, legal, table_pdf(TOPES), title="Topes")
+        [chunk] = worker_rows(Chunk)
+        assert chunk.content == TOPES_MD
+        [region] = worker_rows(ChunkRegion)
+        assert region.x1 - region.x0 > 0.5  # cubre las tres columnas
+
+    def test_reprocessing_updates_what_was_read_before(
+        self, editor: Client, legal: Department, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        target = "motor_rag.ingestion.application.pipeline.with_tables"
+        with monkeypatch.context() as before:
+            before.setattr(target, lambda page: page)
+            send(editor, legal, table_pdf(TOPES), title="Topes")
+        assert "|" not in worker_rows(Chunk)[0].content
+        [document] = all_documents()
+        call_command("reprocesar")
+        [chunk] = worker_rows(Chunk)
+        assert chunk.content == TOPES_MD
+        assert len(worker_rows(ChunkEmbedding)) == 1
+        assert versions_of(document) == [(1, True, "ready")]
+
+    def test_reprocessing_the_same_text_keeps_vectors_and_places(
+        self, editor: Client, legal: Department
+    ) -> None:
+        send(editor, legal, text_pdf(POLICY), title="Viajes")
+
+        def places() -> list[tuple[Any, float, float]]:
+            return sorted((r.chunk_id, r.x0, r.y0) for r in worker_rows(ChunkRegion))
+
+        before = places()
+        vectors = {v.chunk_id for v in worker_rows(ChunkEmbedding)}
+        assert len(before) == 2
+        call_command("reprocesar")
+        assert places() == before
+        assert {v.chunk_id for v in worker_rows(ChunkEmbedding)} == vectors
+
+    def test_a_document_stays_published_if_reprocessing_fails(
+        self, editor: Client, legal: Department, storage_dir: Path
+    ) -> None:
+        send(editor, legal, table_pdf(TOPES), title="Topes")
+        [document] = all_documents()
+        for file in [path for path in storage_dir.rglob("*") if path.is_file()]:
+            file.unlink()
+        call_command("reprocesar")
+        assert versions_of(document) == [(1, True, "ready")]
+        assert worker_rows(Chunk)[0].content == TOPES_MD
+
+    def test_only_the_chosen_kinds_and_only_once(
+        self, editor: Client, legal: Department, settings: Settings
+    ) -> None:
+        send(editor, legal, table_pdf(TOPES), title="Topes")
+        send(editor, legal, b"# Guia\n\nHola.\n", name="guia.md")
+        settings.INGESTION_DISPATCHER = "manual"
+        call_command("reprocesar")
+        assert len(worker_rows(IngestionJob, stage=Stage.QUEUED)) == 1
+        call_command("reprocesar", "--tipo", "pdf", "markdown")
+        assert len(worker_rows(IngestionJob, stage=Stage.QUEUED)) == 2
+
+    def test_the_web_role_cannot_reprocess(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def denied(*_args: object, **_kwargs: object) -> None:
+            raise DatabaseError("permission denied")
+
+        monkeypatch.setattr("motor_rag.ingestion.management.commands.reprocesar.reprocess", denied)
+        with pytest.raises(CommandError, match="worker"):
+            call_command("reprocesar")

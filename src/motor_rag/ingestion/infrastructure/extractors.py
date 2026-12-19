@@ -27,12 +27,14 @@ from motor_rag.ingestion.domain.pages import (
     clean_text,
     normalize_box,
 )
+from motor_rag.ingestion.domain.tables import as_markdown
 from motor_rag.ingestion.infrastructure.ocr import TesseractOcr
 
 _WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 # Tope de lectura del XML principal de un DOCX; la subida ya limitó la expansión total.
 DOCX_XML_MAX_BYTES = 64 * 1024 * 1024
 SOFFICE_TIMEOUT_SECONDS = 180
+MAX_SPAN = 63  # Word no permite más columnas
 
 
 class Reader(Protocol):
@@ -101,8 +103,38 @@ class MarkdownExtractor:
         yield ExtractedPage(number=1, text=clean_text(text), method=ExtractionMethod.MARKDOWN)
 
 
+def _word_text(node: ElementTree.Element) -> str:
+    return "".join(text.text or "" for text in node.iter(f"{_WORD}t"))
+
+
+def _outermost(node: ElementTree.Element, tag: str) -> Iterator[ElementTree.Element]:
+    """Los descendientes con esa etiqueta que no están dentro de otro igual."""
+    nested: set[int] = set()
+    for child in node.iter(f"{_WORD}{tag}"):
+        if id(child) not in nested:
+            nested.update(id(inner) for inner in child.iter(f"{_WORD}{tag}"))
+            yield child
+
+
+def _word_rows(table: ElementTree.Element) -> list[list[str]]:
+    """Filas del mismo ancho. Una celda combinada ocupa sus columnas: las demás van vacías."""
+    rows = []
+    for row in _outermost(table, "tr"):
+        cells: list[str] = []
+        for cell in _outermost(row, "tc"):
+            text = " ".join(_word_text(p) for p in cell.iter(f"{_WORD}p"))
+            span = cell.find(f"{_WORD}tcPr/{_WORD}gridSpan")
+            width = span.get(f"{_WORD}val", "1") if span is not None else "1"
+            extra = int(width) - 1 if width.isascii() and width.isdigit() else 0
+            cells += [" ".join(text.split()), *[""] * min(max(extra, 0), MAX_SPAN)]
+        rows.append(cells)
+    columns = max((len(row) for row in rows), default=0)
+    return [row + [""] * (columns - len(row)) for row in rows if any(row)]
+
+
 class DocxTextExtractor:
-    """Sin LibreOffice: solo el texto, en una sola página y sin coordenadas."""
+    """Sin LibreOffice: solo el texto, en una sola página y sin coordenadas. Las tablas se
+    escriben por filas, como las de un PDF (ADR 0024)."""
 
     def extract(self, source: BinaryIO) -> Iterator[ExtractedPage]:
         try:
@@ -113,11 +145,20 @@ class DocxTextExtractor:
                 root = ElementTree.fromstring(archive.read(info))  # noqa: S314 (expat limita entidades)
         except (zipfile.BadZipFile, KeyError, ElementTree.ParseError) as error:
             raise IngestionError(ErrorCode.UNREADABLE_DOCX) from error
-        paragraphs = [
-            "".join(node.text or "" for node in paragraph.iter(f"{_WORD}t"))
-            for paragraph in root.iter(f"{_WORD}p")
-        ]
-        text = "\n".join(paragraph for paragraph in paragraphs)
+        lines: list[str] = []
+        inside: set[int] = set()  # lo que ya se escribió como parte de una tabla
+        for node in root.iter():
+            if id(node) in inside:
+                continue
+            if node.tag == f"{_WORD}p":
+                lines.append(_word_text(node))
+            elif node.tag == f"{_WORD}tbl":
+                rows = _word_rows(node)
+                # Con una sola fila o columna es un recuadro para acomodar texto.
+                if len(rows) > 1 and len(rows[0]) > 1:
+                    lines.append(as_markdown(rows))
+                    inside.update(id(child) for child in node.iter())
+        text = "\n".join(lines)
         yield ExtractedPage(number=1, text=clean_text(text), method=ExtractionMethod.DOCX_TEXT)
 
 
