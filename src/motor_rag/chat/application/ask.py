@@ -8,6 +8,7 @@ aunque la búsqueda falle.
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from types import MappingProxyType
 from uuid import UUID
 
 from motor_rag.ai.api import AIError
@@ -15,12 +16,14 @@ from motor_rag.chat.application.ports import (
     ConversationStore,
     Embedder,
     NewCitation,
+    SearchTrace,
     StoredMessage,
 )
 from motor_rag.chat.domain.conversation import (
     Answer,
     Exchange,
     Mode,
+    Place,
     Quote,
     Role,
     Status,
@@ -41,7 +44,11 @@ from motor_rag.shared.domain.errors import NotFoundError
 
 
 def open_question(
-    store: ConversationStore, user_id: UUID, conversation_id: UUID | None, question: str
+    store: ConversationStore,
+    user_id: UUID,
+    conversation_id: UUID | None,
+    question: str,
+    department_ids: frozenset[UUID],
 ) -> tuple[UUID, UUID]:
     """Guarda la pregunta, en una conversación nueva si no se indica.
     Devuelve la conversación y la pregunta."""
@@ -49,7 +56,7 @@ def open_question(
         conversation_id = store.start(user_id, title_for(question))
     elif store.title(conversation_id) is None:
         raise NotFoundError
-    return conversation_id, store.add_question(conversation_id, question)
+    return conversation_id, store.add_question(conversation_id, question, department_ids)
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +65,7 @@ class Draft:
     citations: tuple[NewCitation, ...]
     # Sin la IA, las frases se eligieron solo por palabras compartidas.
     degraded: bool = False
+    trace: SearchTrace | None = None
 
 
 def section_of(passage: Passage) -> str:
@@ -67,9 +75,10 @@ def section_of(passage: Passage) -> str:
 def draft_answer(question: str, found: SearchResult, embedder: Embedder) -> Draft:
     """Las frases que mejor responden, de los primeros pasajes de la búsqueda (ADR 0021)."""
     passages = found.passages[:PASSAGES]
+    trace = SearchTrace(found.embedding_model, found.signals.as_dict()) if found.signals else None
     candidates = [span for index, p in enumerate(passages) for span in spans(p.content, index)]
     if not candidates:
-        return Draft(Status.NO_EVIDENCE, (), degraded=found.degradation is not None)
+        return Draft(Status.NO_EVIDENCE, (), degraded=found.degradation is not None, trace=trace)
     texts = [embedding_text(s, section_of(passages[s.passage])) for s in candidates]
     try:
         vectors = embedder.embed([question, *texts])
@@ -91,11 +100,13 @@ def draft_answer(question: str, found: SearchResult, embedder: Embedder) -> Draf
     )
     # La neurona de abstención decide si avisar que no hay respuesta clara (ADR 0020).
     status = Status.UNCLEAR if found.no_clear_answer else Status.ANSWERED
-    return Draft(status, citations, degraded=degraded)
+    return Draft(status, citations, degraded=degraded, trace=trace)
 
 
 def save_answer(store: ConversationStore, question_id: UUID, draft: Draft) -> UUID:
-    return store.add_answer(question_id, draft.status, Mode.EXTRACTIVE, draft.citations)
+    return store.add_answer(
+        question_id, draft.status, Mode.EXTRACTIVE, draft.citations, draft.trace
+    )
 
 
 def _answer(message: StoredMessage, cited: Mapping[UUID, Passage], now: datetime) -> Answer:
@@ -126,6 +137,7 @@ def _answer(message: StoredMessage, cited: Mapping[UUID, Passage], now: datetime
         message.created_at,
         tuple(quotes),
         blocks=blocks(message.content) if message.mode is Mode.WRITTEN else (),
+        vote=message.vote,
     )
 
 
@@ -146,9 +158,12 @@ def _shown(written: Sequence[Answer]) -> tuple[Answer | None, Status | None]:
 
 
 def exchanges(
-    messages: Sequence[StoredMessage], cited: Mapping[UUID, Passage], now: datetime
+    messages: Sequence[StoredMessage],
+    cited: Mapping[UUID, Passage],
+    now: datetime,
+    departments: Mapping[UUID, str] = MappingProxyType({}),
 ) -> list[Exchange]:
-    """Cada pregunta con sus respuestas, si ya las tiene."""
+    """Cada pregunta con sus respuestas, si ya las tiene. `departments`: sus nombres."""
     result: list[Exchange] = []
     for question in messages:
         if question.role is not Role.PERSON:
@@ -167,6 +182,12 @@ def exchanges(
                 understood=question.search_text,
                 written=written,
                 last_try=last_try,
+                places=tuple(
+                    sorted(
+                        (Place(d, departments.get(d, "")) for d in question.department_ids),
+                        key=lambda place: place.name,
+                    )
+                ),
             )
         )
     return result

@@ -106,6 +106,7 @@ Reglas:
 | `<c-source>` | Fila de una fuente bajo la respuesta | normal ("Ver página"), abierta, revisada, acceso retirado |
 | `{% cite %}` | Número de cita dentro del texto. Abre la página en el visor con HTMX | normal, actual (`aria-current`) |
 | `<c-meter>` | Cuota de preguntas del día, con `<meter>` nativo | normal, baja, agotada |
+| `<c-vote>` | «¿Te sirvió?»: pregunta y dos botones, dentro de un formulario | sin elegir, elegido (`aria-pressed` y borde doble) |
 | `<c-tag>` | Visibilidad u otras etiquetas | — |
 | `<c-empty>` | Pantalla o lista vacía con la siguiente acción | — |
 | `<c-icon>` | Iconos SVG propios, un solo grosor de trazo | — |

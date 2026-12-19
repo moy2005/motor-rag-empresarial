@@ -1,0 +1,4 @@
+<c-vars label id given="" />
+<p class="vote-label" id="{{ id }}-pregunta">{{ label }}</p>
+<button type="submit" class="btn btn--secondary btn--sm" id="{{ id }}-si" name="sirvio" value="si" aria-describedby="{{ id }}-pregunta" aria-pressed="{% if given == "si" %}true{% else %}false{% endif %}"><c-icon name="thumb-up" />Sí</button>
+<button type="submit" class="btn btn--secondary btn--sm" id="{{ id }}-no" name="sirvio" value="no" aria-describedby="{{ id }}-pregunta" aria-pressed="{% if given == "no" %}true{% else %}false{% endif %}"><c-icon name="thumb-down" />No</button>

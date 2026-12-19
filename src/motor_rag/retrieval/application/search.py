@@ -93,4 +93,6 @@ def search(
     signals = measure(query, lists, fused)
     model = f"{embedder.model.provider}/{embedder.model.name}"
     unclear = bool(passages) and abstention is not None and abstention.abstains(signals, model)
-    return SearchResult(passages, degradation, signals, no_clear_answer=unclear)
+    return SearchResult(
+        passages, degradation, signals, no_clear_answer=unclear, embedding_model=model
+    )

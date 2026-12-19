@@ -41,10 +41,15 @@ Cada tabla de contenido activa y fuerza RLS. Desde la fase 4:
 | `conversation`, `message` | Solo quien empezó la conversación | Solo quien empezó la conversación |
 | `citation` | Si se ve su mensaje | Crear: en un mensaje propio y solo hacia un fragmento que la persona puede leer en ese momento. Nadie la cambia. Si se borra la versión, la base la deja sin fragmento (ADR 0021) |
 | `generation_run` | Si se ve su mensaje | Si se ve su mensaje |
+| `feedback`, `retrieval_run` | Si se ve su mensaje | Solo en una respuesta propia |
+| `message_department` | Si se ve su mensaje | Solo en una pregunta propia |
+| `search_feedback` | Solo quien votó | Solo quien votó |
 
 La descarga pregunta a las dos barreras por separado antes de abrir el archivo: `can_read` en Python y `library_document_readable` en la base. Si cualquiera dice que no, responde 404 y no queda registro de descarga. El archivo sale siempre como adjunto, con `Content-Security-Policy: sandbox` y sin caché, para que el navegador no lo interprete dentro de la aplicación.
 
 La imagen de una página (`/paginas/<versión>/<n>.png`) revisa las dos barreras en cada petición, aunque ya esté guardada, y solo existe para la versión vigente. Sin permiso responde el mismo 404 que una página inexistente y nunca queda en caché ([ADR 0022](../adr/0022-visor-de-pagina.md)).
+
+Elegir departamentos al preguntar solo limita: se suma a la regla de lectura en el mismo SQL. Marcar un departamento ajeno no muestra nada nuevo ([ADR 0025](../adr/0025-opiniones-y-alcance.md)).
 
 La respuesta escrita usa una búsqueda nueva con los permisos del momento. Si la persona pierde una fuente mientras se escribe, la base rechaza la cita y la respuesta se descarta. El modelo nunca recibe respuestas anteriores ([ADR 0023](../adr/0023-respuesta-escrita.md)).
 

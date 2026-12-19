@@ -7,6 +7,7 @@ from typing import Protocol
 from uuid import UUID
 
 from motor_rag.chat.domain.conversation import ConversationSummary, Mode, Role, Status
+from motor_rag.chat.domain.feedback import Vote
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +38,8 @@ class StoredMessage:
     mode: Mode | None = None
     reply_to: UUID | None = None  # la pregunta que responde
     search_text: str = ""  # una pregunta de seguimiento, ya completa
+    department_ids: frozenset[UUID] = frozenset()  # solo preguntas; vacío: en todos
+    vote: Vote | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +49,7 @@ class WritingJob:
     question_id: UUID
     question: str  # completa, si era de seguimiento
     again: bool  # ya había otra versión
+    department_ids: frozenset[UUID] = frozenset()  # vacío: en todos
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +61,14 @@ class NewRun:
     finish_reason: str
     first_text_ms: int | None
     duration_ms: int
+
+
+@dataclass(frozen=True, slots=True)
+class SearchTrace:
+    """Con qué señales se encontró una respuesta. Solo números."""
+
+    embedding_model: str
+    signals: dict[str, float | int | bool]
 
 
 class SourceGoneError(Exception):
@@ -72,7 +84,9 @@ class ConversationStore(Protocol):
         """None si no existe o es de otra persona."""
         ...
 
-    def add_question(self, conversation_id: UUID, text: str) -> UUID: ...
+    def add_question(
+        self, conversation_id: UUID, text: str, department_ids: frozenset[UUID]
+    ) -> UUID: ...
 
     def previous_questions(self, question_id: UUID, limit: int) -> list[str]:
         """Las anteriores de esa conversación, completas, de la más vieja a la más nueva."""
@@ -88,7 +102,17 @@ class ConversationStore(Protocol):
         status: Status,
         mode: Mode,
         citations: Sequence[NewCitation],
+        trace: SearchTrace | None,
     ) -> UUID: ...
+
+    def votable(self, message_id: UUID) -> UUID | None:
+        """La conversación de una respuesta propia que trae algo que valorar, o None."""
+        ...
+
+    def vote(self, message_id: UUID, vote: Vote) -> Vote:
+        """Cómo quedó. La última opinión reemplaza a la anterior, pero repetir «No» sin motivo
+        conserva el que ya había."""
+        ...
 
     def recent(self, user_id: UUID, limit: int) -> list[ConversationSummary]: ...
 

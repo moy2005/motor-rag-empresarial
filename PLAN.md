@@ -259,6 +259,9 @@ erDiagram
   MESSAGE ||--o{ CITATION : sustenta
   CHUNK ||--o{ CITATION : fundamenta
   MESSAGE ||--o| FEEDBACK : recibe
+  MESSAGE ||--o{ MESSAGE_DEPARTMENT : limita
+  DEPARTMENT ||--o{ MESSAGE_DEPARTMENT : acota
+  USER ||--o{ SEARCH_FEEDBACK : opina
 ```
 
 ### Tablas principales
@@ -282,12 +285,14 @@ erDiagram
 | `chunk_embedding` | chunk, embedding_model, embedding vector(1024) | Único (chunk, embedding_model) |
 | `conversation` | user, title, created_at, archived_at | Índice (user, created_at) |
 | `message` | conversation, sequence, role, content, status, mode, reply_to, search_text | Único (conversation, sequence) |
-| `retrieval_run` | message, embedding_model, parameters, duration_ms | Uno por mensaje |
+| `retrieval_run` | message, embedding_model, signals | Uno por respuesta extractiva (ADR 0025) |
 | `retrieval_hit` | run, chunk, vector_rank, lexical_rank, fused_score, in_prompt | Único (run, chunk) |
 | `ai_call` | user_id, purpose, model, reserved, neurons, tokens | Una fila por llamada; el gasto del día se suma (ADR 0023) |
 | `generation_run` | message, call, prompt, finish_reason, first_text_ms, duration_ms | Uno por respuesta escrita; el prompt tiene versión en el código (ADR 0023) |
 | `citation` | message, marker, chunk | Único (message, marker) |
-| `feedback` | message, rating, reason, comment | Uno por mensaje |
+| `feedback` | message, helpful, reason, comment | Uno por respuesta; motivo solo si no sirvió |
+| `message_department` | message, department | Único (message, department); sin filas: todos (ADR 0025) |
+| `search_feedback` | user, helpful, embedding_model, signals, created_at | Sin la pregunta (ADR 0025) |
 | `eval_dataset`, `eval_case`, `eval_run`, `eval_result` | Preguntas, fuentes esperadas y resultados | Único (run, case) |
 | `audit_event` | actor, action, object_type, object_id, metadata, ip, created_at | Solo inserción |
 

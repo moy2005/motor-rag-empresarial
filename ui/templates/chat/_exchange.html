@@ -3,12 +3,13 @@
   <h2 class="question" id="q-{{ exchange.question_id }}">{{ exchange.question }}</h2>
   <p class="byline">{{ exchange.asked_at|date:"j \d\e F, H:i"|lower }}</p>
   {% if exchange.understood %}<p class="understood">La entendí como: «{{ exchange.understood }}»</p>{% endif %}
+  {% if exchange.places %}<p class="understood">Busqué solo en: {% for place in exchange.places %}{{ place.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
   {% if not answer %}
   <div class="answer-state"><c-notice tone="err" title="Esta pregunta se quedó sin respuesta">Algo falló al buscar en los documentos. Vuelve a preguntar.</c-notice></div>
   {% elif answer.revoked %}
   <div class="answer-state"><c-notice tone="warn" title="Una fuente de esta respuesta ya no está disponible">Ya no puedes leer uno de los documentos citados, o tiene una versión nueva. Vuelve a preguntar para responder con los documentos actuales.</c-notice></div>
   {% elif answer.status == "no_evidence" %}
-  <div class="answer-state"><c-notice title="No encontré esto en los documentos que puedes consultar">Prueba con otras palabras o con un código exacto, o pide a quien administra el área que suba el documento.</c-notice></div>
+  <div class="answer-state"><c-notice title="No encontré esto en los documentos que puedes consultar">{% if exchange.places %}Quizá esté en otro departamento: quita las marcas y vuelve a preguntar. {% endif %}Prueba con otras palabras o con un código exacto, o pide a quien administra el área que suba el documento.</c-notice></div>
   {% else %}
   {% if degraded %}<div class="answer-state"><c-notice tone="warn" title="La búsqueda por significado no respondió">Elegí las frases solo por las palabras de tu pregunta. Vuelve a intentarlo en unos minutos.</c-notice></div>{% endif %}
   {% if answer.status == "unclear" %}<div class="answer-state"><c-notice title="No encontré una respuesta clara">Estas son las frases más parecidas a tu pregunta. Revísalas con cuidado o prueba con otras palabras.</c-notice></div>{% endif %}
@@ -23,6 +24,7 @@
     <h3 id="fuentes-{{ exchange.question_id }}">Fuentes</h3>
     {% include "chat/_sources.html" with quotes=item.quotes %}
   </section>
+  {% if item.vote %}{% include "chat/_vote.html" with vote=item.vote %}{% endif %}
   {% include "chat/_written.html" with oob=False %}
   {% endif %}
 </article>

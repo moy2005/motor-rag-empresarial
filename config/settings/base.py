@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "motor_rag.access",
     "motor_rag.library",
     "motor_rag.ingestion",
+    "motor_rag.retrieval",
     "motor_rag.chat",
     "motor_rag.evaluation",
 ]
@@ -97,6 +98,7 @@ MIGRATION_MODULES = {
     "access": "motor_rag.access.infrastructure.migrations",
     "library": "motor_rag.library.infrastructure.migrations",
     "ingestion": "motor_rag.ingestion.infrastructure.migrations",
+    "retrieval": "motor_rag.retrieval.infrastructure.migrations",
     "chat": "motor_rag.chat.infrastructure.migrations",
 }
 

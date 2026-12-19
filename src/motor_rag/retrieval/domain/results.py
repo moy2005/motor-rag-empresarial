@@ -37,3 +37,5 @@ class SearchResult:
     signals: Signals | None = None  # None si la persona no puede leer nada
     # La neurona de abstención cree que ningún pasaje responde (ADR 0020). Se muestran igual.
     no_clear_answer: bool = False
+    # «proveedor/nombre» con que se midieron las señales.
+    embedding_model: str = ""

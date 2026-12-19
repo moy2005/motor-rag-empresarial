@@ -30,5 +30,5 @@ Validada dejando una fuera: detecta **10 de 25** preguntas sin respuesta con **0
 ## Consecuencias
 
 - La meta de abstención correcta (≥ 0.90) no se cumple en la búsqueda. Las preguntas sin respuesta del corpus tratan temas muy cercanos a sus documentos: los números no distinguen «se parece» de «responde». Para eso hay que leer el pasaje, y eso lo hará el chat en la fase 7. En una prueba con `gpt-oss-20b`, se abstuvo bien en 3 de 3. La meta de 0.90 se mide en el chat.
-- Para reentrenar: correr `evaluar`, luego `entrenar_abstencion --entrada` con ese reporte, y revisar la validación antes de confirmar el archivo. En la fase 8, los votos «¿Te sirvió?» darán más ejemplos.
+- Para reentrenar: correr `evaluar`, luego `entrenar_abstencion --entrada` con ese reporte, y revisar la validación antes de confirmar el archivo. En la fase 8, los votos «¿Te sirvió?» ([ADR 0025](0025-opiniones-y-alcance.md)) darán más ejemplos.
 - Si cambia el modelo de vectores, la neurona se apaga hasta reentrenarla.

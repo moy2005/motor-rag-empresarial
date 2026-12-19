@@ -4,7 +4,17 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
-from motor_rag.chat.api import Answer, Block, Exchange, Quote, WritingQuota, writing_quota
+from motor_rag.chat.api import (
+    MAX_COMMENT,
+    Answer,
+    Block,
+    Exchange,
+    Quote,
+    Vote,
+    WritingQuota,
+    writing_quota,
+)
+from motor_rag.chat.interface.forms import REASONS
 from motor_rag.retrieval.api import pages_label
 
 
@@ -34,6 +44,8 @@ class ExchangeView:
     quotes: tuple[QuoteView, ...]
     written_quotes: tuple[QuoteView, ...]
     blocks: tuple[BlockView, ...]
+    vote: dict[str, Any] | None
+    written_vote: dict[str, Any] | None
     write_error: str = ""  # por qué no se pudo pedir la respuesta escrita
 
 
@@ -65,6 +77,25 @@ def block_views(
     )
 
 
+def vote_context(message_id: UUID, vote: Vote | None, *, written: bool) -> dict[str, Any]:
+    """Para `chat/_vote.html`."""
+    reason = dict(REASONS).get(vote.reason or "", "") if vote else ""
+    return {
+        "id": message_id,
+        "written": written,
+        "given": vote,
+        "reason": reason,
+        "reasons": [("", "Elige un motivo"), *REASONS],
+        "max_comment": MAX_COMMENT,
+    }
+
+
+def _votable(answer: Answer | None, *, written: bool) -> dict[str, Any] | None:
+    if answer is None or not answer.votable:
+        return None
+    return vote_context(answer.id, answer.vote, written=written)
+
+
 def view_of(exchange: Exchange, write_error: str = "") -> ExchangeView:
     written = exchange.written
     quotes = _quotes(written)
@@ -73,6 +104,8 @@ def view_of(exchange: Exchange, write_error: str = "") -> ExchangeView:
         _quotes(exchange.answer),
         quotes,
         block_views(written.blocks, quotes) if written else (),
+        _votable(exchange.answer, written=False),
+        _votable(written, written=True),
         write_error,
     )
 

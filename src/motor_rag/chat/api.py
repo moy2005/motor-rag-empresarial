@@ -7,7 +7,7 @@ from uuid import UUID
 
 from django.utils import timezone
 
-from motor_rag.access.api import acting_as
+from motor_rag.access.api import acting_as, department_names
 from motor_rag.ai.api import call_ledger, chat_provider, embedding_provider, renews_at
 from motor_rag.chat.application.ask import (
     cited_chunks,
@@ -16,6 +16,7 @@ from motor_rag.chat.application.ask import (
     open_question,
     save_answer,
 )
+from motor_rag.chat.application.ports import StoredMessage
 from motor_rag.chat.application.understand import understand
 from motor_rag.chat.application.write import Tools, Writer, request_writing
 from motor_rag.chat.domain.conversation import (
@@ -26,11 +27,13 @@ from motor_rag.chat.domain.conversation import (
     DailyAnswersSpentError,
     EmptyQuestionError,
     Exchange,
+    Place,
     QuestionTooLongError,
     Quote,
     Status,
     clean_question,
 )
+from motor_rag.chat.domain.feedback import MAX_COMMENT, Reason, Vote, vote_of
 from motor_rag.chat.domain.follow_up import HISTORY
 from motor_rag.chat.domain.written import Block
 from motor_rag.chat.infrastructure.repository import BatchedEmbedder, DjangoConversationStore
@@ -39,6 +42,7 @@ from motor_rag.retrieval.api import Passage, SearchSettings, passages_by_id, sea
 from motor_rag.shared.domain.errors import NotFoundError
 
 __all__ = [
+    "MAX_COMMENT",
     "MAX_QUESTION",
     "AlreadyWritingError",
     "Answer",
@@ -49,14 +53,18 @@ __all__ = [
     "DailyAnswersSpentError",
     "EmptyQuestionError",
     "Exchange",
+    "Place",
     "QuestionTooLongError",
     "Quote",
+    "Reason",
     "Status",
+    "Vote",
     "Writer",
     "WritingQuota",
     "ask",
     "cited_page",
     "conversation",
+    "rate",
     "recent_conversations",
     "request_written",
     "write",
@@ -84,26 +92,37 @@ def ask(
     raw_question: str,
     *,
     conversation_id: UUID | None = None,
-    department_ids: frozenset[UUID] | None = None,
+    department_ids: frozenset[UUID] = frozenset(),
 ) -> Asked:
-    """Responde con frases de los documentos que esa persona puede leer, sin LLM (ADR 0021)."""
+    """Responde con frases de los documentos que esa persona puede leer, sin LLM (ADR 0021).
+
+    `department_ids` limita dónde se busca; nunca da permiso. Vacío: en todos (ADR 0025).
+    """
     question = clean_question(raw_question)
     store = DjangoConversationStore()
     with acting_as(user_id):
-        conversation_id, question_id = open_question(store, user_id, conversation_id, question)
+        conversation_id, question_id = open_question(
+            store, user_id, conversation_id, question, department_ids
+        )
         previous = store.previous_questions(question_id, HISTORY)
     complete = understand(
         user_id, question, previous, provider=chat_provider(), ledger=call_ledger()
     )
-    found = search(user_id, complete, department_ids=department_ids)
+    found = search(user_id, complete, department_ids=department_ids or None)
     draft = draft_answer(complete, found, BatchedEmbedder(embedding_provider()))
     with acting_as(user_id):
         if complete != question:
             store.understand(question_id, complete)
         answer_id = save_answer(store, question_id, draft)
         pair = [m for m in store.messages(conversation_id) if m.id in {question_id, answer_id}]
-    cited = passages_by_id(user_id, cited_chunks(pair))
-    return Asked(conversation_id, exchanges(pair, cited, timezone.now())[0], draft.degraded)
+    return Asked(conversation_id, _exchanges(user_id, pair)[0], draft.degraded)
+
+
+def _exchanges(user_id: UUID, messages: list[StoredMessage]) -> list[Exchange]:
+    cited = passages_by_id(user_id, cited_chunks(messages))
+    places = {d for m in messages for d in m.department_ids}
+    names = department_names(places) if places else {}
+    return exchanges(messages, cited, timezone.now(), names)
 
 
 def conversation(user_id: UUID, conversation_id: UUID) -> tuple[str, list[Exchange]]:
@@ -114,8 +133,7 @@ def conversation(user_id: UUID, conversation_id: UUID) -> tuple[str, list[Exchan
         if title is None:
             raise NotFoundError
         messages = store.messages(conversation_id)
-    cited = passages_by_id(user_id, cited_chunks(messages))
-    return title, exchanges(messages, cited, timezone.now())
+    return title, _exchanges(user_id, messages)
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,8 +146,14 @@ def writing_quota(user_id: UUID) -> WritingQuota:
     return WritingQuota(call_ledger().answers_left(user_id), renews_at(timezone.now()))
 
 
-def _find(user_id: UUID, question: str) -> tuple[Passage, ...]:
-    return search(user_id, question, limit=WRITING_PASSAGES, settings=WRITING_SETTINGS).passages
+def _find(user_id: UUID, question: str, department_ids: frozenset[UUID]) -> tuple[Passage, ...]:
+    return search(
+        user_id,
+        question,
+        limit=WRITING_PASSAGES,
+        department_ids=department_ids or None,
+        settings=WRITING_SETTINGS,
+    ).passages
 
 
 def _tools() -> Tools:
@@ -169,8 +193,26 @@ def written_exchange(user_id: UUID, message_id: UUID) -> tuple[UUID, Exchange]:
             raise NotFoundError
         conversation_id, question_id = found
         messages = [m for m in store.messages(conversation_id) if question_id in {m.id, m.reply_to}]
-    cited = passages_by_id(user_id, cited_chunks(messages))
-    return conversation_id, exchanges(messages, cited, timezone.now())[0]
+    return conversation_id, _exchanges(user_id, messages)[0]
+
+
+def rate(
+    user_id: UUID,
+    message_id: UUID,
+    *,
+    helpful: bool,
+    reason: Reason | None = None,
+    comment: str = "",
+) -> tuple[UUID, Vote]:
+    """«¿Te sirvió?» de una respuesta propia (ADR 0025). Se puede cambiar; cuenta la última.
+    Devuelve la conversación y cómo quedó la opinión."""
+    store = DjangoConversationStore()
+    with acting_as(user_id):
+        conversation_id = store.votable(message_id)
+        if conversation_id is None:
+            raise NotFoundError
+        vote = store.vote(message_id, vote_of(helpful=helpful, reason=reason, comment=comment))
+    return conversation_id, vote
 
 
 def recent_conversations(user_id: UUID) -> list[ConversationSummary]:
