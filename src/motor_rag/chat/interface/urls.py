@@ -6,5 +6,6 @@ app_name = "chat"
 
 urlpatterns = [
     path("preguntar/", views.new_conversation, name="new"),
+    path("preguntar/cita/<uuid:message_id>/<int:marker>/", views.citation_page, name="citation"),
     path("preguntar/<uuid:conversation_id>/", views.conversation_page, name="conversation"),
 ]

@@ -16,7 +16,7 @@ Los archivos que se suben no son de confianza. Leer Word bien exige LibreOffice,
   - usuario sin privilegios, sin capacidades y con `no-new-privileges`;
   - tope de 1.5 GB de memoria, 1.5 CPU y 256 procesos;
   - dos archivos a la vez; con más, responde 503 y el worker reintenta.
-- **Word se convierte a PDF** con LibreOffice y se lee como PDF: páginas y coordenadas como las de lo impreso. Las cajas se refieren a ese PDF, así que el visor de la fase 7 deberá mostrar esa misma conversión.
+- **Word se convierte a PDF** con LibreOffice y se lee como PDF: páginas y coordenadas como las de lo impreso. Las cajas se refieren a ese PDF, así que el visor muestra esa misma conversión ([ADR 0022](0022-visor-de-pagina.md)).
 - **OCR solo en páginas casi sin texto** (menos de 20 caracteres visibles). La página se dibuja en gris a 300 ppp y Tesseract devuelve cada palabra con su posición; se agrupan por línea.
 - **Fallas:** un archivo dañado o una conversión que pasa de su tiempo falla con su causa. Un extractor caído, ocupado o que corta la respuesta es una falla transitoria y se reintenta.
 - **Sin `EXTRACTOR_URL`** (plan gratuito y pruebas), el worker extrae en su propio proceso y la web cuenta las páginas con pdfium. Ahí Word se lee como texto en una sola página, sin coordenadas, y las páginas escaneadas quedan marcadas para OCR, sin leerse.

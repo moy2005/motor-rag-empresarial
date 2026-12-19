@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from motor_rag.access.api import (
     AccessScope,
+    ReadFilter,
     Visibility,
     acting_as,
     active_person_by_email,
@@ -19,7 +20,11 @@ from motor_rag.library.application.upload import upload_document
 from motor_rag.library.domain.documents import VersionStatus
 from motor_rag.library.domain.files import FileKind
 from motor_rag.library.infrastructure.inspection import ContentInspector
-from motor_rag.library.infrastructure.repository import DjangoLibrary, readable_versions_sql
+from motor_rag.library.infrastructure.repository import (
+    DjangoLibrary,
+    is_readable,
+    readable_versions_sql,
+)
 from motor_rag.library.infrastructure.signals import ingestion_requested
 from motor_rag.library.infrastructure.storage import key_for
 from motor_rag.library.infrastructure.versions import (
@@ -27,6 +32,8 @@ from motor_rag.library.infrastructure.versions import (
     mark_version,
     open_version_file,
     publish_version,
+    read_derived,
+    save_derived,
     version_file,
     version_file_exists,
 )
@@ -42,7 +49,10 @@ __all__ = [
     "mark_version",
     "open_version_file",
     "publish_version",
+    "read_derived",
+    "readable_version_file",
     "readable_versions_sql",
+    "save_derived",
     "share_with_person",
     "version_file",
     "version_file_exists",
@@ -52,6 +62,11 @@ __all__ = [
 def can_see_document(actor: AccessScope, document_id: UUID) -> bool:
     """Si la persona ve el documento en la lista. Llamar dentro de `acting_as`."""
     return can_see(actor, document_id, library=DjangoLibrary(), now=timezone.now())
+
+
+def readable_version_file(read: ReadFilter, version_id: UUID) -> VersionFile | None:
+    """El archivo de una versión vigente que `read` puede leer. Llamar dentro de `acting_as`."""
+    return version_file(version_id) if is_readable(read, version_id) else None
 
 
 def add_document(

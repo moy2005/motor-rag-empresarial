@@ -59,6 +59,7 @@ Cada color es un par claro/oscuro con `light-dark()`. El tema sigue al del siste
 | `--color-accent` | Citas y botón principal | `#151515` | `#E3F56C` |
 | `--color-evidence` | Marcatextos del pasaje y fuente abierta | `#E6F57A` | `#4A5212` |
 | `--color-evidence-rule` | Subrayado del pasaje | `#5E6B00` | `#E3F56C` |
+| `--color-page` / `--color-page-mark` | Imagen de una página y su marca: papel en los dos temas | `#FFFFFF` / `#E6F57A` | `#FFFFFF` / `#E6F57A` |
 | `--color-ok` / `warn` / `err` / `info` | Estados | `#2A6B3B` / `#8F4A00` / `#A8261F` / `#285F6E` | `#7FC491` / `#E9A660` / `#F2958C` / `#86C3D1` |
 
 Reglas:

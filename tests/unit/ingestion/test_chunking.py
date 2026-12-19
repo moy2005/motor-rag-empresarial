@@ -87,7 +87,16 @@ class TestBlocks:
     def test_plain_headings(self, line: str) -> None:
         assert is_plain_heading(line)
 
-    @pytest.mark.parametrize("line", ["Los viáticos se comprueban.", "ok", "2025 fue un año,"])
+    @pytest.mark.parametrize(
+        "line",
+        [
+            "Los viáticos se comprueban.",
+            "ok",
+            "2025 fue un año,",
+            "5 días hábiles antes del viaje. El anticipo cubre",
+            "artículo 47 de la ley y las demás",
+        ],
+    )
     def test_plain_text_is_not_a_heading(self, line: str) -> None:
         assert not is_plain_heading(line)
 
@@ -96,6 +105,14 @@ class TestBlocks:
             [CleanPage(1, "Los viáticos se\ncomprueban a tiempo.\nOtro párrafo.", PDF)]
         )
         assert [b.text for b in blocks] == ["Los viáticos se comprueban a tiempo.", "Otro párrafo."]
+
+    def test_a_line_that_starts_with_a_number_does_not_cut_the_sentence(self) -> None:
+        text = "2. Anticipo\nSe pide al menos\n5 días hábiles antes del viaje. Cubre\nel gasto."
+        blocks = blocks_from([CleanPage(1, text, PDF)])
+        assert [b.text for b in blocks] == [
+            "2. Anticipo",
+            "Se pide al menos 5 días hábiles antes del viaje. Cubre el gasto.",
+        ]
 
     def test_markdown_headings_tables_and_paragraphs(self) -> None:
         text = "# Guía\n\nUno\ndos.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n## Parte\nFin."

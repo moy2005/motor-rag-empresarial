@@ -23,3 +23,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0019. Velocidad de la búsqueda con permisos](0019-velocidad-de-busqueda.md)
 - [0020. «No encontré pasajes que respondan»: una neurona sobre las señales](0020-neurona-de-abstencion.md)
 - [0021. Respuesta extractiva: la frase que responde, sin generar texto](0021-respuesta-extractiva.md)
+- [0022. Visor de página: la imagen se dibuja aparte y la frase se ubica al mostrarla](0022-visor-de-pagina.md)

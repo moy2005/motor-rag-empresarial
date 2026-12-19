@@ -13,13 +13,16 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.vary import vary_on_headers
 
 from motor_rag.chat.api import (
     MAX_QUESTION,
+    CitedPage,
     Exchange,
     Quote,
     ask,
+    cited_page,
     conversation,
     recent_conversations,
 )
@@ -74,6 +77,7 @@ def _page(
     exchanges: list[Exchange],
     form: AskForm,
     status: int = 200,
+    viewer: dict[str, Any] | None = None,
 ) -> HttpResponse:
     context: dict[str, Any] = {
         "conversation_id": conversation_id,
@@ -82,6 +86,7 @@ def _page(
         "recent": recent_conversations(user_id),
         "form": form,
         "max_length": MAX_QUESTION,
+        "viewer": viewer,
         "action": reverse("chat:conversation", args=[conversation_id])
         if conversation_id
         else reverse("chat:new"),
@@ -177,4 +182,94 @@ def conversation_page(request: HttpRequest, conversation_id: UUID) -> HttpRespon
         exchanges=exchanges,
         form=form,
         status=422 if form.errors else 200,
+    )
+
+
+# La imagen se coloca en un lienzo de este ancho; las marcas usan sus mismas unidades.
+CANVAS = 1000
+MARGIN = 4  # aire alrededor de la frase marcada
+
+
+def _rects(found: CitedPage, height: int) -> list[dict[str, int]]:
+    rects = []
+    for area in found.page.areas:
+        x0, y0 = round(area.x0 * CANVAS) - MARGIN, round(area.y0 * height) - MARGIN
+        x1, y1 = round(area.x1 * CANVAS) + MARGIN, round(area.y1 * height) + MARGIN
+        rects.append({"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0})
+    return rects
+
+
+def _viewer(message_id: UUID, marker: int, found: CitedPage, *, as_text: bool) -> dict[str, Any]:
+    page = found.page
+    base = reverse("chat:citation", args=[message_id, marker])
+    showing_text = as_text or not found.has_image or found.image_failed
+
+    def url(number: int, *, text: bool) -> str:
+        return f"{base}?pagina={number}" + ("&texto=1" if text else "")
+
+    context: dict[str, Any] = {
+        "cite": f"{message_id}-{marker}",
+        "marker": marker,
+        "passage": found.passage,
+        "page": page,
+        "as_text": showing_text,
+        "image_failed": found.image_failed,
+        "only_text": not found.has_image,
+        "toggle_url": url(page.number, text=not showing_text),
+        "cited_url": url(page.cited_number, text=as_text),
+        "prev_url": url(page.number - 1, text=as_text) if page.number > 1 else "",
+        "next_url": url(page.number + 1, text=as_text) if page.number < page.total else "",
+    }
+    if showing_text:
+        start, end = page.marked or (len(page.text), len(page.text))
+        context.update(before=page.text[:start], marked=page.text[start:end], after=page.text[end:])
+        context["found"] = page.marked is not None
+    elif page.size is not None:
+        height = round(CANVAS * page.size[1] / page.size[0])
+        rects = _rects(found, height)
+        context.update(
+            canvas=CANVAS,
+            height=height,
+            rects=rects,
+            found=bool(rects),
+            # Al abrir se desplaza hasta aquí: un poco antes de la frase, para ver su contexto.
+            focus=max(0, min(r["y"] for r in rects) - CANVAS // 8) if rects else 0,
+        )
+    return context
+
+
+@login_required
+@never_cache
+# La misma URL da la conversación con el visor abierto o solo el visor.
+@vary_on_headers("HX-Request")
+@require_GET
+def citation_page(request: HttpRequest, message_id: UUID, marker: int) -> HttpResponse:
+    """La página de una fuente, con la frase citada marcada."""
+    user_id = _user(request)
+    raw = request.GET.get("pagina", "")
+    number = int(raw) if raw.isascii() and raw.isdigit() and len(raw) < 7 else None
+    as_text = request.GET.get("texto") == "1"
+    try:
+        conversation_id, found = cited_page(
+            user_id, message_id, marker, number=number, image=not as_text
+        )
+        viewer = (
+            _viewer(message_id, marker, found, as_text=as_text)
+            if found
+            else {"cite": f"{message_id}-{marker}", "revoked": True}
+        )
+        viewer["conversation_url"] = reverse("chat:conversation", args=[conversation_id])
+        if request.headers.get("HX-Request"):
+            return render(request, "chat/_viewer.html", {"viewer": viewer})
+        title, exchanges = conversation(user_id, conversation_id)
+    except NotFoundError:
+        raise Http404 from None
+    return _page(
+        request,
+        user_id,
+        conversation_id=conversation_id,
+        title=title,
+        exchanges=exchanges,
+        form=AskForm(),
+        viewer=viewer,
     )

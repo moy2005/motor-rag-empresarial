@@ -1,0 +1,46 @@
+{% if not viewer %}
+<aside class="viewer" id="visor" aria-label="Página citada" tabindex="-1">
+  <div class="viewer-body">
+    <c-empty icon="file" title="Aquí verás la página citada">
+      <p>Abre una fuente de la respuesta y su página se mostrará con la frase marcada.</p>
+    </c-empty>
+  </div>
+</aside>
+{% elif viewer.revoked %}
+<aside class="viewer" id="visor" aria-label="Página citada" data-cite="{{ viewer.cite }}" data-open tabindex="-1">
+  <div class="viewer-body">
+    <c-notice tone="warn" title="Esta fuente ya no está disponible">Ya no puedes leer el documento, o tiene una versión nueva. Vuelve a preguntar para responder con los documentos actuales.</c-notice>
+    <p class="visor-volver"><a class="btn btn--sm" href="{{ viewer.conversation_url }}">Volver a la conversación</a></p>
+  </div>
+</aside>
+{% else %}
+{% with page=viewer.page %}
+<aside class="viewer" id="visor" aria-labelledby="visor-titulo" data-cite="{{ viewer.cite }}" data-open tabindex="-1">
+  <div class="viewer-head">
+    <div>
+      <h2 class="viewer-title" id="visor-titulo"><a href="{% url 'library:document' viewer.passage.document_id %}">{{ viewer.passage.title }}</a></h2>
+      <p class="viewer-sub">Página {{ page.number }} de {{ page.total }} · {% if page.is_cited %}Fuente {{ viewer.marker }}{% else %}<a href="{{ viewer.cited_url }}" hx-get="{{ viewer.cited_url }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top">Volver a la frase citada, página {{ page.cited_number }}</a>{% endif %}</p>
+    </div>
+    <a class="btn btn--quiet btn--icon viewer-close" href="{{ viewer.conversation_url }}" data-visor-cerrar aria-label="Volver a la respuesta"><c-icon name="close" /></a>
+  </div>
+  <div class="viewer-body">
+    {% if viewer.image_failed %}<c-notice tone="warn" title="No se pudo mostrar la imagen de la página">Este es su texto. Vuelve a intentarlo en unos minutos.</c-notice>{% endif %}
+    {% if page.is_cited and not viewer.found %}<c-notice title="No pude marcar la frase en esta página">Está en esta página, pero no encontré su lugar exacto.</c-notice>{% endif %}
+    {% if viewer.as_text %}
+    <div class="pagina-texto">{{ viewer.before }}{% if viewer.marked %}<mark class="evidence" id="pasaje">{{ viewer.marked }}</mark>{% endif %}{{ viewer.after }}</div>
+    {% else %}
+    <svg class="pagina-imagen" viewBox="0 0 {{ viewer.canvas }} {{ viewer.height }}" role="img" aria-label="Imagen de la página {{ page.number }}{% if viewer.found %}, con la frase citada marcada{% endif %}. Usa «Ver como texto» para leerla con lector de pantalla.">
+      <image href="{% url 'ingestion:page_image' page.version_id page.number %}" width="{{ viewer.canvas }}" height="{{ viewer.height }}" />
+      {% if viewer.rects %}<rect id="pasaje" x="0" y="{{ viewer.focus }}" width="1" height="1" fill="none" />{% endif %}
+      {% for r in viewer.rects %}<rect class="pagina-marca" x="{{ r.x }}" y="{{ r.y }}" width="{{ r.width }}" height="{{ r.height }}" />{% endfor %}
+    </svg>
+    {% endif %}
+  </div>
+  <div class="viewer-foot pager">
+    {% if viewer.prev_url %}<a class="btn btn--quiet btn--sm" id="visor-anterior" href="{{ viewer.prev_url }}" hx-get="{{ viewer.prev_url }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top"><c-icon name="prev" />Anterior</a>{% else %}<span></span>{% endif %}
+    {% if viewer.only_text %}<span class="muted">Solo tiene texto</span>{% else %}<a class="btn btn--quiet btn--sm" id="visor-cambiar" href="{{ viewer.toggle_url }}" hx-get="{{ viewer.toggle_url }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top"><c-icon name="text" />{% if viewer.as_text %}Ver la página{% else %}Ver como texto{% endif %}</a>{% endif %}
+    {% if viewer.next_url %}<a class="btn btn--quiet btn--sm" id="visor-siguiente" href="{{ viewer.next_url }}" hx-get="{{ viewer.next_url }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top">Siguiente<c-icon name="next" /></a>{% else %}<span></span>{% endif %}
+  </div>
+</aside>
+{% endwith %}
+{% endif %}

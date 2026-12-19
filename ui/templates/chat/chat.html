@@ -1,8 +1,8 @@
 {% extends "layouts/cuenta.html" %}
 {% block title %}{{ title }} · {{ product_name }}{% endblock %}
-{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block cuenta_class %} cuenta--chat{% endblock %}
 {% block main %}
-<div class="chat">
+<div class="chat{% if exchanges %} chat--visor{% endif %}">
   <nav class="chat-historial" aria-labelledby="historial-titulo">
     <a class="btn" href="{% url 'chat:new' %}"><c-icon name="plus" />Nueva pregunta</a>
     <h2 id="historial-titulo">Recientes</h2>
@@ -31,5 +31,6 @@
     <div id="pregunta-error">{% if form.pregunta.errors %}{% include "chat/_ask_error.html" with message=form.pregunta.errors.0 %}{% endif %}</div>
     <p class="ask-hint" id="pregunta-ayuda">Solo uso documentos que tienes permiso de ver. Las frases se copian tal cual: no invento texto.</p>
   </section>
+  {% if exchanges %}{% include "chat/_viewer.html" %}{% endif %}
 </div>
 {% endblock %}
