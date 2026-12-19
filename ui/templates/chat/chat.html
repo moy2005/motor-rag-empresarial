@@ -1,0 +1,35 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}{{ title }} · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+<div class="chat">
+  <nav class="chat-historial" aria-labelledby="historial-titulo">
+    <a class="btn" href="{% url 'chat:new' %}"><c-icon name="plus" />Nueva pregunta</a>
+    <h2 id="historial-titulo">Recientes</h2>
+    {% if recent %}
+    <ul>{% for c in recent %}<li><a href="{% url 'chat:conversation' c.id %}"{% if c.id == conversation_id %} aria-current="page"{% endif %}>{{ c.title }}</a></li>{% endfor %}</ul>
+    {% else %}
+    <p class="muted">Aquí verás tus preguntas anteriores.</p>
+    {% endif %}
+  </nav>
+  <section class="chat-conversacion" aria-labelledby="chat-titulo">
+    <div class="screen-head"><h1 id="chat-titulo">{{ title }}</h1></div>
+    <div class="chat-hilo" id="hilo" aria-live="polite">
+      {% for item in exchanges %}{% include "chat/_exchange.html" %}{% empty %}
+      <c-empty icon="chat" title="¿Qué necesitas saber?">
+        <p>Pregunta con tus propias palabras. Te mostraré las frases de tus documentos que mejor responden, con su documento y su página, para que puedas comprobarlas.</p>
+        <p>Por ejemplo: «¿Cuántos días de vacaciones me tocan?» o «¿Cómo pido un anticipo de viáticos?»</p>
+      </c-empty>
+      {% endfor %}
+    </div>
+    <form class="ask" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="#hilo" hx-swap="beforeend scroll:#hilo:bottom" hx-disabled-elt="find button[type=submit]" aria-describedby="pregunta-ayuda">
+      {% csrf_token %}
+      <label class="visually-hidden" for="pregunta">Tu pregunta</label>
+      {% include "chat/_question_box.html" with value=form.pregunta.value|default:'' %}
+      <c-button variant="primary" type="submit" icon="send">Preguntar</c-button>
+    </form>
+    <div id="pregunta-error">{% if form.pregunta.errors %}{% include "chat/_ask_error.html" with message=form.pregunta.errors.0 %}{% endif %}</div>
+    <p class="ask-hint" id="pregunta-ayuda">Solo uso documentos que tienes permiso de ver. Las frases se copian tal cual: no invento texto.</p>
+  </section>
+</div>
+{% endblock %}

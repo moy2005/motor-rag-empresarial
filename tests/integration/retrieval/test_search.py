@@ -73,7 +73,9 @@ def test_answers_codes_accents_and_filters(loaded: Loaded) -> None:
     assert loaded.found("diana", "expediente JL-0915/2026")[0] == "LIT-LEG-005"
     assert loaded.found("tomas", "VPN error 809")[0] == "GUI-TI-006"
     result = search(loaded.user("lucia"), "formato RH11")
-    assert result.passages[0].ranked.rank_in(Source.CODE) == 1
+    ranked = result.passages[0].ranked
+    assert ranked is not None
+    assert ranked.rank_in(Source.CODE) == 1
     # La página sale de las coordenadas del PDF.
     [first, *_] = search(loaded.user("sofia"), "prima vacacional 35 por ciento").passages
     assert loaded.codes[first.document_id] == "POL-RH-001"
@@ -124,7 +126,7 @@ def test_without_ai_the_lexical_search_still_works(
     result = search(loaded.user("lucia"), "prima vacacional")
     assert result.degradation is degradation
     assert loaded.codes[result.passages[0].document_id] == "POL-RH-001"
-    assert all(p.ranked.rank_in(Source.SEMANTIC) is None for p in result.passages)
+    assert all(p.ranked and p.ranked.rank_in(Source.SEMANTIC) is None for p in result.passages)
     assert result.signals is not None
     assert not result.signals.semantic
     assert result.signals.semantic_top == 0

@@ -44,13 +44,13 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 | Tabla | Claves candidatas | Dependencias | Forma | Nota |
 |---|---|---|---|---|
 | `conversation` | `id` | `id → user, title, created_at, archived_at` | FNBC | |
-| `message` | `id`; `(conversation, sequence)` | `id → role, content, status` | FNBC | El usuario se deduce de la conversación |
+| `message` | `id`; `(conversation, sequence)` | `id → role, content, status, mode` | FNBC | El usuario se deduce de la conversación. `status` y `mode` solo en respuestas (CHECK) |
 | `retrieval_run` | `id`; `message` | `id → embedding_model, parameters, duration_ms` | FNBC | `parameters` es JSONB histórico |
 | `retrieval_hit` | `id`; `(run, chunk)` | `(run, chunk) → vector_rank, lexical_rank, fused_score, in_prompt` | FNBC | |
 | `llm_model`, `model_price` | `id`; `(model, valid_from)` | `(model, valid_from) → precios` | FNBC | El costo se calcula, no se guarda |
 | `prompt_version` | `id`; `(name, version)` | `id → template` | FNBC | Inmutable |
 | `generation_run` | `id`; `message` | `id → llm_model, prompt_version, tokens, ttft_ms, finish_reason` | FNBC | |
-| `citation` | `id`; `(message, marker)` | `(message, marker) → chunk` | FNBC | |
+| `citation` | `id`; `(message, marker)` | `(message, marker) → chunk, start, end, score` | FNBC | La frase es `chunk.content[start:end]`: se calcula, no se copia, y el fragmento no cambia (ADR 0021). `chunk` en NULL si se borró su versión |
 | `feedback` | `id`; `message` | `message → rating, reason, comment` | FNBC | Sin `user`: se deduce del mensaje (3FN) |
 | `eval_*` | por tabla | | FNBC | |
 | `audit_event` | `id` | `id → actor_id, action, object_type, object_id, metadata, ip, created_at` | FNBC | Solo inserción: un trigger rechaza UPDATE y DELETE para cualquier rol. `actor_id` sin llave foránea para que el evento sobreviva a la baja de la persona. `metadata` solo admite valores simples y nunca secretos ni contenido |

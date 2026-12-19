@@ -38,6 +38,8 @@ Cada tabla de contenido activa y fuerza RLS. Desde la fase 4:
 | `chunk_region` | Si se ve su fragmento | Nadie desde la web; solo el worker |
 | `chunk_embedding` | Si se ve su fragmento | Nadie desde la web; solo el worker |
 | `ingestion_job` | Si se ve su versión | Crear: quien sube la versión (editor o responsable), a su nombre. Avanzar: solo el worker |
+| `conversation`, `message` | Solo quien empezó la conversación | Solo quien empezó la conversación |
+| `citation` | Si se ve su mensaje | Crear: en un mensaje propio y solo hacia un fragmento que la persona puede leer en ese momento. Nadie la cambia. Si se borra la versión, la base la deja sin fragmento (ADR 0021) |
 
 La descarga pregunta a las dos barreras por separado antes de abrir el archivo: `can_read` en Python y `library_document_readable` en la base. Si cualquiera dice que no, responde 404 y no queda registro de descarga. El archivo sale siempre como adjunto, con `Content-Security-Policy: sandbox` y sin caché, para que el navegador no lo interprete dentro de la aplicación.
 

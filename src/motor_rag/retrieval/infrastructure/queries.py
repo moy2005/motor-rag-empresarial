@@ -7,6 +7,7 @@ vuelve a filtrar `chunk`, `chunk_embedding`, `page` y `document` (ADR 0010 y 001
 
 import json
 from collections.abc import Sequence
+from dataclasses import replace
 from typing import Any
 from uuid import UUID
 
@@ -117,8 +118,15 @@ class PostgresChunkIndex:
         return _candidates(_rows(sql, [query, departments, limit, *params]))
 
     def passages(self, read: ReadFilter, ranked: Sequence[Ranked]) -> list[Passage]:
-        if not ranked:
-            return []
+        found = self.by_id(read, [item.chunk_id for item in ranked])
+        return [
+            replace(found[item.chunk_id], ranked=item) for item in ranked if item.chunk_id in found
+        ]
+
+    def by_id(self, read: ReadFilter, chunk_ids: Sequence[UUID]) -> dict[UUID, Passage]:
+        """Los fragmentos que la persona puede leer, sin orden de búsqueda."""
+        if not chunk_ids:
+            return {}
         allowed, params = readable_versions_sql(read)
         sql = f"""
             SELECT c.id, c.version_id, v.document_id, d.title, d.department_id,
@@ -133,27 +141,20 @@ class PostgresChunkIndex:
             WHERE c.id = ANY(%s::uuid[])
               AND c.version_id IN ({allowed})
         """  # noqa: S608
-        rows = _rows(sql, [[item.chunk_id for item in ranked], *params])
-        by_id = {row[0]: row for row in rows}
-        found = []
-        for item in ranked:
-            row = by_id.get(item.chunk_id)
-            if row is None:
-                continue
-            _, version_id, document_id, title, department_id, headings, content, pages, total = row
+        found = {}
+        for row in _rows(sql, [list(chunk_ids), *params]):
+            chunk_id, version_id, document_id, title, department_id, headings, content = row[:7]
+            pages, total = row[7:]
             # Sin coordenadas (Markdown, Word sin LibreOffice) solo se sabe la página si hay una.
             known = tuple(pages) or ((1,) if total == 1 else ())
-            found.append(
-                Passage(
-                    chunk_id=item.chunk_id,
-                    document_id=document_id,
-                    version_id=version_id,
-                    title=title,
-                    department_id=department_id,
-                    heading_path=tuple(json.loads(headings or "[]")),
-                    content=content,
-                    pages=known,
-                    ranked=item,
-                )
+            found[chunk_id] = Passage(
+                chunk_id=chunk_id,
+                document_id=document_id,
+                version_id=version_id,
+                title=title,
+                department_id=department_id,
+                heading_path=tuple(json.loads(headings or "[]")),
+                content=content,
+                pages=known,
             )
         return found

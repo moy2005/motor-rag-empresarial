@@ -1,8 +1,9 @@
 """Interfaz pública del módulo. Otros módulos solo importan desde aquí."""
 
+from collections.abc import Sequence
 from uuid import UUID
 
-from motor_rag.access.api import acting_as, scope_for
+from motor_rag.access.api import DocumentAccessPolicy, acting_as, scope_for
 from motor_rag.ai.api import embedding_provider
 from motor_rag.retrieval.application.search import MAX_LIMIT, SearchSettings
 from motor_rag.retrieval.application.search import search as _search
@@ -12,6 +13,7 @@ from motor_rag.retrieval.domain.abstention import (
     AbstentionModelError,
     sigmoid,
 )
+from motor_rag.retrieval.domain.excerpt import pages_label
 from motor_rag.retrieval.domain.fusion import Ranked, Source
 from motor_rag.retrieval.domain.query import MAX_LENGTH, EmptyQueryError, QueryTooLongError
 from motor_rag.retrieval.domain.results import Degradation, Passage, SearchResult
@@ -37,6 +39,8 @@ __all__ = [
     "SearchSettings",
     "Signals",
     "Source",
+    "pages_label",
+    "passages_by_id",
     "search",
     "sigmoid",
 ]
@@ -63,3 +67,11 @@ def search(
             memory=CacheVectorMemory(),
             abstention=abstention_model(),
         )
+
+
+def passages_by_id(user_id: UUID, chunk_ids: Sequence[UUID]) -> dict[UUID, Passage]:
+    """Los fragmentos citados que esa persona todavía puede leer, en su versión vigente.
+    Faltan los que ya no: un permiso revocado, un documento archivado o una versión nueva."""
+    with acting_as(user_id):
+        read = DocumentAccessPolicy.read_filter(scope_for(user_id))
+        return PostgresChunkIndex().by_id(read, chunk_ids)

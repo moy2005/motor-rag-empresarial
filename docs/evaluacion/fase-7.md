@@ -1,0 +1,50 @@
+# Informe de la fase 7: chat con evidencia
+
+Se completa con cada PR de la fase. Las mediciones usan el corpus de `evals/`, la IA real de Cloudflare y la base de desarrollo; nunca corren en CI.
+
+## Respuesta extractiva (ADR 0021)
+
+**Qué se mide.** Para cada pregunta con respuesta, si la frase elegida contiene la evidencia esperada del corpus. La evidencia es una frase corta («16 días», «El formato FIN-07 sirve para pedir un anticipo de viáticos.»). Se compara sin acentos ni mayúsculas.
+
+**Ajustes probados** (75 preguntas con respuesta, frases de los 4 primeros pasajes):
+
+| Variante | Primera frase correcta |
+|---|---|
+| Parecido de vectores de la frase sola | 54 |
+| Más palabras compartidas (peso 0.2) | 56 |
+| Frase con su sección delante | 60 |
+| **Sección delante y palabras compartidas** | **61** |
+| Además, omitir líneas que parecen títulos | 61 (sin cambio; no se adoptó) |
+
+Mostrar también la mejor frase de otro pasaje sube de 61 a 64 las respuestas con la evidencia a la vista. Mostrarla solo cuando su puntuación queda cerca de la primera ganaba casi nada (62 o 63), así que se muestra siempre.
+
+**Resultado con el código final**, búsqueda incluida:
+
+| Tipo | Preguntas | Primera frase correcta | Alguna de las dos |
+|---|---|---|---|
+| Directa | 35 | 33 | 34 |
+| Sinónimo | 20 | 15 | 15 |
+| Código | 10 | 6 | 7 |
+| Varias fuentes | 10 | 7 | 8 |
+| **Total con respuesta** | **75** | **61 (81 %)** | **64 (85 %)** |
+
+- **Techo:** en 69 de 75 la evidencia está en alguno de los 4 pasajes. Las 6 restantes dependen de la búsqueda, no de la elección de frase.
+- **Fallas típicas:** una pregunta por código elige el título del documento, que contiene el código pero no responde; una tabla sin encabezado útil («16 días» en P001 queda debajo de otra frase de vacaciones).
+- **Tiempo:** p50 1.2 s, p95 2.0 s. La búsqueda es unos 300 ms; el resto es la llamada a bge-m3 con las frases.
+- **Costo:** unos 200,000 caracteres para las 100 preguntas, cerca de 55 neuronas: unas 0.5 por pregunta. La respuesta escrita costaría unas 20.
+
+## Abstención con la frase
+
+La puntuación de la mejor frase separa las preguntas sin respuesta mejor que las señales de la búsqueda:
+
+| Señales (validación dejando una fuera) | Detectadas de 25 | Falsas alarmas de 75 | AUC |
+|---|---|---|---|
+| Las de la neurona actual (ADR 0020) | 10 | 0 | 0.88 |
+| Solo la mejor frase | 13 | 3 | 0.94 |
+| Mejor frase, `semantic_gap` y `lexical_top` | 15 | 3 | 0.94 |
+
+Todavía no se cambia la neurona: hace falta medir el chat completo, con la respuesta escrita, antes de elegir sus señales.
+
+## Gasto de cuota en esta parte
+
+Tres corridas con las 100 preguntas, unas 220 neuronas en total.

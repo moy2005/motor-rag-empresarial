@@ -1,0 +1,101 @@
+"""Conversaciones en PostgreSQL. RLS deja ver y escribir solo las propias (migración 0002)."""
+
+from collections.abc import Sequence
+from uuid import UUID
+
+from django.db import transaction
+from django.db.models import Max
+
+from motor_rag.ai.api import EmbeddingProvider
+from motor_rag.chat.application.ports import NewCitation, StoredCitation, StoredMessage
+from motor_rag.chat.domain.conversation import ConversationSummary, Mode, Role, Status
+from motor_rag.chat.infrastructure.models import Citation, Conversation, Message
+
+
+class DjangoConversationStore:
+    def start(self, user_id: UUID, title: str) -> UUID:
+        return Conversation.objects.create(user_id=user_id, title=title).id
+
+    def title(self, conversation_id: UUID) -> str | None:
+        row = Conversation.objects.filter(id=conversation_id, archived_at__isnull=True)
+        return row.values_list("title", flat=True).first()
+
+    def _next(self, conversation_id: UUID) -> int:
+        # Bloquea la conversación: dos pestañas no pueden tomar el mismo número.
+        Conversation.objects.select_for_update().filter(id=conversation_id).exists()
+        last = Message.objects.filter(conversation_id=conversation_id).aggregate(n=Max("sequence"))
+        return (last["n"] or 0) + 1
+
+    @transaction.atomic
+    def add_question(self, conversation_id: UUID, text: str) -> UUID:
+        return Message.objects.create(
+            conversation_id=conversation_id,
+            sequence=self._next(conversation_id),
+            role=Role.PERSON,
+            content=text,
+        ).id
+
+    @transaction.atomic
+    def add_answer(
+        self,
+        conversation_id: UUID,
+        status: Status,
+        mode: Mode,
+        citations: Sequence[NewCitation],
+    ) -> UUID:
+        message = Message.objects.create(
+            conversation_id=conversation_id,
+            sequence=self._next(conversation_id),
+            role=Role.ASSISTANT,
+            status=status,
+            mode=mode,
+        )
+        Citation.objects.bulk_create(
+            Citation(
+                message=message,
+                marker=c.marker,
+                chunk_id=c.chunk_id,
+                start=c.start,
+                end=c.end,
+                score=c.score,
+            )
+            for c in citations
+        )
+        return message.id
+
+    def recent(self, user_id: UUID, limit: int) -> list[ConversationSummary]:
+        rows = Conversation.objects.filter(user_id=user_id, archived_at__isnull=True).order_by(
+            "-created_at"
+        )[:limit]
+        return [ConversationSummary(c.id, c.title, c.created_at) for c in rows]
+
+    def messages(self, conversation_id: UUID) -> list[StoredMessage]:
+        rows = list(Message.objects.filter(conversation_id=conversation_id).order_by("sequence"))
+        by_message: dict[UUID, list[StoredCitation]] = {m.id: [] for m in rows}
+        for c in Citation.objects.filter(message_id__in=list(by_message)).order_by("marker"):
+            by_message[c.message_id].append(StoredCitation(c.marker, c.chunk_id, c.start, c.end))
+        return [
+            StoredMessage(
+                id=m.id,
+                role=Role(m.role),
+                content=m.content,
+                status=Status(m.status) if m.status else None,
+                created_at=m.created_at,
+                citations=tuple(by_message[m.id]),
+            )
+            for m in rows
+        ]
+
+
+class BatchedEmbedder:
+    """Parte los textos en tandas del tamaño que acepta el proveedor."""
+
+    def __init__(self, provider: EmbeddingProvider) -> None:
+        self._provider = provider
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        size = self._provider.batch_size
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), size):
+            vectors.extend(self._provider.embed(texts[start : start + size]))
+        return vectors

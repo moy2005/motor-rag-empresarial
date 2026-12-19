@@ -27,7 +27,7 @@ class Passage:
     heading_path: tuple[str, ...]
     content: str
     pages: tuple[int, ...]  # vacío si no se sabe, como en Word sin LibreOffice
-    ranked: Ranked
+    ranked: Ranked | None = None  # None si no viene de una búsqueda, como una cita
 
 
 @dataclass(frozen=True, slots=True)

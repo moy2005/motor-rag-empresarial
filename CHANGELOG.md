@@ -4,6 +4,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Agregado
+
+- Pantalla «Preguntar» (`/preguntar/`), ahora la página de inicio: responde con las frases de los documentos que mejor responden, copiadas tal cual y resaltadas en su párrafo, con su documento, página y sección (ADR 0021). Sin generar texto: unas 0.5 neuronas por pregunta. En el corpus de evaluación, la primera frase es la correcta en 81 % de las preguntas con respuesta (`docs/evaluacion/fase-7.md`).
+- Conversaciones con historial. Cada quien ve solo las suyas, también en la base (RLS).
+- Al abrir una conversación se revisan de nuevo los permisos: si una fuente ya no se puede leer o cambió de versión, se oculta toda la respuesta y se pide volver a preguntar.
+- Avisos en el chat: sin evidencia, sin respuesta clara (la neurona de la fase 6) y búsqueda por significado no disponible. Funciona sin JavaScript; con HTMX, las preguntas siguientes se agregan al hilo.
+
 ## 0.6.0 - 2026-12-17
 
 Fase 6: búsqueda y evaluación.

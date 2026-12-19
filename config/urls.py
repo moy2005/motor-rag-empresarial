@@ -15,9 +15,9 @@ urlpatterns = [
     path("", include("motor_rag.access.interface.urls")),
     path("", include("motor_rag.library.interface.urls")),
     path("", include("motor_rag.retrieval.interface.urls")),
+    path("", include("motor_rag.chat.interface.urls")),
     path("", include("motor_rag.insights.interface.urls")),
-    # Mientras no exista el chat (fase 7), el inicio lleva a la búsqueda.
-    path("", RedirectView.as_view(pattern_name="retrieval:search"), name="home"),
+    path("", RedirectView.as_view(pattern_name="chat:new"), name="home"),
 ]
 
 if settings.DEBUG:
