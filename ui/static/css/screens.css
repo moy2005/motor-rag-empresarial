@@ -609,3 +609,51 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
 }
 .pasaje-meta { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
 .pasaje-texto { margin: var(--space-2) 0 0; font-family: var(--font-read); line-height: 1.6; }
+
+/* Preguntar: historial a la izquierda y la conversación; las frases citadas, como recortes. */
+.chat {
+  display: grid;
+  grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+.chat-historial {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  & h2 { margin-block-start: var(--space-3); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+  & ul { margin: 0; padding: 0; list-style: none; width: 100%; }
+  & li a {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & li a:hover { background: var(--color-hover); }
+  & li a[aria-current="page"] { font-weight: 650; box-shadow: inset 3px 0 0 var(--color-accent); }
+}
+.chat-conversacion { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.chat-hilo { padding-block-end: var(--space-6); }
+.extracto { display: flex; flex-direction: column; gap: var(--space-4); }
+.extracto-cita {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-line);
+  font-family: var(--font-read);
+  font-size: var(--text-md);
+  line-height: 1.65;
+  color: var(--color-ink-2);
+  & mark.evidence { color: var(--color-on-evidence); }
+}
+@media (max-width: 48rem) {
+  .chat { grid-template-columns: minmax(0, 1fr); }
+  .chat-historial { position: static; order: 2; }
+}

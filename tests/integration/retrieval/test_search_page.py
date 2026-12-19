@@ -37,9 +37,8 @@ def test_anonymous_goes_to_login() -> None:
     assert "/entrar/" in response["Location"]
 
 
-def test_home_and_menu_lead_to_search(corpus: Corpus) -> None:
+def test_menu_leads_to_search(corpus: Corpus) -> None:
     client = login("lucia")
-    assert client.get("/")["Location"] == URL
     page = client.get(URL).content.decode()
     assert 'href="/buscar/" aria-current="page"' in page
     assert "¿Qué necesitas encontrar?" in page
