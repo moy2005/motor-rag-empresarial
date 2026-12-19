@@ -104,6 +104,12 @@ def readable_versions_sql(
     return sql, tuple(params)
 
 
+def is_readable(read: ReadFilter, version_id: UUID) -> bool:
+    """Si es la versión vigente de un documento que `read` puede leer."""
+    documents = Document.objects.filter(readable_q(read), pk=OuterRef("document_id"))
+    return DocumentVersion.objects.filter(Exists(documents), id=version_id, is_active=True).exists()
+
+
 class DjangoLibrary:
     """Siempre se usa dentro de `acting_as`: la base aplica RLS a cada consulta."""
 

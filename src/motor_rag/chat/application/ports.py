@@ -59,6 +59,10 @@ class ConversationStore(Protocol):
 
     def messages(self, conversation_id: UUID) -> list[StoredMessage]: ...
 
+    def citation(self, message_id: UUID, marker: int) -> tuple[UUID, StoredCitation] | None:
+        """La cita y su conversación. None si no existe o es de otra persona."""
+        ...
+
 
 class Embedder(Protocol):
     def embed(self, texts: list[str]) -> list[list[float]]:

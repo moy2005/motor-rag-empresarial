@@ -657,3 +657,37 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   .chat { grid-template-columns: minmax(0, 1fr); }
   .chat-historial { position: static; order: 2; }
 }
+
+/* Conversación en tres zonas: en pantallas anchas cada una se desplaza por su cuenta, así la
+   respuesta no se mueve al abrir una página. En angostas el visor es una hoja (layout.css). */
+.cuenta--chat { width: min(76rem, 100%); }
+.pagina-imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-page);
+  border: var(--rule);
+}
+/* Como un marcador sobre papel: el texto de abajo se sigue leyendo en los dos temas. */
+.pagina-marca { fill: var(--color-page-mark); mix-blend-mode: multiply; }
+.pagina-texto { max-width: 70ch; font-family: var(--font-read); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.viewer-title a { color: inherit; text-underline-offset: 0.2em; &:not(:hover) { text-decoration: none; } }
+.viewer-body > .notice { margin-block-end: var(--space-4); }
+.visor-volver { margin-block-start: var(--space-4); }
+.cite.htmx-request, .source.htmx-request, .viewer .btn.htmx-request { opacity: 0.55; cursor: progress; }
+@media (width >= 75rem) {
+  body:has(.chat--visor) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  .cuenta--chat:has(.chat--visor) { flex: 1; min-height: 0; width: 100%; padding: 0; }
+  .chat--visor {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) clamp(25rem, 38vw, 40rem);
+    gap: 0;
+    align-items: stretch;
+    & > * { min-height: 0; overflow: auto; }
+    & > .chat-historial { position: static; padding: var(--space-5) var(--space-4); }
+    & > .chat-conversacion { overflow: hidden; padding: var(--space-5) var(--space-8); }
+    & .chat-hilo { flex: 1; min-height: 0; overflow-y: auto; }
+    & > .viewer { overflow: hidden; }
+  }
+}

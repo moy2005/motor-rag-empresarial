@@ -49,6 +49,7 @@
       focusViewer = true;
     }
     if (event.target.closest("[data-visor-cerrar]")) {
+      event.preventDefault(); // sin JavaScript es un enlace a la conversación
       document.getElementById("visor")?.removeAttribute("data-open");
       lastCite?.focus();
     }
@@ -69,10 +70,10 @@
   });
 
   document.addEventListener("htmx:afterSwap", (event) => {
-    syncCites();
-    const visor = document.getElementById("visor");
-    // En pantallas angostas el visor es una hoja: recibe el foco al abrirse.
-    if (visor && focusViewer && narrow()) visor.focus();
+    syncCites(); const visor = document.getElementById("visor");
+    // Recibe el foco al abrirse como hoja, o si el botón que se usó ya no está (última página).
+    const lost = event.detail.target?.id === "visor" && document.activeElement === document.body;
+    if (visor && (lost || (focusViewer && narrow()))) visor.focus();
     focusViewer = false;
   });
 

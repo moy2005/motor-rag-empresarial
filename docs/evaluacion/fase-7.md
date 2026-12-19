@@ -45,6 +45,20 @@ La puntuación de la mejor frase separa las preguntas sin respuesta mejor que la
 
 Todavía no se cambia la neurona: hace falta medir el chat completo, con la respuesta escrita, antes de elegir sus señales.
 
-## Gasto de cuota en esta parte
+## Visor de página (ADR 0022)
+
+Se buscó cada frase citable del corpus en las líneas de su página:
+
+| Origen | Frases | Ubicadas completas |
+|---|---|---|
+| PDF con texto | 272 | 272 |
+| Word | 59 | 59 |
+| Escaneo con OCR | 32 | 32 |
+
+Otras 71 frases son de Markdown, que no tiene páginas: se muestran como texto. No gasta cuota de IA.
+
+Esta medición mostró una frase cortada en la respuesta: un renglón que empezaba con número («5 días hábiles antes del viaje…») se tomaba por título. Se corrigió en la ingesta. Los resultados de arriba son anteriores a esa corrección.
+
+## Gasto de cuota en la respuesta extractiva
 
 Tres corridas con las 100 preguntas, unas 220 neuronas en total.

@@ -31,6 +31,8 @@ _PLAIN_HEADING = re.compile(
     r"^(?:\d+(?:\.\d+){0,3}\.?\s+\S|(?:cap[ií]tulo|art[ií]culo|secci[oó]n|anexo|t[ií]tulo)\b)",
     re.IGNORECASE,
 )
+# «5 días hábiles antes» o «artículo 47 de la ley»: un renglón que sigue la frase de arriba.
+_CONTINUES = re.compile(r"^(?:[\d.]+\s+)?[a-záéíóúñü]")
 _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+(?=[\"«¿¡(]?[A-ZÁÉÍÓÚÑ0-9])")
 _PARAGRAPH_END = (".", ":", ";", "!", "?", "…")
 
@@ -149,6 +151,7 @@ def is_plain_heading(line: str) -> bool:
     return (
         0 < len(text) <= HEADING_MAX_CHARS
         and not text.endswith((".", ",", ";"))
+        and _CONTINUES.match(text) is None
         and (_PLAIN_HEADING.match(text) is not None or (text.isupper() and len(text) > 3))
     )
 

@@ -45,6 +45,15 @@ def open_version_file(storage_key: str) -> BinaryIO:
     return storage().open(storage_key)
 
 
+def read_derived(storage_key: str, name: str) -> bytes | None:
+    """Lo que se generó antes a partir de ese archivo, como la imagen de una página."""
+    return storage().read_derived(storage_key, name)
+
+
+def save_derived(storage_key: str, name: str, data: bytes) -> None:
+    storage().save_derived(storage_key, name, data)
+
+
 def version_file_exists(storage_key: str) -> bool:
     return storage().exists(storage_key)
 

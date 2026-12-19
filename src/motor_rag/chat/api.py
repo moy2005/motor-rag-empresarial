@@ -24,13 +24,15 @@ from motor_rag.chat.domain.conversation import (
     clean_question,
 )
 from motor_rag.chat.infrastructure.repository import BatchedEmbedder, DjangoConversationStore
-from motor_rag.retrieval.api import passages_by_id, search
+from motor_rag.ingestion.api import PageImageUnavailableError, PageView, page_image, view_page
+from motor_rag.retrieval.api import Passage, passages_by_id, search
 from motor_rag.shared.domain.errors import NotFoundError
 
 __all__ = [
     "MAX_QUESTION",
     "Answer",
     "Asked",
+    "CitedPage",
     "ConversationSummary",
     "EmptyQuestionError",
     "Exchange",
@@ -38,6 +40,7 @@ __all__ = [
     "Quote",
     "Status",
     "ask",
+    "cited_page",
     "conversation",
     "recent_conversations",
 ]
@@ -87,3 +90,44 @@ def conversation(user_id: UUID, conversation_id: UUID) -> tuple[str, list[Exchan
 def recent_conversations(user_id: UUID) -> list[ConversationSummary]:
     with acting_as(user_id):
         return DjangoConversationStore().recent(user_id, RECENT)
+
+
+@dataclass(frozen=True, slots=True)
+class CitedPage:
+    conversation_id: UUID
+    passage: Passage
+    page: PageView
+    has_image: bool  # False: solo se puede ver como texto
+    image_failed: bool  # tiene imagen, pero ahora no se pudo dibujar
+
+
+def cited_page(
+    user_id: UUID, message_id: UUID, marker: int, *, number: int | None = None, image: bool = True
+) -> tuple[UUID, CitedPage | None]:
+    """La conversación y la página de una cita propia, con la frase marcada (ADR 0022).
+
+    Sin página si la fuente ya no se puede leer o cambió de versión. Con `image`, deja la
+    imagen lista: si no se puede dibujar, quien la pidió muestra el texto.
+    """
+    with acting_as(user_id):
+        found = DjangoConversationStore().citation(message_id, marker)
+    if found is None:
+        raise NotFoundError
+    conversation_id, citation = found
+    chunk_id = citation.chunk_id
+    passage = passages_by_id(user_id, [chunk_id]).get(chunk_id) if chunk_id else None
+    if passage is None:
+        return conversation_id, None
+    quote = passage.content[citation.start : citation.end]
+    page = view_page(
+        user_id, passage.version_id, chunk_id=passage.chunk_id, passage=quote, number=number
+    )
+    if page is None:
+        raise NotFoundError
+    failed = False
+    if image and page.size is not None:
+        try:
+            failed = page_image(user_id, page.version_id, page.number) is None
+        except PageImageUnavailableError:
+            failed = True
+    return conversation_id, CitedPage(conversation_id, passage, page, page.size is not None, failed)

@@ -7,6 +7,8 @@ POST /extract/<pdf|docx|markdown>  cuerpo: el archivo
   413 si pasa del tope, 503 si ya hay demasiados archivos en proceso.
 POST /pages/pdf  cuerpo: el PDF. Para la revisión al subir: la web no abre PDF.
   200, application/json:  {"pages": n} o {"error": "encrypted" | "corrupt"}.
+POST /render/pdf/<página>  cuerpo: el PDF. 200 image/png, o 422 si no se pudo dibujar.
+POST /convert/docx  cuerpo: el Word. 200 application/pdf, o 422 si no se pudo convertir.
 GET /health  200 con las herramientas disponibles.
 
 Uso: python -m motor_rag.ingestion.interface.extractor_server
@@ -15,6 +17,7 @@ Uso: python -m motor_rag.ingestion.interface.extractor_server
 import io
 import json
 import os
+import re
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,11 +28,15 @@ import pypdfium2
 from motor_rag.ingestion.domain.jobs import IngestionError
 from motor_rag.ingestion.domain.pages import page_to_dict
 from motor_rag.ingestion.infrastructure.extractors import LocalExtractor
+from motor_rag.ingestion.infrastructure.render_page import RenderError, render_page
 
 KINDS = frozenset({"pdf", "docx", "markdown"})
 MAX_BYTES = int(os.environ.get("EXTRACTOR_MAX_BYTES", str(200 * 1024 * 1024)))
 # Archivos a la vez. LibreOffice y Tesseract usan mucha memoria: el resto espera y reintenta.
 CONCURRENCY = int(os.environ.get("EXTRACTOR_CONCURRENCY", "2"))
+# Dibujar una página es breve y alguien la está esperando: no hace fila detrás de la ingesta.
+RENDER_CONCURRENCY = 2
+_RENDER = re.compile(r"/render/pdf/([1-9][0-9]{0,4})")
 PDFIUM_PASSWORD_ERROR = 4
 
 
@@ -48,6 +55,7 @@ def count_pages(data: bytes) -> dict[str, object]:
 class ExtractorHandler(BaseHTTPRequestHandler):
     extractor: ClassVar[LocalExtractor]
     slots: ClassVar[threading.BoundedSemaphore]
+    render_slots: ClassVar[threading.BoundedSemaphore]
     server_version = "extractor"
     sys_version = ""
 
@@ -60,8 +68,9 @@ class ExtractorHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         kind = self.path.removeprefix("/extract/")
-        counting = self.path == "/pages/pdf"
-        if not counting and (not self.path.startswith("/extract/") or kind not in KINDS):
+        extracting = self.path.startswith("/extract/") and kind in KINDS
+        drawing = _RENDER.fullmatch(self.path)
+        if not (extracting or drawing or self.path in {"/pages/pdf", "/convert/docx"}):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         try:
@@ -72,12 +81,19 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         if not 0 < length <= MAX_BYTES:
             self.send_error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
             return
-        if not self.slots.acquire(blocking=False):
+        slots = self.render_slots if drawing else self.slots
+        if not slots.acquire(blocking=False):
             self.send_error(HTTPStatus.SERVICE_UNAVAILABLE)
             return
         try:
             data = self.rfile.read(length)
-            if counting:
+            if drawing:
+                self._draw(data, int(drawing[1]))
+                return
+            if self.path == "/convert/docx":
+                self._convert(data)
+                return
+            if self.path == "/pages/pdf":
                 body = json.dumps(count_pages(data)).encode()
                 self._send(HTTPStatus.OK, "application/json", body)
                 return
@@ -86,7 +102,25 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self._stream(data, kind)
         finally:
-            self.slots.release()
+            slots.release()
+
+    def _draw(self, data: bytes, number: int) -> None:
+        try:
+            image = render_page(data, number)
+        except RenderError:
+            self.send_error(HTTPStatus.UNPROCESSABLE_ENTITY)
+            return
+        self._send(HTTPStatus.OK, "image/png", image)
+
+    def _convert(self, data: bytes) -> None:
+        try:
+            pdf = self.extractor.to_pdf(data)
+        except IngestionError:
+            pdf = None
+        if pdf is None:
+            self.send_error(HTTPStatus.UNPROCESSABLE_ENTITY)
+            return
+        self._send(HTTPStatus.OK, "application/pdf", pdf)
 
     def _stream(self, data: bytes, kind: str) -> None:
         count = 0
@@ -126,7 +160,11 @@ def server(
     handler = type(
         "Handler",
         (ExtractorHandler,),
-        {"extractor": extractor, "slots": threading.BoundedSemaphore(CONCURRENCY)},
+        {
+            "extractor": extractor,
+            "slots": threading.BoundedSemaphore(CONCURRENCY),
+            "render_slots": threading.BoundedSemaphore(RENDER_CONCURRENCY),
+        },
     )
     return ThreadingHTTPServer((host, port), handler)
 

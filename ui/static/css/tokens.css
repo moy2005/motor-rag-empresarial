@@ -33,6 +33,9 @@
   --color-evidence: light-dark(#E6F57A, #4A5212);
   --color-on-evidence: light-dark(#151515, #F3FBC8);
   --color-evidence-rule: light-dark(#5E6B00, #E3F56C);
+  /* Imagen de una página: papel blanco con marcatextos, igual en los dos temas */
+  --color-page: light-dark(#FFFFFF, #FFFFFF);
+  --color-page-mark: light-dark(#E6F57A, #E6F57A);
   /* Marca: subrayado del logotipo. Única excepción a la regla de que el chartreuse es evidencia. */
   --color-brand: light-dark(#C8DF2A, #E3F56C);
   --color-brand-on-rail: light-dark(#E3F56C, #E3F56C);

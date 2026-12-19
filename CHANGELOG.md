@@ -10,6 +10,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Conversaciones con historial. Cada quien ve solo las suyas, también en la base (RLS).
 - Al abrir una conversación se revisan de nuevo los permisos: si una fuente ya no se puede leer o cambió de versión, se oculta toda la respuesta y se pide volver a preguntar.
 - Avisos en el chat: sin evidencia, sin respuesta clara (la neurona de la fase 6) y búsqueda por significado no disponible. Funciona sin JavaScript; con HTMX, las preguntas siguientes se agregan al hilo.
+- Visor de página junto a la respuesta (ADR 0022): al abrir una cita se ve la página del documento como imagen, con la frase resaltada. Tiene vista de texto, página anterior y siguiente, y regreso a la frase citada. El permiso se revisa en cada imagen. Word se ve con sus páginas si está el extractor; Markdown, como texto.
+
+### Corregido
+
+- Al procesar PDF y Word, un renglón que empezaba con número («5 días hábiles antes…») se tomaba por título y cortaba la frase. Aplica a los documentos que se procesen desde ahora.
 
 ## 0.6.0 - 2026-12-17
 

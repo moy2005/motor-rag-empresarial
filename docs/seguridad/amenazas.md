@@ -43,6 +43,7 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A13 | La deduplicación revela archivos ajenos (I) | Nunca informar la coincidencia | `test_security.py`: misma respuesta, página y bitácora que con un archivo nuevo | 4 |
 | A18 | Un archivo descargado ejecuta código en el navegador (E) | Solo PDF, DOCX y Markdown validados por contenido; descarga como adjunto, `nosniff` y CSP `sandbox` | `test_security.py`: Markdown con `<script>`, HTML disfrazado de PDF | 4 |
 | A19 | Nombre de archivo que rompe rutas o encabezados (T) | Solo el nombre, sin rutas ni caracteres de control; el almacén usa el hash | `test_safe_filename_strips_paths_and_controls` y descarga con nombre hostil | 4 |
+| A20 | Ver la imagen de una página ajena, o después de perder el acceso (I) | Permiso y RLS en cada petición, aunque la imagen esté guardada; `no-store`; se borra con el archivo ([ADR 0022](../adr/0022-visor-de-pagina.md)) | `tests/integration/chat/test_viewer.py`: páginas ajenas, acceso revocado y versión anterior | 7 |
 | A14 | Contenido en logs o errores (I) | Enmascarado central | Buscar textos señuelo en los logs | 1, 9 |
 | A15 | Agotar la cuota de IA (D) | Cuota por usuario y global | Superar la cuota | 7 |
 | A16 | Secretos publicados en GitHub (I) | Gitleaks en pre-commit y CI | Secreto de prueba bloqueado | 1 |

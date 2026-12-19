@@ -86,6 +86,21 @@ class DjangoConversationStore:
             for m in rows
         ]
 
+    def citation(self, message_id: UUID, marker: int) -> tuple[UUID, StoredCitation] | None:
+        row = (
+            Citation.objects.select_related("message")
+            .filter(
+                message_id=message_id,
+                marker=marker,
+                message__conversation__archived_at__isnull=True,
+            )
+            .first()
+        )
+        if row is None:
+            return None
+        found = StoredCitation(row.marker, row.chunk_id, row.start, row.end)
+        return row.message.conversation_id, found
+
 
 class BatchedEmbedder:
     """Parte los textos en tandas del tamaño que acepta el proveedor."""

@@ -14,7 +14,7 @@
   <div class="answer extracto">
     {% for q in item.quotes %}
     <blockquote class="extracto-cita">
-      <p>{% if q.quote.before %}{{ q.quote.before }} {% endif %}<mark class="evidence">{{ q.quote.text }}</mark>{% if q.quote.after %} {{ q.quote.after }}{% endif %}<a class="cite" href="#f-{{ exchange.question_id }}-{{ q.quote.marker }}" aria-label="Fuente {{ q.quote.marker }}: {{ q.quote.title }}">{{ q.quote.marker }}</a></p>
+      <p>{% if q.quote.before %}{{ q.quote.before }} {% endif %}<mark class="evidence">{{ q.quote.text }}</mark>{% if q.quote.after %} {{ q.quote.after }}{% endif %}{% url 'chat:citation' answer.id q.quote.marker as cita %}<a class="cite" href="{{ cita }}" hx-get="{{ cita }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top" data-cite="{{ answer.id }}-{{ q.quote.marker }}" aria-label="Fuente {{ q.quote.marker }}: {{ q.quote.title }}">{{ q.quote.marker }}</a></p>
     </blockquote>
     {% endfor %}
   </div>
@@ -22,11 +22,12 @@
     <h3 id="fuentes-{{ exchange.question_id }}">Fuentes</h3>
     <ol class="sources">
       {% for q in item.quotes %}
-      <li id="f-{{ exchange.question_id }}-{{ q.quote.marker }}">
-        <a class="source" href="{% url 'library:document' q.quote.document_id %}">
+      <li>
+        {% url 'chat:citation' answer.id q.quote.marker as cita %}
+        <a class="source" href="{{ cita }}" hx-get="{{ cita }}" hx-target="#visor" hx-swap="outerHTML show:#pasaje:top" data-cite="{{ answer.id }}-{{ q.quote.marker }}">
           <span class="source-n">{{ q.quote.marker }}</span>
           <span class="source-text"><span class="source-title">{{ q.quote.title }}</span>{% if q.meta %}<span class="source-meta">{{ q.meta }}</span>{% endif %}</span>
-          <span class="source-action">Ver documento<c-icon name="next" /></span>
+          <span class="source-action">{% if q.quote.pages %}Ver página{% else %}Ver texto{% endif %}<c-icon name="next" /></span>
         </a>
       </li>
       {% endfor %}

@@ -186,5 +186,10 @@ class LocalExtractor:
     def with_installed_tools(cls) -> "LocalExtractor":
         return cls(soffice=shutil.which("soffice"), tesseract=shutil.which("tesseract"))
 
+    def to_pdf(self, word: bytes) -> bytes | None:
+        """Word convertido a PDF; None sin LibreOffice."""
+        reader = self._readers["docx"]
+        return reader.to_pdf(word) if isinstance(reader, OfficeExtractor) else None
+
     def extract(self, source: BinaryIO, kind: str) -> Iterator[ExtractedPage]:
         return self._readers[str(kind)].extract(source)

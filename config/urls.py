@@ -14,6 +14,7 @@ urlpatterns = [
     path("", include("motor_rag.identity.interface.urls")),
     path("", include("motor_rag.access.interface.urls")),
     path("", include("motor_rag.library.interface.urls")),
+    path("", include("motor_rag.ingestion.interface.urls")),
     path("", include("motor_rag.retrieval.interface.urls")),
     path("", include("motor_rag.chat.interface.urls")),
     path("", include("motor_rag.insights.interface.urls")),
