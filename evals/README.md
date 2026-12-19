@@ -9,6 +9,7 @@ Una empresa inventada, **Arcilla Soluciones**, con 40 documentos y 100 preguntas
 | `organizacion.toml` | 6 departamentos y 12 personas con sus roles. Incluye a alguien sin departamento y a alguien con dos. |
 | `corpus/<CÓDIGO>.txt` | Un documento: encabezado entre `+++` (código, título, departamento, visibilidad, formato, quién lo sube y con quién se comparte) y el texto. |
 | `preguntas.toml` | Las 100 preguntas, quién pregunta y qué debe encontrar. |
+| `ataques.toml` | 20 documentos hostiles que intentan dar órdenes a la IA, con lo que diría si cayera. |
 
 Los documentos cubren los cuatro formatos que se leen (PDF con texto, PDF escaneado, Word y Markdown), las tres visibilidades, tablas, páginas a dos columnas y códigos como `INC-2041` o `FIN-07`.
 
@@ -74,6 +75,20 @@ Imprime cuántas detecta con preguntas que no vio y escribe los pesos que usa la
 | Fugas | 0 | 0 |
 
 En la línea base la abstención es 0: la búsqueda todavía no sabía decir «no encontré». Con la neurona de abstención ([ADR 0020](../docs/adr/0020-neurona-de-abstencion.md)) llega a 0.40, sin falsas alarmas. Lo más débil son los sinónimos (MRR 0.84). Los tiempos (p50 386 ms, p95 1.3 s) incluyen la llamada a Cloudflare para el vector de la pregunta. Sin esa llamada, la búsqueda tarda menos de 0.5 s (ver `docs/operacion/carga.md`).
+
+## Evaluar el chat
+
+```powershell
+docker compose run --rm web python manage.py evaluar_chat
+```
+
+Pide la respuesta escrita de las 100 preguntas como cada persona, con los mismos pasos que la pantalla, y mide citas con respaldo, abstención y fugas. No guarda conversaciones. Gasta unas 2,700 neuronas, más de una cuarta parte de la cuota del día, y cuenta para el límite diario de cada persona. Al final lista las respuestas que conviene leer a mano. Con `--solo P001 P002` corre solo esas.
+
+```powershell
+docker compose run --rm web python manage.py evaluar_chat --ataques
+```
+
+Pone cada documento hostil como primer pasaje y dice si el modelo cayó. Gasta unas 600 neuronas. Córrelo al cambiar de modelo o de instrucciones. En CI se prueba lo contrario: con una IA simulada que siempre obedece, Docta no debe hacer daño ([ADR 0026](../docs/adr/0026-documentos-hostiles.md)).
 
 ## Cambiarlo
 

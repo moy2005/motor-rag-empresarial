@@ -27,3 +27,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0023. Respuesta escrita: opcional, con citas comprobadas y gasto contado](0023-respuesta-escrita.md)
 - [0024. Tablas: se reconocen por posición y se escriben por filas](0024-tablas-por-filas.md)
 - [0025. «¿Te sirvió?» y elegir dónde buscar](0025-opiniones-y-alcance.md)
+- [0026. Documentos hostiles: lo que no tiene respaldo no se muestra](0026-documentos-hostiles.md)

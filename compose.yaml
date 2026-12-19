@@ -169,6 +169,22 @@ services:
       db:
         condition: service_healthy
 
+  # Recorrido completo en un navegador: docker compose --profile test run --rm e2e
+  e2e:
+    <<: *app
+    build:
+      context: .
+      target: e2e
+    profiles: ["test"]
+    command: ["pytest", "tests/e2e", "-p", "no:cacheprovider"]
+    environment:
+      <<: *app-env
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DATABASE_URL: postgres://motor_migrator:${MOTOR_MIGRATOR_PASSWORD:-motor_migrator_local}@db:5432/motor_rag
+    depends_on:
+      db:
+        condition: service_healthy
+
 networks:
   default: {}
   extraction:

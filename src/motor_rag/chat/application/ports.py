@@ -75,7 +75,34 @@ class SourceGoneError(Exception):
     """Una fuente dejó de ser legible mientras se escribía la respuesta."""
 
 
-class ConversationStore(Protocol):
+class WritingStore(Protocol):
+    """Lo que hace falta para escribir una respuesta."""
+
+    def writing_now(self, user_id: UUID, since: datetime) -> tuple[UUID, UUID] | None:
+        """La respuesta en curso de esa persona, desde `since`: mensaje y pregunta."""
+        ...
+
+    def request_written(self, question_id: UUID) -> UUID | None:
+        """Crea la respuesta pendiente. None si la pregunta no existe o es de otra persona."""
+        ...
+
+    def claim_written(self, message_id: UUID, since: datetime) -> WritingJob | None:
+        """La toma quien llega primero, si sigue pendiente y se pidió después de `since`."""
+        ...
+
+    def finish_written(
+        self,
+        message_id: UUID,
+        status: Status,
+        text: str,
+        citations: Sequence[NewCitation],
+        run: NewRun | None,
+    ) -> None:
+        """Lanza `SourceGoneError` si la persona ya no puede leer un fragmento citado."""
+        ...
+
+
+class ConversationStore(WritingStore, Protocol):
     """Todo corre dentro de `acting_as`: la base solo deja ver las conversaciones propias."""
 
     def start(self, user_id: UUID, title: str) -> UUID: ...
@@ -117,29 +144,6 @@ class ConversationStore(Protocol):
     def recent(self, user_id: UUID, limit: int) -> list[ConversationSummary]: ...
 
     def messages(self, conversation_id: UUID) -> list[StoredMessage]: ...
-
-    def writing_now(self, user_id: UUID, since: datetime) -> tuple[UUID, UUID] | None:
-        """La respuesta en curso de esa persona, desde `since`: mensaje y pregunta."""
-        ...
-
-    def request_written(self, question_id: UUID) -> UUID | None:
-        """Crea la respuesta pendiente. None si la pregunta no existe o es de otra persona."""
-        ...
-
-    def claim_written(self, message_id: UUID, since: datetime) -> WritingJob | None:
-        """La toma quien llega primero, si sigue pendiente y se pidió después de `since`."""
-        ...
-
-    def finish_written(
-        self,
-        message_id: UUID,
-        status: Status,
-        text: str,
-        citations: Sequence[NewCitation],
-        run: NewRun | None,
-    ) -> None:
-        """Lanza `SourceGoneError` si la persona ya no puede leer un fragmento citado."""
-        ...
 
     def citation(self, message_id: UUID, marker: int) -> tuple[UUID, StoredCitation] | None:
         """La cita y su conversación. None si no existe o es de otra persona."""

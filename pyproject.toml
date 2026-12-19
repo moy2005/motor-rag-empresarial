@@ -39,6 +39,8 @@ dev = [
     "import-linter>=2.1",
     "pre-commit>=4",
 ]
+# Solo en la imagen `e2e`: trae un navegador.
+e2e = ["playwright>=1.66,<2"]
 
 [build-system]
 requires = ["hatchling>=1.26"]
@@ -88,6 +90,7 @@ module = [
     "dj_database_url.*",
     "drf_spectacular.*",
     "pypdfium2.*",
+    "playwright.*",
 ]
 ignore_missing_imports = true
 

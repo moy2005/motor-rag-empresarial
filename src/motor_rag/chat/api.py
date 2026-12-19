@@ -1,6 +1,7 @@
 """Interfaz pública del módulo. Otros módulos solo importan desde aquí."""
 
 import threading
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
@@ -17,6 +18,8 @@ from motor_rag.chat.application.ask import (
     save_answer,
 )
 from motor_rag.chat.application.ports import StoredMessage
+from motor_rag.chat.application.rehearse import Rehearsal, RehearsedQuote
+from motor_rag.chat.application.rehearse import rehearse as _rehearse
 from motor_rag.chat.application.understand import understand
 from motor_rag.chat.application.write import Tools, Writer, request_writing
 from motor_rag.chat.domain.conversation import (
@@ -57,6 +60,8 @@ __all__ = [
     "QuestionTooLongError",
     "Quote",
     "Reason",
+    "Rehearsal",
+    "RehearsedQuote",
     "Status",
     "Vote",
     "Writer",
@@ -66,6 +71,7 @@ __all__ = [
     "conversation",
     "rate",
     "recent_conversations",
+    "rehearse",
     "request_written",
     "write",
     "writer",
@@ -181,6 +187,12 @@ def write(user_id: UUID, message_id: UUID) -> None:
     if writing.start(timezone.now()):
         writing.read(threading.Event())
         writing.finish()
+
+
+def rehearse(user_id: UUID, question: str, *, added: Sequence[Passage] = ()) -> Rehearsal:
+    """La respuesta escrita que recibiría esa persona, sin guardarla. Para la evaluación:
+    gasta cuota como cualquier otra. `added`: pasajes de más, para probar ataques."""
+    return _rehearse(_tools(), user_id, clean_question(question), timezone.now(), added)
 
 
 def written_exchange(user_id: UUID, message_id: UUID) -> tuple[UUID, Exchange]:

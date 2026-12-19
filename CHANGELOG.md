@@ -17,6 +17,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - «¿Te sirvió?» en las respuestas y en la búsqueda (ADR 0025). En las respuestas, un «No» permite decir qué falló. Las opiniones servirán para reentrenar la neurona de abstención; en la búsqueda se guardan solo números, nunca la pregunta.
 - Elegir en qué departamentos buscar al preguntar. La respuesta escrita usa los mismos. Solo limita: no da acceso a nada.
 - Tablas por filas y columnas al procesar PDF y Word (ADR 0024). Antes quedaban en un renglón y la respuesta escrita podía dar el valor de otra columna: en las preguntas sobre tablas, las correctas pasaron de 26 a 31 de 32. Una fila citada dice el nombre de sus columnas.
+- Defensa contra documentos hostiles (ADR 0026): lo que la IA escribe sin respaldo en los documentos no se muestra, y una dirección web o un correo que no está en ellos descarta la respuesta. Se prueba con 20 ataques (`evals/ataques.toml`).
+- Comando `evaluar_chat`: mide citas con respaldo, abstención y fugas de la respuesta escrita con las 100 preguntas de referencia; con `--ataques`, cuántos documentos hostiles engañan a la IA.
+- Recorrido completo en un navegador (Playwright y axe), también en CI: subir, preguntar, abrir la cita en su lugar exacto, respuesta escrita, persona sin permiso y teléfono.
 - Comando `reprocesar`: aplica las mejoras de lectura a los documentos ya publicados, que siguen disponibles mientras tanto (`docs/operacion/arranque.md`).
 
 ### Corregido

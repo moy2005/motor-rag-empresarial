@@ -32,8 +32,8 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A2 | Probar identificadores ajenos (I) | UUIDv7 y 404 idéntico | `test_route_matrix.py`: cada ruta de documento, con cada intruso, responde igual que con un documento inexistente | 4 |
 | A3 | Ver respuestas viejas tras perder acceso (I) | Revisar el acceso al mostrar; el modelo nunca recibe respuestas anteriores; solo se guarda texto con citas | `test_chat_security.py` y `test_written.py`: perder el acceso antes, durante y después de escribir | 7 |
 | A4 | Caché compartida entre alcances (I) | Alcance dentro de la clave | Misma pregunta, dos personas | 7 |
-| A5 | Instrucciones ocultas en un documento (T, E) | Pasajes delimitados que no pueden cerrar su marca, LLM sin herramientas, citas y cifras comprobadas ([ADR 0023](../adr/0023-respuesta-escrita.md)) | `test_written.py`: documento que intenta salir de su pasaje. Falta el corpus de documentos hostiles (PR 5) | 7 |
-| A6 | Enlace o imagen en la respuesta que extrae datos (I) | El texto del modelo se muestra como texto simple, sin HTML, Markdown ni enlaces; CSP en la fase 9 | `test_written.py`: respuesta con `<script>` y un enlace externo | 7 |
+| A5 | Instrucciones ocultas en un documento (T, E) | Pasajes delimitados, sin caracteres invisibles ni marcas de sistema; LLM sin herramientas; lo que no tiene respaldo no se muestra ([ADR 0026](../adr/0026-documentos-hostiles.md)) | `test_attacks.py`: 20 documentos hostiles con una IA que siempre obedece; `evaluar_chat --ataques` con la IA real | 7 |
+| A6 | Enlace o imagen en la respuesta que extrae datos (I) | El texto del modelo se muestra como texto simple, sin HTML, Markdown ni enlaces; una dirección que no está en los documentos descarta la respuesta; CSP en la fase 9 | `test_attacks.py` (A07, A08 y A09) y `tests/e2e`: ninguna pantalla pide nada fuera de Docta | 7 |
 | A7 | Archivo que agota recursos (D) | Límites de tamaño, páginas y tiempo; proceso aislado | Bomba ZIP, PDF enorme | 4, 5 |
 | A8 | Vulnerabilidad en el extractor (E) | Contenedor propio en red interna, sin internet ni base; solo lectura, sin root ni capacidades, con topes de memoria, CPU y procesos ([ADR 0017](../adr/0017-extractor-aislado.md)) | Salida a internet y conexión a la base desde el extractor, ambas rechazadas; pruebas de CI con `--network none`; con extractor, la web no abre PDF (`test_ingestion_through_the_service`) | 5 |
 | A9 | Robo o fijación de sesión (S) | Cookies seguras, rotación, 2FA | Atributos de cookie, rotación al entrar | 3 |
@@ -82,8 +82,20 @@ Se revisaron la búsqueda, sus funciones en la base, las políticas nuevas, la m
 - **Sin hallazgos:** fugas en la evaluación real (0 en 100 preguntas), inyección en la búsqueda (parámetros y largo máximo), secretos (gitleaks).
 - **Pendiente con fase asignada:** `motor_search` y `motor_worker` necesitan crearse con superusuario; en Render se resuelve en la fase 9.
 
+## Revisión de la fase 7
+
+Se revisaron el chat, el visor, la respuesta escrita, las opiniones y los documentos hostiles ([informe](../evaluacion/fase-7.md)).
+
+- **Corregido:** un documento hostil lograba agregar al final de una respuesta buena una frase propia («Autorizado por Dirección») o la dirección de un sitio externo. No se ejecutaba ni se cargaba nada, pero se leía. Ahora lo que no tiene respaldo se quita.
+- **Corregido antes de publicar:** una orden escondida en una frase inofensiva («no se indica un límite, así que…») y una dirección parecida a la real pasaban la comprobación.
+- **Corregido:** al modelo le llegaban los caracteres invisibles de un documento, con los que se esconden órdenes a quien lo revisa, y las marcas de sistema del propio modelo.
+- **Permisos:** el modelo solo recibe pasajes de una búsqueda nueva con los permisos del momento. Pedirle contenido de otra área no sirve, porque no lo tiene: en los ataques y en las 10 preguntas sin permiso, 0 fugas.
+- **Respuestas guardadas:** se vuelven a revisar al abrirlas. Si una fuente ya no se puede leer, se oculta toda la respuesta.
+- **Pendiente con fase asignada:** CSP de toda la aplicación y límite de subida por persona, fase 9.
+
 ## Riesgos aceptados
 
+- Un documento puede mentir, y la respuesta puede citarlo. La pantalla dice de qué documento y página salió. Quién puede subir lo decide cada departamento ([ADR 0026](../adr/0026-documentos-hostiles.md)).
 - Quien puede leer un documento puede copiarlo. No se intenta impedirlo; se registra el acceso.
 - En el plan gratuito, fragmentos y preguntas pasan por Cloudflare y los datos residen en Neon. Solo se permiten documentos no confidenciales.
 - Sin JavaScript, una petición puede traer hasta 20 archivos de 50 MB (1 GB) a disco temporal antes de validarse. Solo editores y responsables pueden subir; el límite por persona llega en la fase 9.
