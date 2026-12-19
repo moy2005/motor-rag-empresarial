@@ -29,6 +29,7 @@
     {% include "chat/_sources.html" with quotes=item.written_quotes answer=written with_text=True %}
   </div>
   {% endif %}
+  {% if item.written_vote %}{% include "chat/_vote.html" with vote=item.written_vote %}{% endif %}
   {% endif %}
   {% if quota.left %}
   <form class="answer-actions" method="post" action="{% url 'chat:write' qid %}" hx-post="{% url 'chat:write' qid %}" hx-target="#escrita-{{ qid }}" hx-swap="outerHTML" hx-sync="this:drop">

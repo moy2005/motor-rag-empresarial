@@ -45,12 +45,14 @@ Revisión de normalización de cada tabla del [plan](../../PLAN.md#4-base-de-dat
 |---|---|---|---|---|
 | `conversation` | `id` | `id → user, title, created_at, archived_at` | FNBC | |
 | `message` | `id`; `(conversation, sequence)` | `id → role, content, status, mode, reply_to, search_text` | FNBC | El usuario se deduce de la conversación. `status`, `mode` y `reply_to` (la pregunta que responde) solo en respuestas; `search_text` (la pregunta de seguimiento, completa) solo en preguntas (CHECK). Una pregunta puede tener varias respuestas escritas |
-| `retrieval_run` | `id`; `message` | `id → embedding_model, parameters, duration_ms` | FNBC | `parameters` es JSONB histórico |
-| `retrieval_hit` | `id`; `(run, chunk)` | `(run, chunk) → vector_rank, lexical_rank, fused_score, in_prompt` | FNBC | |
+| `retrieval_run` | `message` | `message → embedding_model, signals` | FNBC | Solo respuestas extractivas. `signals` es JSONB histórico: números de esa búsqueda, sin texto. `embedding_model` es «proveedor/nombre», como en la neurona ([ADR 0025](../adr/0025-opiniones-y-alcance.md)) |
+| `retrieval_hit` | `id`; `(run, chunk)` | `(run, chunk) → vector_rank, lexical_rank, fused_score, in_prompt` | FNBC | Pendiente: aún no se necesita |
 | `ai_call` | `id` | `id → user_id, purpose, model, created_at, reserved, neurons, input_tokens, output_tokens` | FNBC | Una fila por llamada al modelo de chat, sin contenido. El gasto del día se suma, no se guarda ([ADR 0023](../adr/0023-respuesta-escrita.md)). `user_id` sin llave foránea: el gasto no cambia si la persona se da de baja |
 | `generation_run` | `message`; `call` | `message → call, prompt, finish_reason, first_text_ms, duration_ms` | FNBC | Solo respuestas escritas. Modelo y tokens están en `ai_call`. `prompt` es el nombre de las instrucciones, que viven en el código y no cambian (ADR 0023) |
 | `citation` | `id`; `(message, marker)` | `(message, marker) → chunk, start, end, score` | FNBC | La frase es `chunk.content[start:end]`: se calcula, no se copia, y el fragmento no cambia (ADR 0021). `chunk` en NULL si se borró su versión |
-| `feedback` | `id`; `message` | `message → rating, reason, comment` | FNBC | Sin `user`: se deduce del mensaje (3FN) |
+| `feedback` | `message` | `message → helpful, reason, comment` | FNBC | Sin `user`: se deduce del mensaje (3FN). Motivo y comentario solo si no sirvió (CHECK) |
+| `message_department` | `id`; `(message, department)` | solo la clave | FNBC | Dónde se limitó una pregunta; sin filas, en todos (1FN) |
+| `search_feedback` | `id` | `id → user, helpful, embedding_model, signals, created_at` | FNBC | La búsqueda no tiene mensaje: por eso lleva `user`. No guarda la pregunta |
 | `eval_*` | por tabla | | FNBC | |
 | `audit_event` | `id` | `id → actor_id, action, object_type, object_id, metadata, ip, created_at` | FNBC | Solo inserción: un trigger rechaza UPDATE y DELETE para cualquier rol. `actor_id` sin llave foránea para que el evento sobreviva a la baja de la persona. `metadata` solo admite valores simples y nunca secretos ni contenido |
 

@@ -24,6 +24,7 @@
       {% endfor %}
     </ol>
     {% if more_url %}<p><a class="btn" href="{{ more_url }}" hx-get="{{ more_url }}" hx-target="#resultados" hx-swap="outerHTML" hx-push-url="true">Mostrar más resultados</a></p>{% endif %}
+    {% if ticket %}{% include "retrieval/_vote.html" %}{% endif %}
     {% else %}
     <c-empty icon="search" title="No encontramos nada para «{{ query }}»" role="status">
       <p>Prueba con otras palabras, quita el filtro de departamento o busca un código exacto. Solo se busca en los documentos que puedes leer.</p>

@@ -8,18 +8,34 @@ from datetime import UTC, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBadRequest,
+    QueryDict,
+)
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.vary import vary_on_headers
 
 from motor_rag.access.api import active_departments, department_names
-from motor_rag.retrieval.api import MAX_LENGTH, Degradation, Passage, search
+from motor_rag.retrieval.api import (
+    MAX_LENGTH,
+    Degradation,
+    Passage,
+    VoteExpiredError,
+    search,
+    vote,
+    vote_ticket,
+)
 from motor_rag.retrieval.domain.excerpt import Excerpt, excerpt, pages_label
-from motor_rag.retrieval.interface.forms import FIRST_PAGE, MORE, SearchForm
+from motor_rag.retrieval.interface.forms import FIRST_PAGE, MORE, SearchForm, VoteForm
 from motor_rag.shared.domain.errors import DomainError
 
 
@@ -91,9 +107,51 @@ def search_page(request: HttpRequest) -> HttpResponse:
                 unavailable=result.degradation is Degradation.AI_UNAVAILABLE,
                 no_clear_answer=result.no_clear_answer,
                 renewal=_renewal(),
+                ticket=vote_ticket(user_id, result),
+                back=request.GET.urlencode(),
                 more_url=f"?{more.urlencode()}"
                 if limit == FIRST_PAGE and len(result.passages) == FIRST_PAGE
                 else "",
             )
     template = "retrieval/_results.html" if partial else "retrieval/search.html"
     return render(request, template, context)
+
+
+def _back(raw: str) -> str:
+    """La misma búsqueda. Solo conserva sus campos: nunca lleva a otro sitio."""
+    sent, kept = QueryDict(raw), QueryDict(mutable=True)
+    for name in SearchForm.base_fields:
+        if value := sent.get(name):
+            kept[name] = value
+    return f"{reverse('retrieval:search')}?{kept.urlencode()}"
+
+
+@login_required
+@never_cache
+@require_POST
+def vote_search(request: HttpRequest) -> HttpResponse:
+    """«¿Te sirvió?» de una búsqueda (ADR 0025)."""
+    user_id = request.user.pk
+    if not isinstance(user_id, UUID):
+        raise Http404
+    form = VoteForm(request.POST)
+    if not form.is_valid():  # la pantalla no permite enviarlo así
+        return HttpResponseBadRequest("Opinión no válida.", content_type="text/plain")
+    data, error = form.cleaned_data, ""
+    try:
+        vote(user_id, data["busqueda"], helpful=data["sirvio"] == "si")
+    except VoteExpiredError as expired:
+        error = expired.detail
+    if request.headers.get("HX-Request"):
+        context = {
+            "ticket": data["busqueda"],
+            "back": data["volver"],
+            "given": "" if error else data["sirvio"],
+            "vote_error": error,
+        }
+        return render(request, "retrieval/_vote.html", context)
+    if error:
+        messages.error(request, error)
+    else:
+        messages.success(request, "Gracias, nos ayuda a mejorar la búsqueda.")
+    return redirect(_back(data["volver"]))

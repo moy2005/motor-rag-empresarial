@@ -8,6 +8,12 @@ FIRST_PAGE = 10
 MORE = 30
 
 
+class VoteForm(forms.Form):
+    busqueda = forms.CharField(max_length=2000)
+    sirvio = forms.ChoiceField(choices=[("si", "Sí"), ("no", "No")])
+    volver = forms.CharField(required=False)
+
+
 class SearchForm(forms.Form):
     q = forms.CharField(label="Qué buscas", required=False, max_length=MAX_LENGTH, strip=True)
     departamento = forms.ChoiceField(label="Departamento", required=False)

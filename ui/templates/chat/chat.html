@@ -22,13 +22,14 @@
       </c-empty>
       {% endfor %}
     </div>
-    <form class="ask" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="#hilo" hx-swap="beforeend scroll:#hilo:bottom" hx-disabled-elt="find button[type=submit]" aria-describedby="pregunta-ayuda">
+    <form class="ask{% if places|length > 1 %} ask--places{% endif %}" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="#hilo" hx-swap="beforeend scroll:#hilo:bottom" hx-disabled-elt="find button[type=submit]" aria-describedby="pregunta-ayuda">
       {% csrf_token %}
       <label class="visually-hidden" for="pregunta">Tu pregunta</label>
       {% include "chat/_question_box.html" with value=form.pregunta.value|default:'' %}
+      {% if places|length > 1 %}{% include "chat/_places.html" %}{% endif %}
       <c-button variant="primary" type="submit" icon="send">Preguntar</c-button>
     </form>
-    <div id="pregunta-error">{% if form.pregunta.errors %}{% include "chat/_ask_error.html" with message=form.pregunta.errors.0 %}{% endif %}</div>
+    <div id="pregunta-error">{% if form.first_error %}{% include "chat/_ask_error.html" with message=form.first_error %}{% endif %}</div>
     <p class="ask-hint" id="pregunta-ayuda">Solo uso documentos que tienes permiso de ver. Las frases se copian tal cual; si pides una respuesta escrita, sus citas se comprueban.</p>
   </section>
   {% if exchanges %}{% include "chat/_viewer.html" %}{% endif %}

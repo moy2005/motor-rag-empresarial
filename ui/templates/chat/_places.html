@@ -1,0 +1,8 @@
+<details class="menu menu--up places">
+  <summary class="btn btn--quiet btn--sm"><c-icon name="library" /><span><span class="visually-hidden">Buscar en: </span><span class="places-all">Todos los departamentos</span><span class="places-some">Solo los marcados</span></span><c-icon name="updown" /></summary>
+  <fieldset class="menu-panel">
+    <legend class="visually-hidden">Departamentos donde buscar</legend>
+    <p class="field-hint">Sin marcar ninguno, busco en todos.</p>
+    {% for place in places %}<label class="check"><input type="checkbox" name="donde" value="{{ place.id }}"{% if place.chosen %} checked{% endif %}> {{ place.name }}</label>{% endfor %}
+  </fieldset>
+</details>

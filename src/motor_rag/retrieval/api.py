@@ -20,8 +20,10 @@ from motor_rag.retrieval.domain.results import Degradation, Passage, SearchResul
 from motor_rag.retrieval.domain.signals import Signals
 from motor_rag.retrieval.infrastructure.abstention import WEIGHTS as ABSTENTION_WEIGHTS
 from motor_rag.retrieval.infrastructure.abstention import abstention_model
+from motor_rag.retrieval.infrastructure.feedback import redeem, ticket
 from motor_rag.retrieval.infrastructure.memory import CacheVectorMemory
 from motor_rag.retrieval.infrastructure.queries import PostgresChunkIndex
+from motor_rag.shared.domain.errors import DomainError
 
 __all__ = [
     "ABSTENTION_FEATURES",
@@ -39,10 +41,13 @@ __all__ = [
     "SearchSettings",
     "Signals",
     "Source",
+    "VoteExpiredError",
     "pages_label",
     "passages_by_id",
     "search",
     "sigmoid",
+    "vote",
+    "vote_ticket",
 ]
 
 
@@ -75,3 +80,24 @@ def passages_by_id(user_id: UUID, chunk_ids: Sequence[UUID]) -> dict[UUID, Passa
     with acting_as(user_id):
         read = DocumentAccessPolicy.read_filter(scope_for(user_id))
         return PostgresChunkIndex().by_id(read, chunk_ids)
+
+
+class VoteExpiredError(DomainError):
+    code = "vote_expired"
+    title = "Esta búsqueda ya venció. Búscalo otra vez para opinar."
+    status = 409
+
+
+def vote_ticket(user_id: UUID, result: SearchResult) -> str:
+    """Lo que la pantalla devuelve si la persona vota. Vacío si no hay nada que valorar."""
+    if result.signals is None or not result.passages:
+        return ""
+    return ticket(user_id, result.signals.as_dict(), result.embedding_model)
+
+
+def vote(user_id: UUID, signed: str, *, helpful: bool) -> None:
+    """«¿Te sirvió?» de una búsqueda (ADR 0025). Se puede cambiar; cuenta el último."""
+    with acting_as(user_id):
+        saved = redeem(user_id, signed, helpful=helpful)
+    if not saved:
+        raise VoteExpiredError

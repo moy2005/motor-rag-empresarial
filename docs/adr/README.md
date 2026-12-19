@@ -26,3 +26,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0022. Visor de página: la imagen se dibuja aparte y la frase se ubica al mostrarla](0022-visor-de-pagina.md)
 - [0023. Respuesta escrita: opcional, con citas comprobadas y gasto contado](0023-respuesta-escrita.md)
 - [0024. Tablas: se reconocen por posición y se escriben por filas](0024-tablas-por-filas.md)
+- [0025. «¿Te sirvió?» y elegir dónde buscar](0025-opiniones-y-alcance.md)

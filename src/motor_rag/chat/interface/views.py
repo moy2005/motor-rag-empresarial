@@ -9,13 +9,14 @@ from typing import Any
 from uuid import UUID
 
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, QueryDict
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
 
+from motor_rag.access.api import active_departments
 from motor_rag.chat.api import (
     MAX_QUESTION,
     CitedPage,
@@ -23,14 +24,15 @@ from motor_rag.chat.api import (
     ask,
     cited_page,
     conversation,
+    rate,
     recent_conversations,
     request_written,
     write,
     writing_quota,
     written_exchange,
 )
-from motor_rag.chat.interface.forms import AskForm
-from motor_rag.chat.interface.presenter import view_of, written_context
+from motor_rag.chat.interface.forms import AskForm, VoteForm
+from motor_rag.chat.interface.presenter import view_of, vote_context, written_context
 from motor_rag.shared.domain.errors import DomainError, NotFoundError
 
 
@@ -39,6 +41,22 @@ def _user(request: HttpRequest) -> UUID:
     if not isinstance(user_id, UUID):
         raise Http404
     return user_id
+
+
+def _ask_form(data: QueryDict | None = None) -> AskForm:
+    departments = [(str(d), name) for d, name in active_departments()]
+    return AskForm(data, departments=departments)
+
+
+def _places(form: AskForm, exchanges: list[Exchange]) -> list[dict[str, Any]]:
+    """Dónde se puede buscar. Queda marcado lo que se acaba de enviar o, si no, lo de la
+    última pregunta."""
+    if form.is_bound:
+        chosen = set(form["donde"].value() or ())
+    else:
+        chosen = {str(p.id) for p in exchanges[-1].places} if exchanges else set()
+    choices = form.fields["donde"].choices  # type: ignore[attr-defined]
+    return [{"id": d, "name": name, "chosen": d in chosen} for d, name in choices]
 
 
 def _page(
@@ -61,6 +79,7 @@ def _page(
         "quota": writing_quota(user_id),
         "recent": recent_conversations(user_id),
         "form": form,
+        "places": _places(form, exchanges),
         "max_length": MAX_QUESTION,
         "viewer": viewer,
         "action": reverse("chat:conversation", args=[conversation_id])
@@ -82,11 +101,16 @@ def _post(
     request: HttpRequest, user_id: UUID, conversation_id: UUID | None
 ) -> tuple[HttpResponse | None, AskForm]:
     """Responde la pregunta. Devuelve la respuesta HTTP, o el formulario con su error."""
-    form = AskForm(request.POST)
+    form = _ask_form(request.POST)
     htmx = bool(request.headers.get("HX-Request"))
     if form.is_valid():
         try:
-            asked = ask(user_id, form.cleaned_data["pregunta"], conversation_id=conversation_id)
+            asked = ask(
+                user_id,
+                form.cleaned_data["pregunta"],
+                conversation_id=conversation_id,
+                department_ids=form.cleaned_data["donde"],
+            )
         except NotFoundError:
             raise Http404 from None
         except DomainError as error:
@@ -111,7 +135,7 @@ def _post(
                 },
             ), form
     if htmx:
-        return _error(request, str(form.errors["pregunta"][0])), form
+        return _error(request, form.first_error), form
     return None, form
 
 
@@ -120,7 +144,7 @@ def _post(
 @require_http_methods(["GET", "POST"])
 def new_conversation(request: HttpRequest) -> HttpResponse:
     user_id = _user(request)
-    form = AskForm()
+    form = _ask_form()
     if request.method == "POST":
         response, form = _post(request, user_id, None)
         if response is not None:
@@ -141,7 +165,7 @@ def new_conversation(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["GET", "POST"])
 def conversation_page(request: HttpRequest, conversation_id: UUID) -> HttpResponse:
     user_id = _user(request)
-    form = AskForm()
+    form = _ask_form()
     if request.method == "POST":
         response, form = _post(request, user_id, conversation_id)
         if response is not None:
@@ -194,10 +218,36 @@ def write_answer(request: HttpRequest, question_id: UUID) -> HttpResponse:
         conversation_id=conversation_id,
         title=title,
         exchanges=exchanges,
-        form=AskForm(),
+        form=_ask_form(),
         status=status,
         write_error=(question_id, error),
     )
+
+
+@login_required
+@never_cache
+@require_POST
+def vote_answer(request: HttpRequest, message_id: UUID) -> HttpResponse:
+    """«¿Te sirvió?» de una respuesta (ADR 0025)."""
+    form = VoteForm(request.POST)
+    if not form.is_valid():  # la pantalla no permite enviarlo así
+        return HttpResponseBadRequest("Opinión no válida.", content_type="text/plain")
+    try:
+        conversation_id, vote = rate(
+            _user(request),
+            message_id,
+            helpful=form.cleaned_data["sirvio"],
+            reason=form.cleaned_data["motivo"],
+            comment=form.cleaned_data["comentario"],
+        )
+    except NotFoundError:
+        raise Http404 from None
+    if request.headers.get("HX-Request"):
+        label = request.POST.get("de") == "escrita"
+        context = {"vote": vote_context(message_id, vote, written=label)}
+        return render(request, "chat/_vote.html", context)
+    url = reverse("chat:conversation", args=[conversation_id])
+    return redirect(f"{url}#voto-{message_id}")
 
 
 # La imagen se coloca en un lienzo de este ancho; las marcas usan sus mismas unidades.
@@ -285,6 +335,6 @@ def citation_page(request: HttpRequest, message_id: UUID, marker: int) -> HttpRe
         conversation_id=conversation_id,
         title=title,
         exchanges=exchanges,
-        form=AskForm(),
+        form=_ask_form(),
         viewer=viewer,
     )

@@ -57,8 +57,8 @@ class Tools:
     ledger: CallLedger
     provider: ChatProvider
     embedder: Embedder
-    # Los pasajes que esa persona puede leer sobre una pregunta.
-    find: Callable[[UUID, str], tuple[Passage, ...]]
+    # Los pasajes que esa persona puede leer sobre una pregunta, en esos departamentos.
+    find: Callable[[UUID, str, frozenset[UUID]], tuple[Passage, ...]]
 
 
 def request_writing(tools: Tools, user_id: UUID, question_id: UUID, now: datetime) -> UUID:
@@ -104,7 +104,9 @@ class Writer:
         if self._job is None:
             return False
         try:
-            self._passages = self._tools.find(self._user_id, self._job.question)
+            self._passages = self._tools.find(
+                self._user_id, self._job.question, self._job.department_ids
+            )
             if not self._passages:
                 self._save(Status.NO_EVIDENCE)
                 return False

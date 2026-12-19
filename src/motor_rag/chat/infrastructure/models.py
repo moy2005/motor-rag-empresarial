@@ -5,6 +5,7 @@ from django.db import models
 from django.db.models import F, Q
 
 from motor_rag.chat.domain.conversation import Mode, Role, Status
+from motor_rag.chat.domain.feedback import MAX_COMMENT, Reason
 from motor_rag.shared.domain.ids import uuid7
 
 
@@ -122,3 +123,66 @@ class GenerationRun(models.Model):
 
     def __str__(self) -> str:
         return f"{self.message_id} {self.prompt}"
+
+
+class MessageDepartment(models.Model):
+    """Departamentos a los que la persona limitó una pregunta (ADR 0025). Sin filas: todos."""
+
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="+")
+    department = models.ForeignKey("access.Department", on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        db_table = "message_department"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint("message", "department", name="message_department_unique")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.message_id} {self.department_id}"
+
+
+class RetrievalRun(models.Model):
+    """Con qué señales se encontró una respuesta extractiva. Solo números: con el voto de la
+    persona, es un ejemplo para reentrenar la abstención (ADR 0025)."""
+
+    message = models.OneToOneField(
+        Message, on_delete=models.CASCADE, primary_key=True, related_name="+"
+    )
+    embedding_model = models.CharField(max_length=160)  # «proveedor/nombre»
+    signals = models.JSONField()
+
+    class Meta:
+        db_table = "retrieval_run"
+
+    def __str__(self) -> str:
+        return str(self.message_id)
+
+
+class Feedback(models.Model):
+    """«¿Te sirvió?» de una respuesta. La persona se deduce de la conversación."""
+
+    message = models.OneToOneField(
+        Message, on_delete=models.CASCADE, primary_key=True, related_name="+"
+    )
+    helpful = models.BooleanField()
+    # Solo si no sirvió, y solo si la persona quiere decirlo.
+    reason = models.CharField(
+        max_length=20, choices=[(r.value, r.value) for r in Reason], blank=True
+    )
+    comment = models.CharField(max_length=MAX_COMMENT, blank=True)
+
+    class Meta:
+        db_table = "feedback"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(helpful=False) | Q(reason="", comment=""),
+                name="feedback_reason_only_if_unhelpful",
+            ),
+            models.CheckConstraint(
+                condition=Q(reason__in=["", *(r.value for r in Reason)]),
+                name="feedback_reason_valid",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.message_id} {'sí' if self.helpful else 'no'}"

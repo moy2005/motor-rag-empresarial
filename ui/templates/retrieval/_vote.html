@@ -1,0 +1,5 @@
+<form class="vote" id="voto-busqueda" method="post" action="{% url 'retrieval:vote' %}" hx-post="{% url 'retrieval:vote' %}" hx-target="this" hx-swap="outerHTML" hx-sync="this:drop">
+  {% csrf_token %}<input type="hidden" name="busqueda" value="{{ ticket }}"><input type="hidden" name="volver" value="{{ back }}">
+  <div class="vote-buttons"><c-vote label="¿Te sirvieron estos resultados?" id="voto-busqueda" given="{{ given }}" /></div>
+  {% if vote_error %}<p class="field-error" role="alert"><c-icon name="error" />{{ vote_error }}</p>{% elif given %}<p class="vote-thanks" role="status">Gracias, nos ayuda a mejorar la búsqueda.</p>{% endif %}
+</form>

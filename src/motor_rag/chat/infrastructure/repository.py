@@ -11,6 +11,7 @@ from motor_rag.ai.api import EmbeddingProvider
 from motor_rag.chat.application.ports import (
     NewCitation,
     NewRun,
+    SearchTrace,
     SourceGoneError,
     StoredCitation,
     StoredMessage,
@@ -18,17 +19,26 @@ from motor_rag.chat.application.ports import (
 )
 from motor_rag.chat.domain.conversation import (
     IN_PROGRESS,
+    VOTABLE,
     ConversationSummary,
     Mode,
     Role,
     Status,
 )
+from motor_rag.chat.domain.feedback import Reason, Vote
 from motor_rag.chat.infrastructure.models import (
     Citation,
     Conversation,
+    Feedback,
     GenerationRun,
     Message,
+    MessageDepartment,
+    RetrievalRun,
 )
+
+
+def _vote(row: Feedback) -> Vote:
+    return Vote(row.helpful, Reason(row.reason) if row.reason else None, row.comment)
 
 
 class DjangoConversationStore:
@@ -46,13 +56,19 @@ class DjangoConversationStore:
         return (last["n"] or 0) + 1
 
     @transaction.atomic
-    def add_question(self, conversation_id: UUID, text: str) -> UUID:
-        return Message.objects.create(
+    def add_question(
+        self, conversation_id: UUID, text: str, department_ids: frozenset[UUID]
+    ) -> UUID:
+        question = Message.objects.create(
             conversation_id=conversation_id,
             sequence=self._next(conversation_id),
             role=Role.PERSON,
             content=text,
-        ).id
+        )
+        MessageDepartment.objects.bulk_create(
+            MessageDepartment(message=question, department_id=d) for d in department_ids
+        )
+        return question.id
 
     def previous_questions(self, question_id: UUID, limit: int) -> list[str]:
         question = Message.objects.get(id=question_id)
@@ -83,10 +99,31 @@ class DjangoConversationStore:
         status: Status,
         mode: Mode,
         citations: Sequence[NewCitation],
+        trace: SearchTrace | None,
     ) -> UUID:
         message = self._reply(Message.objects.get(id=question_id), status, mode)
         self._cite(message.id, citations)
+        if trace is not None:
+            RetrievalRun.objects.create(
+                message=message, embedding_model=trace.embedding_model, signals=trace.signals
+            )
         return message.id
+
+    def votable(self, message_id: UUID) -> UUID | None:
+        return (
+            Message.objects.filter(
+                id=message_id, status__in=VOTABLE, conversation__archived_at__isnull=True
+            )
+            .values_list("conversation_id", flat=True)
+            .first()
+        )
+
+    def vote(self, message_id: UUID, vote: Vote) -> Vote:
+        values: dict[str, object] = {"helpful": vote.helpful}
+        if vote.helpful or vote.explained:
+            values.update(reason=vote.reason or "", comment=vote.comment)
+        row, _ = Feedback.objects.update_or_create(message_id=message_id, defaults=values)
+        return _vote(row)
 
     def _cite(self, message_id: UUID, citations: Sequence[NewCitation]) -> None:
         Citation.objects.bulk_create(
@@ -135,7 +172,13 @@ class DjangoConversationStore:
         again = Message.objects.filter(
             reply_to=question, mode=Mode.WRITTEN, status=Status.ANSWERED
         ).exists()
-        return WritingJob(question.id, question.search_text or question.content, again)
+        scope = MessageDepartment.objects.filter(message=question)
+        return WritingJob(
+            question.id,
+            question.search_text or question.content,
+            again,
+            frozenset(scope.values_list("department_id", flat=True)),
+        )
 
     def finish_written(
         self,
@@ -182,6 +225,12 @@ class DjangoConversationStore:
         by_message: dict[UUID, list[StoredCitation]] = {m.id: [] for m in rows}
         for c in Citation.objects.filter(message_id__in=list(by_message)).order_by("marker"):
             by_message[c.message_id].append(StoredCitation(c.marker, c.chunk_id, c.start, c.end))
+        places: dict[UUID, set[UUID]] = {m.id: set() for m in rows}
+        for p in MessageDepartment.objects.filter(message_id__in=list(by_message)):
+            places[p.message_id].add(p.department_id)
+        votes = {
+            f.message_id: _vote(f) for f in Feedback.objects.filter(message_id__in=list(by_message))
+        }
         return [
             StoredMessage(
                 id=m.id,
@@ -193,6 +242,8 @@ class DjangoConversationStore:
                 mode=Mode(m.mode) if m.mode else None,
                 reply_to=m.reply_to_id,
                 search_text=m.search_text,
+                department_ids=frozenset(places[m.id]),
+                vote=votes.get(m.id),
             )
             for m in rows
         ]

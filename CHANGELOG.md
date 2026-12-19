@@ -14,7 +14,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Respuesta escrita por la IA, opcional, con el botón «Escribir la respuesta» (ADR 0023): usa solo los documentos que la persona puede leer y muestra las frases exactas que respaldan cada cita. Se descarta si no se puede comprobar o si trae una cifra que no está en sus fuentes. El texto aparece poco a poco, y se puede detener o pedir otra versión. Funciona sin JavaScript.
 - Límite diario para la respuesta escrita: 40 por persona y 8,000 neuronas entre todos (`AI_CHAT_DAILY_ANSWERS` y `AI_CHAT_DAILY_NEURONS`). La pantalla dice cuántas quedan y a qué hora se renuevan.
 - Preguntas de seguimiento: «¿y en el quinto año?» se entiende con las anteriores, y la pantalla muestra cómo se entendió.
-
+- «¿Te sirvió?» en las respuestas y en la búsqueda (ADR 0025). En las respuestas, un «No» permite decir qué falló. Las opiniones servirán para reentrenar la neurona de abstención; en la búsqueda se guardan solo números, nunca la pregunta.
+- Elegir en qué departamentos buscar al preguntar. La respuesta escrita usa los mismos. Solo limita: no da acceso a nada.
 - Tablas por filas y columnas al procesar PDF y Word (ADR 0024). Antes quedaban en un renglón y la respuesta escrita podía dar el valor de otra columna: en las preguntas sobre tablas, las correctas pasaron de 26 a 31 de 32. Una fila citada dice el nombre de sus columnas.
 - Comando `reprocesar`: aplica las mejoras de lectura a los documentos ya publicados, que siguen disponibles mientras tanto (`docs/operacion/arranque.md`).
 

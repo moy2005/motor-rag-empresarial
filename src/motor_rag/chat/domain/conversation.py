@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from uuid import UUID
 
+from motor_rag.chat.domain.feedback import Vote
 from motor_rag.chat.domain.written import Block
 from motor_rag.shared.domain.errors import ConflictError, DomainError
 
@@ -32,6 +33,8 @@ class Status(StrEnum):
 
 
 IN_PROGRESS = frozenset({Status.PENDING, Status.WRITING})
+# Las que muestran algo que puede servir o no. Las demás son avisos.
+VOTABLE = frozenset({Status.ANSWERED, Status.UNCLEAR})
 # Una respuesta tarda segundos. Pasado este tiempo, quien la escribía ya no está.
 STALE_AFTER = timedelta(minutes=2)
 
@@ -81,10 +84,23 @@ class Answer:
     # Alguna fuente ya no se puede leer: se oculta la respuesta completa (PLAN, 5).
     revoked: bool = False
     blocks: tuple[Block, ...] = ()  # el texto del modelo; vacío en la extractiva
+    vote: Vote | None = None
+
+    @property
+    def votable(self) -> bool:
+        return self.status in VOTABLE and not self.revoked
 
     @property
     def in_progress(self) -> bool:
         return self.status in IN_PROGRESS
+
+
+@dataclass(frozen=True, slots=True)
+class Place:
+    """Un departamento al que se limitó una pregunta."""
+
+    id: UUID
+    name: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +113,7 @@ class Exchange:
     written: Answer | None = None
     # Cómo terminó el último intento, si se muestra una versión anterior.
     last_try: Status | None = None
+    places: tuple[Place, ...] = ()  # dónde se buscó; vacío: en todos los departamentos
 
 
 @dataclass(frozen=True, slots=True)

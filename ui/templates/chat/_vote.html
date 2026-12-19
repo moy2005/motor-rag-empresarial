@@ -1,0 +1,19 @@
+{% with vid=vote.id given=vote.given %}{% url 'chat:vote' vid as vote_url %}
+<div class="vote" id="voto-{{ vid }}">
+  <form class="vote-buttons" method="post" action="{{ vote_url }}" hx-post="{{ vote_url }}" hx-target="#voto-{{ vid }}" hx-swap="outerHTML" hx-sync="this:drop">
+    {% csrf_token %}{% if vote.written %}<input type="hidden" name="de" value="escrita">{% endif %}
+    {% if vote.written %}<c-vote label="¿Te sirvió esta respuesta?" id="voto-{{ vid }}" given="{% if given %}{{ given.helpful|yesno:'si,no' }}{% endif %}" />{% else %}<c-vote label="¿Te sirvieron estas frases?" id="voto-{{ vid }}" given="{% if given %}{{ given.helpful|yesno:'si,no' }}{% endif %}" />{% endif %}
+  </form>
+  {% if given %}
+  <p class="vote-thanks" role="status">{% if given.helpful or given.explained %}Gracias, nos ayuda a mejorar.{% if vote.reason %} Anotamos: «{{ vote.reason }}».{% endif %}{% else %}Gracias. Si quieres, cuéntanos qué falló.{% endif %}</p>
+  {% if not given.helpful and not given.explained %}
+  <form class="vote-reason" method="post" action="{{ vote_url }}" hx-post="{{ vote_url }}" hx-target="#voto-{{ vid }}" hx-swap="outerHTML" hx-sync="this:drop">
+    {% csrf_token %}{% if vote.written %}<input type="hidden" name="de" value="escrita">{% endif %}<input type="hidden" name="sirvio" value="no">
+    <c-select label="¿Qué falló?" name="motivo" id="motivo-{{ vid }}" :options="vote.reasons" selected="" required />
+    <c-field label="Comentario (opcional)" name="comentario" id="comentario-{{ vid }}" multiline="true" maxlength="{{ vote.max_comment }}" rows="2" hint="Solo se usa para mejorar las respuestas." />
+    <c-button type="submit" size="sm">Enviar</c-button>
+  </form>
+  {% endif %}
+  {% endif %}
+</div>
+{% endwith %}
