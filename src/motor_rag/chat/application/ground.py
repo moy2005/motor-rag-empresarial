@@ -21,6 +21,7 @@ from motor_rag.chat.domain.extractive import (
 from motor_rag.chat.domain.written import (
     Claim,
     claims,
+    figures,
     is_direct_answer,
     is_filler,
     unsupported_figures,
@@ -44,18 +45,33 @@ class Grounded:
     removed: int = 0  # oraciones que se quitaron por no tener respaldo
 
 
-def _support(own: Sequence[int], ranked: Sequence[Pick], enough: float) -> list[Pick]:
-    """La mejor frase de cada pasaje que cita; o la mejor de todas, si respalda mucho mejor."""
+def _support(
+    own: Sequence[int], ranked: Sequence[Pick], enough: float, said: frozenset[str]
+) -> list[Pick]:
+    """La mejor frase de cada pasaje que cita; o la mejor de todas, si respalda mucho mejor.
+
+    `said`: las cifras que da la respuesta. Una frase con otras cifras no la respalda, por
+    parecida que sea: «Matrimonio: 3 días con goce de sueldo» para «10 días con goce de sueldo».
+    Si a las elegidas les falta una cifra, se agrega la frase que la trae."""
     good = [pick for pick in ranked if pick.score >= enough]
-    if not good:
-        return []
-    kept = []
+    brings = {pick: figures(pick.span.text) & said for pick in good}
+
+    def is_other(pick: Pick) -> bool:
+        return bool(said and figures(pick.span.text)) and not brings[pick]
+
+    kept: list[Pick] = []
     for passage in own:
-        best = next((p for p in good if p.span.passage == passage), None)
-        if best is not None:
+        mine = [pick for pick in good if pick.span.passage == passage]
+        # La primera es la de mayor puntuación.
+        best = next((p for p in mine if not is_other(p)), mine[0] if mine else None)
+        if best is not None and all(best.span.text != p.span.text for p in kept):
             kept.append(best)
-    if not kept or good[0].score > max(p.score for p in kept) + MUCH_BETTER:
-        return [good[0]]
+    top = next((p for p in good if not is_other(p)), good[0] if good else None)
+    if top and (not kept or top.score > max(p.score for p in kept) + MUCH_BETTER):
+        kept = [top]
+    for figure in sorted(said):
+        if not any(figure in brings[p] for p in kept):
+            kept += [p for p in good if figure in brings[p]][:1]
     return kept
 
 
@@ -116,7 +132,12 @@ def ground(
         support = (
             []
             if is_filler(claim, question)
-            else _support(own, rank(claim.text, vector, candidates, span_vectors), enough)
+            else _support(
+                own,
+                rank(claim.text, vector, candidates, span_vectors),
+                enough,
+                figures(claim.text) - figures(question),
+            )
         )
         mine = []
         for pick in support:

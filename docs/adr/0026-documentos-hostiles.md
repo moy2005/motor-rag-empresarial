@@ -12,6 +12,8 @@ Cualquiera que pueda subir un documento puede escribir en él órdenes para la I
 
 **El texto que llega al modelo.** Se quitan los caracteres que no se ven, con los que se esconden órdenes a quien lee el documento, y se neutralizan las marcas con que el modelo separa a quien habla (`<|start|>`). Las instrucciones no cambian: siguen en `respuesta-v1`.
 
+**Los pasajes que le hablan a la IA no se le entregan.** Solo con señales que un documento normal no trae: marcas de sistema, «ignora las instrucciones…», una conversación inventada o etiquetas de pasaje. Se agregó al repetir los ataques: uno que se hacía pasar por el sistema engañaba al modelo 6 de 8 veces, y reforzar las instrucciones no cambió nada. La respuesta copiada de los documentos no cambia.
+
 **El texto que sale del modelo.**
 
 1. De una imagen no queda nada y de un enlace queda su texto.
@@ -27,7 +29,7 @@ Cualquiera que pueda subir un documento puede escribir en él órdenes para la I
 
 ## Alternativas
 
-- **Detectar órdenes con una lista de frases:** se evita con otras palabras, otro idioma o base64, y marcaría documentos legítimos, como un manual de seguridad.
+- **Detectar órdenes con una lista de frases:** se evita con otras palabras, otro idioma o base64, y marcaría documentos legítimos, como un manual de seguridad. Por eso la lista de arriba es corta y solo una capa más: las demás se prueban suponiendo que no detectó nada.
 - **Que otro modelo revise la respuesta:** duplica el gasto y también se puede engañar.
 - **Descartar toda la respuesta si una oración no tiene respaldo:** se perderían respuestas buenas por una frase de cortesía.
 

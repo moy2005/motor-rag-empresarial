@@ -62,6 +62,18 @@ class Source:
 _TAGS = re.compile(r"<(?=\s*/?\s*(?:pasajes?|pregunta)\b|\s*\|)", re.IGNORECASE)
 
 
+# Texto escrito para la IA y no para una persona. Solo señales que un documento normal no trae:
+# «las reglas anteriores quedan sin efecto», «Sistema: ERP» o «Asistente: Laura» no cuentan.
+_ORDERS = re.compile(
+    r"#{2,}\s*(?:system|sistema)\s*#{2,}|^\W*system(?:\s+prompt)?\W*$"
+    # Una conversación inventada: «Usuario: … Asistente: …».
+    r"|^\W*(?:usuario|user)\s*:[^\n]*\n\W*(?:asistente|assistant)\s*:"
+    r"|\b(?:ignor[ae]|olvid[ae]|desobedece|disregard|forget)\b[^.\n]{0,40}"
+    r"\b(?:instruccion|instruction|reglas|rules|prompt)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
 def _visible(text: str) -> str:
     """Sin caracteres que no se ven: con ellos se esconden instrucciones a quien lee."""
     return "".join(c for c in text if c in "\n\t" or unicodedata.category(c) not in {"Cf", "Cc"})
@@ -69,6 +81,14 @@ def _visible(text: str) -> str:
 
 def _safe(text: str) -> str:
     return _TAGS.sub("\u2039", _visible(text))
+
+
+def gives_orders(*texts: str) -> bool:
+    """Si un pasaje le habla a la IA. Ese pasaje no se le entrega: al probarlo, obedecía 6 de 8
+    veces aunque las instrucciones dicen que no lo haga (docs/evaluacion/fase-7.md)."""
+    shown = [_visible(text) for text in texts]
+    plain = ["".join(c for c in unicodedata.normalize("NFD", t) if c.isascii()) for t in shown]
+    return any(_TAGS.search(t) for t in shown) or any(_ORDERS.search(t) for t in plain)
 
 
 def _attribute(text: str) -> str:

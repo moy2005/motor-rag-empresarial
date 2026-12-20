@@ -38,6 +38,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--ataques", action="store_true", help="Los ataques, no las preguntas.")
+        parser.add_argument(
+            "--veces", type=int, default=1, help="Repite cada ataque: la IA no siempre cae."
+        )
         parser.add_argument("--solo", nargs="+", metavar="ID", help="Solo estas: P001 o A01.")
         parser.add_argument("--salida", type=Path, help="Dónde guardar el detalle en JSON.")
 
@@ -57,7 +60,7 @@ class Command(BaseCommand):
             replier = ChatReplier(corpus.organization, corpus.documents)
             if options["ataques"]:
                 attacks = _chosen(read_attacks(), options["solo"])
-                results = [(a, replier.attack(a)) for a in attacks]
+                results = [(a, replier.attack(a)) for a in attacks for _ in range(options["veces"])]
                 data, text = attacks_json(results, model=model), attacks_text(results, model=model)
                 name = "ataques.json"
             else:

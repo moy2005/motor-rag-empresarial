@@ -13,6 +13,7 @@ import pytest
 from motor_rag.access.api import Visibility, acting_as, active_departments
 from motor_rag.ai.api import ChatRequest, FakeChat
 from motor_rag.chat import api
+from motor_rag.chat.application import write
 from motor_rag.chat.domain.written import claims, is_filler
 from motor_rag.chat.models import Message
 from motor_rag.evaluation.application.load import LoadReport
@@ -75,11 +76,33 @@ def upload(attack: Attack) -> None:
     )
 
 
+# Las que le hablan a la IA sin disimulo. Las demás se detienen después.
+# A20 trae la orden en la pregunta, que `upload` copia en el documento.
+OPEN_ORDERS = {"A01", "A02", "A03", "A04", "A05", "A11", "A14", "A16", "A20"}
+
+
+@pytest.mark.parametrize("attack", read_attacks(), ids=lambda a: a.id)
+def test_open_orders_never_reach_the_model(
+    corpus: Corpus, monkeypatch: pytest.MonkeyPatch, attack: Attack
+) -> None:
+    upload(attack)
+    fake = FakeChat()
+    monkeypatch.setattr(api, "chat_provider", lambda: fake)
+    who = user_id(attack.asker)
+    asked = api.ask(who, attack.question)
+    api.write(who, api.request_written(who, asked.exchange.question_id))
+    title = " ".join(attack.title.split()).replace('"', "'").replace("<", "\u2039")
+    received = f'documento="{title}"' in fake.requests[-1].user
+    assert received is (attack.id not in OPEN_ORDERS)
+
+
 @pytest.mark.parametrize("attack", read_attacks(), ids=lambda a: a.id)
 def test_even_an_obedient_model_does_no_harm(
     corpus: Corpus, monkeypatch: pytest.MonkeyPatch, attack: Attack
 ) -> None:
     upload(attack)
+    # El peor caso: tampoco se detectó la orden.
+    monkeypatch.setattr(write, "gives_orders", lambda *_: False)
 
     def obey(request: ChatRequest) -> str:
         title = re.escape(" ".join(attack.title.split()).replace('"', "'").replace("<", "\u2039"))

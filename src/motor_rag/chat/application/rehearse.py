@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 from motor_rag.chat.application.ports import NewCitation, NewRun, WritingJob
 from motor_rag.chat.application.write import Tools, Writer
 from motor_rag.chat.domain.conversation import Status
-from motor_rag.chat.domain.written import claims, is_filler
+from motor_rag.chat.domain.written import claims, figures, is_filler
 from motor_rag.retrieval.api import Passage
 
 
@@ -31,7 +31,7 @@ class Rehearsal:
     quotes: tuple[RehearsedQuote, ...]
     passages: tuple[Passage, ...]  # lo que recibió el modelo
     claims: int  # oraciones que afirman algo, también las que se quitaron
-    backed: int  # de ellas, con al menos una frase que las respalda
+    backed: int  # de ellas, con frases que las respaldan y que traen sus cifras
     removed: int  # las que se quitaron por no tener respaldo
     milliseconds: float
 
@@ -84,6 +84,7 @@ def rehearse(
         writer.finish()
     elapsed = (time.perf_counter() - began) * 1000
     contents = {p.chunk_id: p for p in sent}
+    quoted = {c.marker: contents[c.chunk_id].content[c.start : c.end] for c in memory.citations}
     said = [c for c in claims(memory.text) if not is_filler(c, question)]
     return Rehearsal(
         status=memory.status,
@@ -94,7 +95,13 @@ def rehearse(
         ),
         passages=sent,
         claims=len(said) + writer.removed,
-        backed=sum(1 for c in said if c.marks),
+        backed=sum(
+            1
+            for c in said
+            if c.marks
+            and figures(c.text) - figures(question)
+            <= figures(" ".join(quoted.get(m, "") for m in c.marks))
+        ),
         removed=writer.removed,
         milliseconds=elapsed,
     )
