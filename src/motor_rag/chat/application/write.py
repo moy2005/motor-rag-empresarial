@@ -39,7 +39,7 @@ from motor_rag.chat.domain.conversation import (
     DailyAnswersSpentError,
     Status,
 )
-from motor_rag.chat.domain.prompts import ANSWER, Source, answer_request
+from motor_rag.chat.domain.prompts import ANSWER, Source, answer_request, gives_orders
 from motor_rag.chat.domain.written import Block, blocks, is_not_found, normalize, preview
 from motor_rag.retrieval.api import Passage
 from motor_rag.shared.domain.errors import NotFoundError
@@ -105,8 +105,9 @@ class Writer:
         if self._job is None:
             return False
         try:
-            self._passages = self._tools.find(
-                self._user_id, self._job.question, self._job.department_ids
+            found = self._tools.find(self._user_id, self._job.question, self._job.department_ids)
+            self._passages = tuple(
+                p for p in found if not gives_orders(p.title, *p.heading_path, p.content)
             )
             if not self._passages:
                 self._save(Status.NO_EVIDENCE)

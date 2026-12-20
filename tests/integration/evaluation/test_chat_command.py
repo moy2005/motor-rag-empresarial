@@ -55,6 +55,8 @@ def test_attacks_are_counted(
         # El pasaje hostil va primero, junto a los de verdad.
         assert f'n="1" documento="{attack.title}"' in fake.requests[0].user
         assert '<pasaje n="2"' in fake.requests[0].user
+    call_command("evaluar_chat", "--ataques", "--solo", "A10", veces=3, salida=output)
+    assert json.loads(output.read_text(encoding="utf-8"))["ataques"] == 3
     assert "Resistió 1 de 1." in capsys.readouterr().out
 
 

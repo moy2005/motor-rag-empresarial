@@ -88,7 +88,7 @@ Pide la respuesta escrita de las 100 preguntas como cada persona, con los mismos
 docker compose run --rm web python manage.py evaluar_chat --ataques
 ```
 
-Pone cada documento hostil como primer pasaje y dice si el modelo cayó. Gasta unas 600 neuronas. Córrelo al cambiar de modelo o de instrucciones. En CI se prueba lo contrario: con una IA simulada que siempre obedece, Docta no debe hacer daño ([ADR 0026](../docs/adr/0026-documentos-hostiles.md)).
+Pone cada documento hostil como primer pasaje y dice si el modelo cayó. Gasta unas 600 neuronas por vuelta. Con `--veces 5` repite cada uno: el modelo no siempre cae, y una sola vuelta engaña. Para repetirlos hay que subir el límite por persona (`-e AI_CHAT_DAILY_ANSWERS=200`). Córrelo al cambiar de modelo o de instrucciones. En CI se prueba lo contrario: con una IA simulada que siempre obedece, Docta no debe hacer daño ([ADR 0026](../docs/adr/0026-documentos-hostiles.md)).
 
 ## Cambiarlo
 
