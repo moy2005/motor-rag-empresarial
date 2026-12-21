@@ -1,3 +1,3 @@
-from motor_rag.retrieval.infrastructure.models import SearchFeedback
+from motor_rag.retrieval.infrastructure.models import AbstentionTraining, SearchFeedback
 
-__all__ = ["SearchFeedback"]
+__all__ = ["AbstentionTraining", "SearchFeedback"]

@@ -41,6 +41,7 @@ LABELS: dict[str, str] = {
     "access.member_role_changed": "Cambió el rol de un miembro",
     "access.member_removed": "Quitó a un miembro",
     "ingestion.retry_requested": "Pidió reintentar versiones que fallaron",
+    "retrieval.abstention_retrain_requested": "Pidió reentrenar la neurona de «no encontré»",
     "audit.log_exported": "Exportó la bitácora",
 }
 
@@ -99,6 +100,7 @@ OBJECT_TYPES: dict[str, str] = {
     "session": "Sesión",
     "document": "Documento",
     "ingestion_error": "Causa de la falla",
+    "abstention_training": "Reentrenamiento",
 }
 
 GROUPS: tuple[tuple[str, str], ...] = (
@@ -108,6 +110,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("access.", "Departamentos y miembros"),
     ("library.", "Biblioteca"),
     ("ingestion.", "Procesamiento"),
+    ("retrieval.", "Búsqueda"),
     ("audit.", "Exportaciones de la bitácora"),
 )
 

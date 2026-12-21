@@ -1,0 +1,1707 @@
+{
+ "esquema": 1,
+ "fuente": "evals/resultados/linea-base.json",
+ "modelo_de_vectores": "cloudflare/@cf/baai/bge-m3",
+ "ejemplos": [
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6627757909944254,
+    "semantic_gap": 0.006679248653400416,
+    "semantic_mean": 0.5747221303278821,
+    "lexical_top": 1.0,
+    "lexical_count": 48,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 13,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7866029086854218,
+    "semantic_gap": 0.2622030290699796,
+    "semantic_mean": 0.5338704872038175,
+    "lexical_top": 0.3,
+    "lexical_count": 4,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7279872124604035,
+    "semantic_gap": 0.08672931590846678,
+    "semantic_mean": 0.6109171579425846,
+    "lexical_top": 0.3,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6382300710016231,
+    "semantic_gap": 0.13809498526901487,
+    "semantic_mean": 0.48227702525574634,
+    "lexical_top": 0.3,
+    "lexical_count": 14,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6560909400743844,
+    "semantic_gap": 0.09072494767350181,
+    "semantic_mean": 0.5514785298600534,
+    "lexical_top": 0.5,
+    "lexical_count": 18,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.030886196246139225
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6032005148387171,
+    "semantic_gap": 0.032358557654258324,
+    "semantic_mean": 0.5082743159401432,
+    "lexical_top": 1.0,
+    "lexical_count": 42,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 15,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.032018442622950824
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6083231531671993,
+    "semantic_gap": 0.0474080887927234,
+    "semantic_mean": 0.4968354278907367,
+    "lexical_top": 1.3000001,
+    "lexical_count": 20,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5665269845760653,
+    "semantic_gap": 0.021529525530148086,
+    "semantic_mean": 0.47738645490519926,
+    "lexical_top": 1.3000001,
+    "lexical_count": 18,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.9,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6884595874288657,
+    "semantic_gap": 0.16081143561981293,
+    "semantic_mean": 0.4606590033917989,
+    "lexical_top": 0.3,
+    "lexical_count": 7,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6717443668742633,
+    "semantic_gap": 0.046654392778802456,
+    "semantic_mean": 0.4951853400543448,
+    "lexical_top": 0.90000004,
+    "lexical_count": 15,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5914878124520577,
+    "semantic_gap": 0.04242933781697378,
+    "semantic_mean": 0.505224586745986,
+    "lexical_top": 0.90000004,
+    "lexical_count": 32,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5649382745246382,
+    "semantic_gap": 0.010438931258918815,
+    "semantic_mean": 0.5241768795096683,
+    "lexical_top": 1.1,
+    "lexical_count": 39,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.497644567179486,
+    "semantic_gap": 0.003493432309692901,
+    "semantic_mean": 0.4604903022430274,
+    "lexical_top": 0.5,
+    "lexical_count": 26,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.031754032258064516
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7092930629809802,
+    "semantic_gap": 0.1885861479249158,
+    "semantic_mean": 0.49412194431351797,
+    "lexical_top": 0.4,
+    "lexical_count": 23,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6377508366080432,
+    "semantic_gap": 0.14482863795980838,
+    "semantic_mean": 0.48017085781178315,
+    "lexical_top": 0.7,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7250747809986554,
+    "semantic_gap": 0.21750238030455737,
+    "semantic_mean": 0.50247044343288,
+    "lexical_top": 2.1000001,
+    "lexical_count": 20,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5463260493303482,
+    "semantic_gap": 0.00711937408144625,
+    "semantic_mean": 0.5077806775971663,
+    "lexical_top": 0.5,
+    "lexical_count": 1,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 5,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5425986492470415,
+    "semantic_gap": 0.06397488990155509,
+    "semantic_mean": 0.4545122467689239,
+    "lexical_top": 0.6,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6024217372699159,
+    "semantic_gap": 0.04423876515311698,
+    "semantic_mean": 0.4992454365958137,
+    "lexical_top": 0.7,
+    "lexical_count": 23,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5732566845440652,
+    "semantic_gap": 0.12461269877289671,
+    "semantic_mean": 0.4327442707918996,
+    "lexical_top": 1.3000001,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 13,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5893309042173486,
+    "semantic_gap": 0.03527864386053614,
+    "semantic_mean": 0.5163355924193158,
+    "lexical_top": 0.2,
+    "lexical_count": 10,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.792411279181536,
+    "semantic_gap": 0.23899092939429833,
+    "semantic_mean": 0.5435390814333894,
+    "lexical_top": 0.3,
+    "lexical_count": 28,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7424480253604151,
+    "semantic_gap": 0.14887208510807692,
+    "semantic_mean": 0.5509757874929961,
+    "lexical_top": 0.5,
+    "lexical_count": 20,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7116626135749523,
+    "semantic_gap": 0.2496863055871995,
+    "semantic_mean": 0.4777974730783946,
+    "lexical_top": 1.1,
+    "lexical_count": 10,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7491833214972307,
+    "semantic_gap": 0.1893016636163417,
+    "semantic_mean": 0.49791203721516036,
+    "lexical_top": 0.6,
+    "lexical_count": 16,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6118707287665226,
+    "semantic_gap": 0.07311620636482918,
+    "semantic_mean": 0.4812667511021598,
+    "lexical_top": 0.5,
+    "lexical_count": 50,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.669704620304787,
+    "semantic_gap": 0.003324620029548364,
+    "semantic_mean": 0.4799738507365869,
+    "lexical_top": 2.1000001,
+    "lexical_count": 27,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7136116607316547,
+    "semantic_gap": 0.14664738748095152,
+    "semantic_mean": 0.5456847538008743,
+    "lexical_top": 0.8,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6618073531107138,
+    "semantic_gap": 0.19912484599349012,
+    "semantic_mean": 0.3869055503657535,
+    "lexical_top": 0.4,
+    "lexical_count": 5,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7992830728945888,
+    "semantic_gap": 0.18192835926856754,
+    "semantic_mean": 0.5577831524453638,
+    "lexical_top": 0.5,
+    "lexical_count": 14,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7930116628481076,
+    "semantic_gap": 0.3135660163929376,
+    "semantic_mean": 0.4802760935177732,
+    "lexical_top": 0.4,
+    "lexical_count": 15,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7881773750612941,
+    "semantic_gap": 0.20006229702913547,
+    "semantic_mean": 0.4838680127782248,
+    "lexical_top": 0.4,
+    "lexical_count": 7,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4833670723908208,
+    "semantic_gap": 0.120795093832609,
+    "semantic_mean": 0.35686984843138647,
+    "lexical_top": 0.6,
+    "lexical_count": 2,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4947704639552306,
+    "semantic_gap": 0.004132805260321115,
+    "semantic_mean": 0.4526669707005455,
+    "lexical_top": 0.5,
+    "lexical_count": 3,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 9,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.04865990111891752
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6904122628673817,
+    "semantic_gap": 0.18905089852171741,
+    "semantic_mean": 0.4222941723676664,
+    "lexical_top": 0.6,
+    "lexical_count": 5,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 11,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6704543272139892,
+    "semantic_gap": 0.0665258551679826,
+    "semantic_mean": 0.5707759043742456,
+    "lexical_top": 0.5,
+    "lexical_count": 31,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 15,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5940430125231777,
+    "semantic_gap": 0.016210633979145572,
+    "semantic_mean": 0.5343727979090143,
+    "lexical_top": 0.90000004,
+    "lexical_count": 46,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03131881575727918
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5210737682990378,
+    "semantic_gap": 0.02640944907527043,
+    "semantic_mean": 0.4717904189371014,
+    "lexical_top": 0.4,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5499441862520497,
+    "semantic_gap": 0.05443647699352905,
+    "semantic_mean": 0.47786771984168475,
+    "lexical_top": 0.4,
+    "lexical_count": 32,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.030886196246139225
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6137529558816897,
+    "semantic_gap": 0.059873157379531694,
+    "semantic_mean": 0.47734628537002,
+    "lexical_top": 0.3,
+    "lexical_count": 16,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03177805800756621
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5445378786369294,
+    "semantic_gap": 0.005201797962095078,
+    "semantic_mean": 0.5090893102080873,
+    "lexical_top": 0.4,
+    "lexical_count": 39,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.031544957774465976
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5749483357519313,
+    "semantic_gap": 0.03956567320260551,
+    "semantic_mean": 0.5063057280290197,
+    "lexical_top": 0.7,
+    "lexical_count": 40,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.031746031746031744
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5364721547030683,
+    "semantic_gap": 0.07020053782113667,
+    "semantic_mean": 0.43672204854144303,
+    "lexical_top": 0.2,
+    "lexical_count": 12,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6561322036308362,
+    "semantic_gap": 0.055928393060536874,
+    "semantic_mean": 0.5599529980297645,
+    "lexical_top": 0.1,
+    "lexical_count": 4,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 16,
+    "agreement": 0.0,
+    "first_in_both": true,
+    "fused_top": 0.026860955056179775
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5281017285811701,
+    "semantic_gap": 0.030051767889280767,
+    "semantic_mean": 0.4739868264226678,
+    "lexical_top": 0.3,
+    "lexical_count": 31,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6312367779988188,
+    "semantic_gap": 0.09355380976007177,
+    "semantic_mean": 0.5171079301710054,
+    "lexical_top": 0.4,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5903725871727517,
+    "semantic_gap": 0.006662921522422871,
+    "semantic_mean": 0.5158231741783589,
+    "lexical_top": 0.4,
+    "lexical_count": 18,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6758755412354375,
+    "semantic_gap": 0.08528404588590632,
+    "semantic_mean": 0.5442954669346974,
+    "lexical_top": 0.5,
+    "lexical_count": 42,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.031544957774465976
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5619941803949454,
+    "semantic_gap": 0.08162547679854903,
+    "semantic_mean": 0.46869552306351264,
+    "lexical_top": 0.4,
+    "lexical_count": 24,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 13,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03028233151183971
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5648342231388938,
+    "semantic_gap": 0.05230202253482874,
+    "semantic_mean": 0.4896635100927188,
+    "lexical_top": 0.5,
+    "lexical_count": 28,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.49489750662502097,
+    "semantic_gap": 0.021335881867390993,
+    "semantic_mean": 0.46148956414137954,
+    "lexical_top": 0.3,
+    "lexical_count": 17,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.030679156908665108
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6053016610868841,
+    "semantic_gap": 0.07230452669446852,
+    "semantic_mean": 0.5046426191354512,
+    "lexical_top": 0.8,
+    "lexical_count": 19,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5835480963241821,
+    "semantic_gap": 0.0023687926356035227,
+    "semantic_mean": 0.5342073737727024,
+    "lexical_top": 0.6,
+    "lexical_count": 29,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5404229519527157,
+    "semantic_gap": 0.030722987194061302,
+    "semantic_mean": 0.48366966595312616,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.031746031746031744
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5865183632791817,
+    "semantic_gap": 0.11999486085278277,
+    "semantic_mean": 0.4341000289057554,
+    "lexical_top": 0.5,
+    "lexical_count": 12,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03177805800756621
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.7530015967431258,
+    "semantic_gap": 0.19901527207817882,
+    "semantic_mean": 0.5139337617784052,
+    "lexical_top": 0.5,
+    "lexical_count": 25,
+    "code_count": 2,
+    "query_codes": 1,
+    "query_words": 5,
+    "agreement": 0.9,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6824777345754582,
+    "semantic_gap": 0.01143616037910311,
+    "semantic_mean": 0.4525645008115756,
+    "lexical_top": 1.2,
+    "lexical_count": 13,
+    "code_count": 2,
+    "query_codes": 1,
+    "query_words": 6,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.048915917503966164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.46879408839366554,
+    "semantic_gap": 0.04138557264237819,
+    "semantic_mean": 0.39839746407047855,
+    "lexical_top": 0.4,
+    "lexical_count": 16,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 6,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.043758429937195115
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5212363295618375,
+    "semantic_gap": 0.057360847759251876,
+    "semantic_mean": 0.3929974192118739,
+    "lexical_top": 1.7,
+    "lexical_count": 12,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4553152471480303,
+    "semantic_gap": 0.1050432823246773,
+    "semantic_mean": 0.335353171224719,
+    "lexical_top": 0.8,
+    "lexical_count": 6,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 6,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5560452191163915,
+    "semantic_gap": 0.2151505021843808,
+    "semantic_mean": 0.3309006582436393,
+    "lexical_top": 1.1,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5461996218748304,
+    "semantic_gap": 0.03462724325798272,
+    "semantic_mean": 0.45851585068322687,
+    "lexical_top": 0.2,
+    "lexical_count": 13,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6506797573191466,
+    "semantic_gap": 0.06445841859642243,
+    "semantic_mean": 0.524371415151321,
+    "lexical_top": 0.5,
+    "lexical_count": 20,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 10,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5194995913841767,
+    "semantic_gap": 0.10461005819242108,
+    "semantic_mean": 0.4052577197504916,
+    "lexical_top": 0.7,
+    "lexical_count": 4,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 7,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5719979039313692,
+    "semantic_gap": 0.008912585878960932,
+    "semantic_mean": 0.40866117505763927,
+    "lexical_top": 1.2,
+    "lexical_count": 9,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 8,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.738199550011218,
+    "semantic_gap": 0.04689838954442349,
+    "semantic_mean": 0.5912617699567345,
+    "lexical_top": 1.0,
+    "lexical_count": 34,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6525646082372122,
+    "semantic_gap": 0.07629092025560169,
+    "semantic_mean": 0.516744308793243,
+    "lexical_top": 0.8,
+    "lexical_count": 33,
+    "code_count": 3,
+    "query_codes": 1,
+    "query_words": 10,
+    "agreement": 0.9,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6374329966608829,
+    "semantic_gap": 0.09025360584190634,
+    "semantic_mean": 0.5363097912573909,
+    "lexical_top": 0.7,
+    "lexical_count": 36,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.030679156908665108
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6727258858208205,
+    "semantic_gap": 0.09148737922160177,
+    "semantic_mean": 0.4862674253719212,
+    "lexical_top": 0.4,
+    "lexical_count": 41,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 17,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6101412186360005,
+    "semantic_gap": 0.048023433868346954,
+    "semantic_mean": 0.5302158281003162,
+    "lexical_top": 0.90000004,
+    "lexical_count": 34,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 15,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5781763704101374,
+    "semantic_gap": 0.012902607928519383,
+    "semantic_mean": 0.5209160892566386,
+    "lexical_top": 0.3,
+    "lexical_count": 37,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 14,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.030621785881252923
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6430315657075156,
+    "semantic_gap": 0.044109383395677604,
+    "semantic_mean": 0.552302292194498,
+    "lexical_top": 0.4,
+    "lexical_count": 27,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 18,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6114717672771273,
+    "semantic_gap": 0.01804062461575906,
+    "semantic_mean": 0.5546168140466895,
+    "lexical_top": 1.1,
+    "lexical_count": 30,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6910451600467575,
+    "semantic_gap": 0.13062079147924943,
+    "semantic_mean": 0.4517865733213962,
+    "lexical_top": 0.6,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 18,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6174713663219292,
+    "semantic_gap": 0.0837081351720741,
+    "semantic_mean": 0.47190275997742825,
+    "lexical_top": 0.8,
+    "lexical_count": 33,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 19,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": false
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5263160268813223,
+    "semantic_gap": 0.026995021713212886,
+    "semantic_mean": 0.4768207385460933,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.030798389007344232
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5234572533769127,
+    "semantic_gap": 0.006207282362224009,
+    "semantic_mean": 0.4973214353719834,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 6,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03225806451612903
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5360179453984771,
+    "semantic_gap": 0.03748229179674745,
+    "semantic_mean": 0.4815804605534784,
+    "lexical_top": 0.1,
+    "lexical_count": 5,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5765619567285571,
+    "semantic_gap": 0.013025249324488897,
+    "semantic_mean": 0.49030714436136946,
+    "lexical_top": 0.4,
+    "lexical_count": 15,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.03200204813108039
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5370123797596459,
+    "semantic_gap": 0.043921271358791425,
+    "semantic_mean": 0.46964360188000365,
+    "lexical_top": 0.5,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 5,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.03125763125763126
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5369974888135732,
+    "semantic_gap": 0.02557162186353812,
+    "semantic_mean": 0.47967518132221143,
+    "lexical_top": 0.3,
+    "lexical_count": 11,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.030776515151515152
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5290942516333882,
+    "semantic_gap": 0.03265633605841178,
+    "semantic_mean": 0.467905580965574,
+    "lexical_top": 0.2,
+    "lexical_count": 24,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.03125763125763126
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5110719549866932,
+    "semantic_gap": 0.012056126659258704,
+    "semantic_mean": 0.4628198440137342,
+    "lexical_top": 0.4,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 4,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.43565458655843625,
+    "semantic_gap": 0.02560371589982957,
+    "semantic_mean": 0.40299862655871904,
+    "lexical_top": 0.5,
+    "lexical_count": 5,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.48645013616429034,
+    "semantic_gap": 0.029106320172025968,
+    "semantic_mean": 0.39027420116965644,
+    "lexical_top": 0.0,
+    "lexical_count": 0,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 7,
+    "agreement": 0.0,
+    "first_in_both": false,
+    "fused_top": 0.03177805800756621
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4706035804251867,
+    "semantic_gap": 0.006406683006504155,
+    "semantic_mean": 0.44962821173236217,
+    "lexical_top": 0.3,
+    "lexical_count": 23,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.4,
+    "first_in_both": true,
+    "fused_top": 0.0315136476426799
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6701973292112936,
+    "semantic_gap": 0.034819447008761495,
+    "semantic_mean": 0.47179952856416507,
+    "lexical_top": 0.6,
+    "lexical_count": 9,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.03252247488101534
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.6190380605811826,
+    "semantic_gap": 0.03258326496037767,
+    "semantic_mean": 0.5064121256011948,
+    "lexical_top": 0.2,
+    "lexical_count": 9,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 8,
+    "agreement": 0.7,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5142459872436149,
+    "semantic_gap": 0.03846611546194767,
+    "semantic_mean": 0.41761541494500676,
+    "lexical_top": 0.7,
+    "lexical_count": 6,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 7,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5523541947314858,
+    "semantic_gap": 0.10370588836748018,
+    "semantic_mean": 0.40519824571992646,
+    "lexical_top": 0.1,
+    "lexical_count": 2,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.03278688524590164
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.413782907462676,
+    "semantic_gap": 0.04207297734848292,
+    "semantic_mean": 0.35601672141611557,
+    "lexical_top": 0.5,
+    "lexical_count": 8,
+    "code_count": 1,
+    "query_codes": 1,
+    "query_words": 8,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.044427236785777244
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.45715662060347073,
+    "semantic_gap": 0.007588716452040067,
+    "semantic_mean": 0.38460924649819994,
+    "lexical_top": 0.1,
+    "lexical_count": 3,
+    "code_count": 2,
+    "query_codes": 1,
+    "query_words": 11,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.04839549075403121
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4233640595088475,
+    "semantic_gap": 0.010739419010988627,
+    "semantic_mean": 0.38787028104559373,
+    "lexical_top": 0.4,
+    "lexical_count": 8,
+    "code_count": 3,
+    "query_codes": 1,
+    "query_words": 8,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.048915917503966164
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.48033008938340327,
+    "semantic_gap": 0.04652342327907255,
+    "semantic_mean": 0.4153213019675054,
+    "lexical_top": 0.1,
+    "lexical_count": 7,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 9,
+    "agreement": 0.3,
+    "first_in_both": true,
+    "fused_top": 0.032266458495966696
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4035174350080475,
+    "semantic_gap": 0.0336500906443542,
+    "semantic_mean": 0.33769870574261124,
+    "lexical_top": 0.2,
+    "lexical_count": 8,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.2,
+    "first_in_both": true,
+    "fused_top": 0.031544957774465976
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.43075078894063734,
+    "semantic_gap": 0.002017788627371897,
+    "semantic_mean": 0.4056679557213701,
+    "lexical_top": 0.3,
+    "lexical_count": 22,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 10,
+    "agreement": 0.1,
+    "first_in_both": true,
+    "fused_top": 0.028373015873015873
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.586614942656677,
+    "semantic_gap": 0.02310018176594486,
+    "semantic_mean": 0.5191077485137197,
+    "lexical_top": 1.0,
+    "lexical_count": 36,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 12,
+    "agreement": 0.8,
+    "first_in_both": true,
+    "fused_top": 0.03128054740957967
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5173092678654511,
+    "semantic_gap": 0.01975827037823763,
+    "semantic_mean": 0.4730956801506109,
+    "lexical_top": 0.90000004,
+    "lexical_count": 39,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 1.0,
+    "first_in_both": true,
+    "fused_top": 0.03177805800756621
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.4277513611610354,
+    "semantic_gap": 0.017005935774410452,
+    "semantic_mean": 0.38933879822839307,
+    "lexical_top": 0.3,
+    "lexical_count": 27,
+    "code_count": 0,
+    "query_codes": 0,
+    "query_words": 11,
+    "agreement": 0.5,
+    "first_in_both": true,
+    "fused_top": 0.03125763125763126
+   },
+   "sin_respuesta": true
+  },
+  {
+   "senales": {
+    "semantic": true,
+    "semantic_top": 0.5042466180640772,
+    "semantic_gap": 0.012696008667711145,
+    "semantic_mean": 0.46060797237086815,
+    "lexical_top": 0.6,
+    "lexical_count": 10,
+    "code_count": 3,
+    "query_codes": 1,
+    "query_words": 7,
+    "agreement": 0.6,
+    "first_in_both": true,
+    "fused_top": 0.04918032786885246
+   },
+   "sin_respuesta": true
+  }
+ ]
+}

@@ -74,4 +74,26 @@
 {% endif %}
 {% endif %}
 {% endwith %}
+
+<section aria-labelledby="calidad-neurona-titulo">
+  <h2 id="calidad-neurona-titulo">¿Aprende de los votos?</h2>
+  <p>La búsqueda avisa «no encontré algo que responda» con una neurona propia. {% if neuron.trained_since %}Desde el {{ neuron.trained_since|date:"j M Y" }} usa una reentrenada con los votos.{% else %}Hoy usa la que se entrenó con las 100 preguntas de la evaluación.{% endif %}</p>
+  <p class="muted">Al reentrenar se usan los votos «sí» y los «no responde lo que pregunté», más la evaluación. La nueva solo reemplaza a la actual si separa mejor las preguntas con y sin respuesta, sin pasar de 5 % de falsas alarmas.</p>
+  {% if neuron.running %}
+  <c-notice tone="info" title="Hay un reentrenamiento en curso"><p>Tarda unos minutos. Recarga la página para ver el resultado.</p></c-notice>
+  {% else %}
+  <form method="post" action="{% url 'insights:quality_retrain' %}">{% csrf_token %}<c-button type="submit" icon="loader">Reentrenar con los votos</c-button></form>
+  {% endif %}
+  {% if neuron.attempts %}
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr><th scope="col">Cuándo</th><th scope="col">Resultado</th><th scope="col" class="uso-num">Votos útiles</th><th scope="col" class="uso-num">AUC nueva</th><th scope="col" class="uso-num">AUC anterior</th></tr></thead>
+      <tbody>{% for attempt in neuron.attempts %}
+        <tr><th scope="row"><time datetime="{{ attempt.summary.created_at|date:'c' }}">{{ attempt.summary.created_at|date:"j M, H:i" }}</time></th><td>{{ attempt.label }}</td><td class="uso-num">{{ attempt.summary.votes }}</td><td class="uso-num">{{ attempt.summary.auc|floatformat:2|default:"—" }}</td><td class="uso-num">{{ attempt.summary.current_auc|floatformat:2|default:"—" }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">AUC: qué tan bien separa las preguntas con respuesta de las que no tienen; 0.5 es al azar y 1 es perfecto.</p>
+  {% endif %}
+</section>
 {% endblock %}

@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 
+- En «Calidad», la administración puede reentrenar la neurona de «no encontré algo que responda» con los votos «¿Te sirvió?» (ADR 0031). Lo hace el worker. La nueva solo reemplaza a la actual si separa mejor, sin pasar de 5 % de falsas alarmas. La pantalla muestra cada intento y su resultado.
 - Reglas por departamento, en su página de Gestión, solo para administración (ADR 0030): cuántos días se guardan las conversaciones que citan sus documentos (30, 90, 180, 365 o sin límite) y si la IA puede escribir respuestas con su texto. Cada cambio queda en la bitácora.
 - Las conversaciones vencidas se borran solas, completas, cada 6 horas. Las que no citan documentos usan el plazo general `CHAT_RETENTION_DAYS`; sin valor, no vencen.
 - La respuesta escrita nunca manda al modelo el texto de un departamento que no lo permite. Si no queda nada que mandar, lo dice y deja las frases exactas.

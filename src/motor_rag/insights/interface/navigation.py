@@ -39,7 +39,7 @@ def _items(request: HttpRequest, user_id: UUID) -> list[NavItem]:
     if role is PlatformRole.ADMIN:
         entries.append(("Personas", "identity:people", "user", here == ("identity", "people")))
         entries.append(("Uso", "insights:usage", "chart", here == ("insights", "usage")))
-        quality = here == ("insights", "quality")
+        quality = here[0] == "insights" and here[1].startswith("quality")
         entries.append(("Calidad", "insights:quality", "thumb-up", quality))
         working = here[0] == "insights" and here[1].startswith("operation")
         entries.append(("Operación", "insights:operation", "loader", working))

@@ -2,10 +2,13 @@
 
 import pytest
 
-from motor_rag.evaluation.domain.training import (
+from motor_rag.retrieval.domain.training import (
     Example,
     TrainingError,
+    Validation,
     choose_threshold,
+    improves,
+    measure,
     train,
 )
 
@@ -58,3 +61,33 @@ def test_needs_both_kinds_of_question() -> None:
 def test_refuses_when_nothing_is_caught() -> None:
     with pytest.raises(TrainingError, match="ningún umbral"):
         choose_threshold([0.9] * 10 + [0.1] * 5, [False] * 10 + [True] * 5)
+
+
+def test_measure_scores_a_trained_neuron_with_its_threshold() -> None:
+    model, _ = train(separable(), MODEL)
+    check = measure(model, separable())
+    assert (check.unanswerable, check.answerable) == (sum(e.unanswerable for e in separable()), 20)
+    assert check.auc == pytest.approx(1.0)
+    assert check.false_alarms == 0
+
+
+def test_measure_needs_both_kinds() -> None:
+    model, _ = train(separable(), MODEL)
+    with pytest.raises(TrainingError):
+        measure(model, [e for e in separable() if e.unanswerable])
+
+
+@pytest.mark.parametrize(
+    ("candidate", "current", "expected"),
+    [
+        (Validation(5, 10, 0, 40, 0.9), None, True),
+        (Validation(5, 10, 0, 40, 0.5), None, False),
+        (Validation(5, 10, 0, 40, 0.9), Validation(5, 10, 0, 40, 0.8), True),
+        (Validation(5, 10, 0, 40, 0.8), Validation(5, 10, 0, 40, 0.8), False),
+        (Validation(5, 10, 3, 40, 0.95), Validation(5, 10, 0, 40, 0.8), False),
+    ],
+)
+def test_only_a_better_neuron_replaces_the_current_one(
+    candidate: Validation, current: Validation | None, expected: bool
+) -> None:
+    assert improves(candidate, current) is expected
