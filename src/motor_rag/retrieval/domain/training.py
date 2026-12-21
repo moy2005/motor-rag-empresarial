@@ -1,4 +1,5 @@
-"""Entrena la neurona de abstención con las señales de una evaluación (ADR 0020).
+"""Entrena la neurona de abstención (ADR 0020 y 0031): con las señales de una evaluación o
+con los votos «¿Te sirvió?».
 
 Descenso de gradiente con regularización L2, en Python puro: son 100 ejemplos y tres
 señales. Determinista: los mismos datos dan los mismos pesos.
@@ -13,7 +14,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from motor_rag.retrieval.api import ABSTENTION_FEATURES, AbstentionModel, sigmoid
+from motor_rag.retrieval.domain.abstention import FEATURES as ABSTENTION_FEATURES
+from motor_rag.retrieval.domain.abstention import AbstentionModel, sigmoid
 
 L2 = 0.1
 STEPS = 500
@@ -131,3 +133,28 @@ def train(
         auc=_auc(positive, negative),
     )
     return _model(embedding_model, features, rows, labels, threshold), validation
+
+
+def measure(model: AbstentionModel, examples: Sequence[Example]) -> Validation:
+    """Cómo le va a una neurona ya entrenada con esos ejemplos, con su propio umbral."""
+    scores = [model.probability(e.signals) for e in examples]
+    labels = [e.unanswerable for e in examples]
+    positive = [s for s, label in zip(scores, labels, strict=True) if label]
+    negative = [s for s, label in zip(scores, labels, strict=True) if not label]
+    if not positive or not negative:
+        raise TrainingError("hacen falta preguntas con y sin respuesta para medir")
+    return Validation(
+        caught=sum(1 for s in positive if s >= model.threshold),
+        unanswerable=len(positive),
+        false_alarms=sum(1 for s in negative if s >= model.threshold),
+        answerable=len(negative),
+        auc=_auc(positive, negative),
+    )
+
+
+def improves(candidate: Validation, current: Validation | None) -> bool:
+    """La nueva reemplaza a la actual solo si separa mejor (AUC más alto) sin pasar el tope de
+    falsas alarmas (ADR 0031). Sin neurona actual, la línea base es no abstenerse: AUC 0.5."""
+    allowed = math.floor(MAX_FALSE_SHARE * candidate.answerable)
+    baseline = current.auc if current is not None else 0.5
+    return candidate.false_alarms <= allowed and candidate.auc > baseline

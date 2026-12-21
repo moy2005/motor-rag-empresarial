@@ -32,3 +32,12 @@ def vote_of(*, helpful: bool, reason: Reason | None = None, comment: str = "") -
     if helpful:
         return Vote(True)
     return Vote(False, reason or (Reason.OTHER if text else None), text)
+
+
+def unanswerable(helpful: bool, reason: Reason | None) -> bool | None:
+    """Lo que un voto enseña a la neurona de abstención (ADR 0031). «Sí» dice que había
+    respuesta; «no responde lo que pregunté», que no la había. Los demás «no» no dicen nada:
+    la respuesta existía, pero estaba incompleta o mal."""
+    if helpful:
+        return False
+    return True if reason is Reason.OFF_TOPIC else None

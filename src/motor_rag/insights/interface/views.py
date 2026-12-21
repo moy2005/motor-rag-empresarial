@@ -6,6 +6,7 @@ from uuid import UUID
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import Http404, HttpRequest, HttpResponse, StreamingHttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -13,9 +14,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from motor_rag.audit.api import AuditFilter
-from motor_rag.insights.application import audit_log, operation, quality, usage
+from motor_rag.insights.application import audit_log, operation, quality, retraining, usage
 from motor_rag.insights.domain.usage import PERIODS
 from motor_rag.insights.interface.forms import AuditFilterForm
+from motor_rag.insights.interface.tasks import retrain_abstention
 from motor_rag.shared.domain.errors import NotFoundError
 from motor_rag.shared.interface.request_meta import client_ip
 
@@ -116,9 +118,11 @@ def quality_page(request: HttpRequest) -> HttpResponse:
     period = usage.period_from(request.GET.get("dias", ""))
     try:
         data = quality.quality(user_id, period, timezone.now())
+        neuron = retraining.neuron(user_id)
     except NotFoundError as missing:
         raise Http404 from missing
-    return render(request, "insights/quality.html", {"quality": data, "periods": PERIODS})
+    context = {"quality": data, "periods": PERIODS, "neuron": neuron}
+    return render(request, "insights/quality.html", context)
 
 
 def _admin(request: HttpRequest) -> UUID:
@@ -158,3 +162,19 @@ def operation_retry(request: HttpRequest) -> HttpResponse:
             request, f"Se van a procesar otra vez {versions} {plural}. Tarda unos minutos."
         )
     return redirect("insights:operation")
+
+
+@login_required
+@require_POST
+def quality_retrain(request: HttpRequest) -> HttpResponse:
+    """Pide reentrenar la neurona con los votos (ADR 0031). Lo hace el worker."""
+    user_id = _admin(request)
+    with transaction.atomic():
+        training_id = retraining.request_retraining(user_id, timezone.now(), ip=client_ip(request))
+        if training_id is not None:
+            transaction.on_commit(lambda: retrain_abstention.delay(str(training_id)))
+    if training_id is None:
+        messages.info(request, "Ya hay un reentrenamiento en curso.")
+    else:
+        messages.success(request, "Empezó el reentrenamiento. Tarda unos minutos.")
+    return redirect("insights:quality")

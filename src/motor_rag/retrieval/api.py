@@ -18,15 +18,39 @@ from motor_rag.retrieval.domain.fusion import Ranked, Source
 from motor_rag.retrieval.domain.query import MAX_LENGTH, EmptyQueryError, QueryTooLongError
 from motor_rag.retrieval.domain.results import Degradation, Passage, SearchResult
 from motor_rag.retrieval.domain.signals import Signals
+from motor_rag.retrieval.domain.training import (
+    Example,
+    TrainingError,
+    Validation,
+    choose_threshold,
+    improves,
+    measure,
+    train,
+)
+from motor_rag.retrieval.infrastructure.abstention import EXAMPLES as ABSTENTION_EXAMPLES
 from motor_rag.retrieval.infrastructure.abstention import WEIGHTS as ABSTENTION_WEIGHTS
-from motor_rag.retrieval.infrastructure.abstention import abstention_model
+from motor_rag.retrieval.infrastructure.abstention import (
+    TrainingSummary,
+    abstention_model,
+    baseline_examples,
+    finish_training,
+    recent_trainings,
+    start_training,
+    trained_since,
+    training_model,
+)
 from motor_rag.retrieval.infrastructure.feedback import redeem, ticket
 from motor_rag.retrieval.infrastructure.memory import CacheVectorMemory
 from motor_rag.retrieval.infrastructure.queries import PostgresChunkIndex
-from motor_rag.retrieval.infrastructure.votes import SearchVotesDay, search_votes_by_day
+from motor_rag.retrieval.infrastructure.votes import (
+    SearchVotesDay,
+    search_vote_examples,
+    search_votes_by_day,
+)
 from motor_rag.shared.domain.errors import DomainError
 
 __all__ = [
+    "ABSTENTION_EXAMPLES",
     "ABSTENTION_FEATURES",
     "ABSTENTION_WEIGHTS",
     "MAX_LENGTH",
@@ -35,6 +59,7 @@ __all__ = [
     "AbstentionModelError",
     "Degradation",
     "EmptyQueryError",
+    "Example",
     "Passage",
     "QueryTooLongError",
     "Ranked",
@@ -43,12 +68,28 @@ __all__ = [
     "SearchVotesDay",
     "Signals",
     "Source",
+    "TrainingError",
+    "TrainingSummary",
+    "Validation",
     "VoteExpiredError",
+    "abstention_model",
+    "baseline_examples",
+    "choose_threshold",
+    "finish_training",
+    "improves",
+    "measure",
     "pages_label",
     "passages_by_id",
+    "recent_trainings",
     "search",
+    "search_embedding_model",
+    "search_vote_examples",
     "search_votes_by_day",
     "sigmoid",
+    "start_training",
+    "train",
+    "trained_since",
+    "training_model",
     "vote",
     "vote_ticket",
 ]
@@ -104,3 +145,9 @@ def vote(user_id: UUID, signed: str, *, helpful: bool) -> None:
         saved = redeem(user_id, signed, helpful=helpful)
     if not saved:
         raise VoteExpiredError
+
+
+def search_embedding_model() -> str:
+    """«proveedor/nombre» del modelo con que busca hoy la búsqueda por significado."""
+    model = embedding_provider(Purpose.SEARCH).model
+    return f"{model.provider}/{model.name}"

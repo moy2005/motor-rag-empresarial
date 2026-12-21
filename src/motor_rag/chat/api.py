@@ -47,6 +47,7 @@ from motor_rag.chat.infrastructure.usage import (
     VotesDay,
     answers_by_day,
     questions_by_day,
+    vote_examples,
     votes_by_day,
 )
 from motor_rag.ingestion.api import PageImageUnavailableError, PageView, page_image, view_page
@@ -88,6 +89,7 @@ __all__ = [
     "recent_conversations",
     "rehearse",
     "request_written",
+    "vote_examples",
     "votes_by_day",
     "write",
     "writer",

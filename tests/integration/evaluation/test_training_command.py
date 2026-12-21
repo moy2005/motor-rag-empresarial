@@ -33,8 +33,12 @@ def test_writes_weights_the_search_accepts(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     target = tmp_path / "pesos.json"
+    saved = tmp_path / "ejemplos.json"
     call_command(
-        "entrenar_abstencion", entrada=str(report(tmp_path / "r.json")), salida=str(target)
+        "entrenar_abstencion",
+        entrada=str(report(tmp_path / "r.json")),
+        salida=str(target),
+        ejemplos=str(saved),
     )
     written = json.loads(target.read_text(encoding="utf-8"))
     model = AbstentionModel.from_dict(written["modelo"])
@@ -42,6 +46,10 @@ def test_writes_weights_the_search_accepts(
     assert written["validacion"]["con_respuesta"] == 21
     assert written["validacion"]["sin_respuesta"] == 8
     assert "detecta 8 de 8 sin respuesta" in capsys.readouterr().out
+    baseline = json.loads(saved.read_text(encoding="utf-8"))
+    assert baseline["modelo_de_vectores"] == "cloudflare/@cf/baai/bge-m3"
+    assert len(baseline["ejemplos"]) == 29
+    assert sum(row["sin_respuesta"] for row in baseline["ejemplos"]) == 8
 
 
 def test_refuses_reports_without_the_vector_model(tmp_path: Path) -> None:
@@ -50,6 +58,7 @@ def test_refuses_reports_without_the_vector_model(tmp_path: Path) -> None:
             "entrenar_abstencion",
             entrada=str(report(tmp_path / "r.json", model=None)),
             salida=str(tmp_path / "p.json"),
+            ejemplos=str(tmp_path / "e.json"),
         )
     assert not (tmp_path / "p.json").exists()
 

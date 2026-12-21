@@ -13,7 +13,7 @@ from motor_rag.retrieval.api import (
     Signals,
     sigmoid,
 )
-from motor_rag.retrieval.infrastructure.abstention import abstention_model
+from motor_rag.retrieval.infrastructure.abstention import shipped_model
 
 MODEL = "cloudflare/@cf/baai/bge-m3"
 
@@ -91,7 +91,7 @@ def test_unreadable_weights() -> None:
 
 def test_shipped_weights_are_valid_and_sensible() -> None:
     data = json.loads(ABSTENTION_WEIGHTS.read_text(encoding="utf-8"))
-    loaded = abstention_model()
+    loaded = shipped_model()
     assert loaded == AbstentionModel.from_dict(data["modelo"])
     assert loaded.embedding_model == MODEL
     # Un pasaje más parecido nunca hace más probable que nada responda.
