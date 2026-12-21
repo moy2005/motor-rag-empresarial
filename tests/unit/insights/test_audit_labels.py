@@ -3,12 +3,28 @@ import pytest
 from motor_rag.insights.domain.audit_labels import LABELS, detail_value, label_for, safe_cell
 
 
-@pytest.mark.parametrize("value", ["=1+1", "+1", "-1", "@SUM(A1)", "\tx", "\rx"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "=1+1",
+        "+1",
+        "-1",
+        "@SUM(A1)",
+        "\tx",
+        "\rx",
+        "\n=1+1",
+        "  =1+1",
+        "\uff1dSUM(A1)",
+        "\uff0b1",
+        "\uff0d1",
+        "\uff20SUM(A1)",
+    ],
+)
 def test_formulas_are_neutralized(value: str) -> None:
     assert safe_cell(value) == f"'{value}"
 
 
-@pytest.mark.parametrize("value", ["Ana Ruiz", "10.0.0.1", "", None, 3])
+@pytest.mark.parametrize("value", ["Ana Ruiz", "10.0.0.1", "", None, 3, "Rol: =x", "a-b"])
 def test_plain_values_stay_the_same(value: object) -> None:
     assert safe_cell(value) == ("" if value is None else str(value))
 
