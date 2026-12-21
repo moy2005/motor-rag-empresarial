@@ -112,6 +112,17 @@ class DjangoJobStore:
             updated_at=now,
         )
 
+    def failed_versions(self, code: ErrorCode) -> list[UUID]:
+        later = IngestionJob.objects.filter(
+            version_id=OuterRef("version_id"), created_at__gt=OuterRef("created_at")
+        )
+        return list(
+            IngestionJob.objects.filter(stage=Stage.FAILED, error_code=code.value)
+            .exclude(Exists(later))
+            .order_by("created_at")
+            .values_list("version_id", flat=True)
+        )
+
     def requeue_stalled(self, now: datetime) -> list[UUID]:
         expired = Q(stage__in=OPEN_STAGES, lease_until__lt=now)
         lost = Q(stage=Stage.QUEUED, lease_until__isnull=True, updated_at__lt=now - LOST_AFTER)

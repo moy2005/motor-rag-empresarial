@@ -82,6 +82,17 @@ class ErrorCode(StrEnum):
     AI_BAD_RESPONSE = "ai_bad_response"
 
 
+# Causas que no dependen del archivo: pasan solas o con un arreglo de quien administra, y
+# entonces vale la pena reintentar todas las versiones que fallaron por ellas (ADR 0029).
+RETRYABLE: frozenset[ErrorCode] = frozenset(
+    {
+        ErrorCode.AI_QUOTA,
+        ErrorCode.AI_NOT_CONFIGURED,
+        ErrorCode.AI_BAD_RESPONSE,
+        ErrorCode.TOO_MANY_ATTEMPTS,
+    }
+)
+
 # Lo que ve quien subió el archivo: qué pasó y qué hacer. Nunca contenido del archivo.
 ERROR_DETAILS: dict[ErrorCode, str] = {
     ErrorCode.FILE_MISSING: "No se encontró el archivo guardado. Vuelve a subir esta versión.",

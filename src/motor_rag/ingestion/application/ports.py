@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable, Iterator, Set
+from collections.abc import Callable, Iterable, Iterator, Sequence, Set
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import datetime
@@ -42,6 +42,10 @@ class JobStore(Protocol):
     def finish(self, job_id: UUID, now: datetime) -> None: ...
 
     def fail(self, job_id: UUID, code: ErrorCode, now: datetime) -> None: ...
+
+    def failed_versions(self, code: ErrorCode) -> list[UUID]:
+        """Versiones cuyo último trabajo falló por `code`."""
+        ...
 
     def requeue_stalled(self, now: datetime) -> list[UUID]:
         """Devuelve a la cola los trabajos cuyo plazo venció o cuyo mensaje se perdió."""
@@ -90,6 +94,14 @@ class Versions(Protocol):
     def exists(self, storage_key: str) -> bool: ...
     def open(self, storage_key: str) -> BinaryIO: ...
     def failed(self, version_id: UUID, detail: str) -> None: ...
+    def retryable(self, version_ids: Sequence[UUID]) -> list[UUID]:
+        """Las que siguen fallidas y en un documento sin archivar."""
+        ...
+
+    def reopen(self, version_id: UUID) -> None:
+        """La versión vuelve a «procesando» para otro intento."""
+        ...
+
     def publish(self, version_id: UUID) -> bool: ...
     def current(self, kinds: Set[FileKind]) -> list[tuple[UUID, UUID]]:
         """Cada versión vigente de esos tipos y quién la subió."""

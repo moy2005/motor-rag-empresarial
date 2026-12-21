@@ -28,6 +28,7 @@ from motor_rag.ingestion.domain.jobs import (
     ERROR_DETAILS,
     LEASE,
     MAX_ATTEMPTS,
+    RETRYABLE,
     ErrorCode,
     IngestionError,
     Stage,
@@ -183,6 +184,32 @@ def reprocess(
             request_ingestion(version_id, uploader, jobs=jobs, dispatcher=dispatcher)
             for version_id, uploader in versions.current(kinds)
         ]
+    return [job_id for job_id in queued if job_id is not None]
+
+
+def retry_failed(
+    code: ErrorCode,
+    requested_by: UUID,
+    *,
+    jobs: JobStore,
+    versions: Versions,
+    dispatcher: Dispatcher,
+    worker: WorkerTransaction,
+) -> list[UUID]:
+    """Vuelve a procesar las versiones que siguen fallidas por `code` (ADR 0029).
+
+    Solo causas que no dependen del archivo: un PDF dañado fallaría igual. Devuelve los
+    trabajos nuevos.
+    """
+    if code not in RETRYABLE:
+        raise ValueError(code)
+    with worker():
+        queued = []
+        for version_id in versions.retryable(jobs.failed_versions(code)):
+            versions.reopen(version_id)
+            queued.append(
+                request_ingestion(version_id, requested_by, jobs=jobs, dispatcher=dispatcher)
+            )
     return [job_id for job_id in queued if job_id is not None]
 
 

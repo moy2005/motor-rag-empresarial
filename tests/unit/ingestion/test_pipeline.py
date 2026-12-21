@@ -1,7 +1,7 @@
 """Pipeline con piezas falsas: decide etapas, errores y reintentos sin base ni archivos."""
 
 import io
-from collections.abc import Iterator, Set
+from collections.abc import Iterator, Sequence, Set
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -18,7 +18,12 @@ from motor_rag.ai.api import (
     EmbeddingModel,
     FakeEmbeddings,
 )
-from motor_rag.ingestion.application.pipeline import Pipeline, recover_stalled, request_ingestion
+from motor_rag.ingestion.application.pipeline import (
+    Pipeline,
+    recover_stalled,
+    request_ingestion,
+    retry_failed,
+)
 from motor_rag.ingestion.application.ports import PendingChunk
 from motor_rag.ingestion.domain.chunking import Chunk, ChunkingProfile, Region
 from motor_rag.ingestion.domain.jobs import (
@@ -47,6 +52,7 @@ class FakeJobs:
     stalled: list[UUID] = field(default_factory=list)
     progress_calls: list[tuple[int, int | None]] = field(default_factory=list)
     renewals: int = 0
+    failed_by: dict[ErrorCode, list[UUID]] = field(default_factory=dict)
 
     def create(self, version_id: UUID, requested_by: UUID) -> UUID | None:
         return None if self.taken else uuid4()
@@ -84,6 +90,9 @@ class FakeJobs:
     def fail(self, job_id: UUID, code: ErrorCode, now: datetime) -> None:
         self.failed_with = code
         self.stages.append(Stage.FAILED)
+
+    def failed_versions(self, code: ErrorCode) -> list[UUID]:
+        return self.failed_by.get(code, [])
 
     def requeue_stalled(self, now: datetime) -> list[UUID]:
         return self.stalled
@@ -171,6 +180,8 @@ class FakeVersions:
     present: bool = True
     failed_detail: str = ""
     published: bool = False
+    still_failed: set[UUID] = field(default_factory=set)
+    reopened: list[UUID] = field(default_factory=list)
 
     def file(self, version_id: UUID) -> VersionFile | None:
         return self.file_
@@ -183,6 +194,12 @@ class FakeVersions:
 
     def failed(self, version_id: UUID, detail: str) -> None:
         self.failed_detail = detail
+
+    def retryable(self, version_ids: Sequence[UUID]) -> list[UUID]:
+        return [v for v in version_ids if v in self.still_failed]
+
+    def reopen(self, version_id: UUID) -> None:
+        self.reopened.append(version_id)
 
     def publish(self, version_id: UUID) -> bool:
         self.published = True
@@ -335,6 +352,38 @@ def test_recovery_sends_stalled_jobs_again() -> None:
         jobs=jobs, dispatcher=dispatcher, worker=no_transaction, clock=lambda: NOW
     )
     assert found == dispatcher.sent == jobs.stalled
+
+
+def test_retry_reopens_only_versions_that_are_still_failed() -> None:
+    _, jobs, _, versions = build()
+    pending, archived = uuid4(), uuid4()
+    jobs.failed_by = {ErrorCode.AI_QUOTA: [pending, archived]}
+    versions.still_failed = {pending}
+    dispatcher = Recorder()
+    queued = retry_failed(
+        ErrorCode.AI_QUOTA,
+        uuid4(),
+        jobs=jobs,
+        versions=versions,
+        dispatcher=dispatcher,
+        worker=no_transaction,
+    )
+    assert versions.reopened == [pending]
+    assert queued == dispatcher.sent
+    assert len(queued) == 1
+
+
+def test_retry_refuses_causes_in_the_file() -> None:
+    _, jobs, _, versions = build()
+    with pytest.raises(ValueError, match="unreadable_pdf"):
+        retry_failed(
+            ErrorCode.UNREADABLE_PDF,
+            uuid4(),
+            jobs=jobs,
+            versions=versions,
+            dispatcher=Recorder(),
+            worker=no_transaction,
+        )
 
 
 # ---- Vectores ------------------------------------------------------------------------------

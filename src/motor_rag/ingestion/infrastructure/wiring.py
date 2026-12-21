@@ -8,9 +8,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from motor_rag.ai.api import Purpose, embedding_provider
-from motor_rag.ingestion.application.pipeline import Pipeline
+from motor_rag.ingestion.application.pipeline import Pipeline, retry_failed
 from motor_rag.ingestion.application.ports import Dispatcher, Extractor
 from motor_rag.ingestion.domain.chunking import default_profile
+from motor_rag.ingestion.domain.jobs import ErrorCode
 from motor_rag.ingestion.infrastructure.extractors import LocalExtractor
 from motor_rag.ingestion.infrastructure.remote_extractor import RemoteExtractor
 from motor_rag.ingestion.infrastructure.repository import (
@@ -24,6 +25,7 @@ from motor_rag.ingestion.infrastructure.versions import LibraryVersions
 from motor_rag.ingestion.infrastructure.worker_role import as_worker
 
 RUN_TASK = "ingestion.run"
+RETRY_TASK = "ingestion.retry_failed"
 jobs = DjangoJobStore()
 
 
@@ -79,3 +81,25 @@ def dispatcher() -> Dispatcher:
     if settings.INGESTION_DISPATCHER == "manual":
         return ManualDispatcher()
     return CeleryDispatcher()
+
+
+def request_retry(code: ErrorCode, requested_by: UUID) -> None:
+    """Lo hace el worker, que tiene los permisos para reabrir versiones (ADR 0029). Se manda
+    cuando la transacción se confirma; en pruebas, se hace en el momento."""
+    if settings.INGESTION_DISPATCHER == "celery":
+        transaction.on_commit(
+            lambda: current_app.send_task(RETRY_TASK, args=[code.value, str(requested_by)])
+        )
+        return
+    retry_now(code, requested_by)
+
+
+def retry_now(code: ErrorCode, requested_by: UUID) -> list[UUID]:
+    return retry_failed(
+        code,
+        requested_by,
+        jobs=jobs,
+        versions=LibraryVersions(),
+        dispatcher=dispatcher(),
+        worker=as_worker,
+    )

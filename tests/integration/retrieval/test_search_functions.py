@@ -154,14 +154,17 @@ def test_the_role_cannot_log_in_and_owns_only_the_functions() -> None:
         cursor.execute(
             "SELECT has_schema_privilege('motor_search', 'public', 'CREATE'),"
             " has_table_privilege('motor_search', 'chunk', 'INSERT, UPDATE, DELETE'),"
-            " has_table_privilege('motor_search', 'message', 'INSERT, UPDATE, DELETE')"
+            " has_table_privilege('motor_search', 'message', 'INSERT, UPDATE, DELETE'),"
+            " has_table_privilege('motor_search', 'ingestion_job', 'INSERT, UPDATE, DELETE')"
         )
-        assert cursor.fetchone() == (False, False, False)
-    # La búsqueda y las cifras de los paneles de uso y calidad (ADR 0019, 0027 y 0028).
+        assert cursor.fetchone() == (False, False, False, False)
+    # La búsqueda y las cifras de los paneles de uso, calidad y operación (ADR 0019, 0027-0029).
     assert [name for name, _, _ in rows] == [
         "chat_answers_by_day",
         "chat_questions_by_day",
         "chat_votes_by_day",
+        "ingestion_failures",
+        "ingestion_open_jobs",
         "search_codes",
         "search_lexical",
         "search_votes_by_day",
