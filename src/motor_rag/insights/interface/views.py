@@ -14,7 +14,14 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from motor_rag.audit.api import AuditFilter
-from motor_rag.insights.application import audit_log, operation, quality, retraining, usage
+from motor_rag.insights.application import (
+    audit_log,
+    operation,
+    quality,
+    retraining,
+    search_model,
+    usage,
+)
 from motor_rag.insights.domain.usage import PERIODS
 from motor_rag.insights.interface.forms import AuditFilterForm
 from motor_rag.insights.interface.tasks import retrain_abstention
@@ -143,7 +150,52 @@ def operation_page(request: HttpRequest) -> HttpResponse:
         data = operation.operation(user_id, period, timezone.now())
     except NotFoundError as missing:
         raise Http404 from missing
-    return render(request, "insights/operation.html", {"operation": data, "periods": PERIODS})
+    return render(
+        request,
+        "insights/operation.html",
+        {
+            "operation": data,
+            "periods": PERIODS,
+            "search_model": search_model.search_model(user_id),
+        },
+    )
+
+
+@login_required
+@require_POST
+def operation_model_prepare(request: HttpRequest) -> HttpResponse:
+    """Empieza o deja de preparar otro modelo de vectores (ADR 0032)."""
+    user_id = _admin(request)
+    ip = client_ip(request)
+    try:
+        if request.POST.get("accion") == "dejar":
+            search_model.stop_preparing(user_id, ip=ip)
+            messages.info(request, "Se dejó de preparar. Los vectores que ya tenía se conservan.")
+        else:
+            label = search_model.prepare(user_id, request.POST.get("modelo", ""), ip=ip)
+            messages.success(
+                request,
+                f"Empezó a prepararse {label}. Mientras, la búsqueda sigue con el de hoy.",
+            )
+    except NotFoundError as missing:
+        raise Http404 from missing
+    return redirect("insights:operation")
+
+
+@login_required
+@require_POST
+def operation_model_switch(request: HttpRequest) -> HttpResponse:
+    """La búsqueda pasa al modelo preparado, sin detenerse (ADR 0032)."""
+    user_id = _admin(request)
+    try:
+        label = search_model.switch(user_id, ip=client_ip(request))
+    except NotFoundError as missing:
+        raise Http404 from missing
+    except search_model.SwitchError:
+        messages.error(request, "Todavía le faltan vectores. Espera a que llegue al 100 %.")
+    else:
+        messages.success(request, f"Desde ahora la búsqueda usa {label}.")
+    return redirect("insights:operation")
 
 
 @login_required

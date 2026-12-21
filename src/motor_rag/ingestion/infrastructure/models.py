@@ -196,14 +196,29 @@ class EmbeddingModel(models.Model):
     provider = models.CharField(max_length=32)
     name = models.CharField(max_length=128)
     dimensions = models.PositiveSmallIntegerField()
-    # El que usan la ingesta y la búsqueda. Cambiarlo es reindexar (fase 8).
+    # El que usan la ingesta y la búsqueda; uno por proveedor (ADR 0032).
     is_active = models.BooleanField(default=False)
+    # El que se prepara para reemplazarlo: la ingesta ya le saca vectores y el worker rellena
+    # los que faltan. Uno por proveedor, nunca el activo.
+    is_candidate = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = "embedding_model"
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.UniqueConstraint("provider", "name", name="embedding_model_unique"),
+            models.UniqueConstraint(
+                "provider", condition=Q(is_active=True), name="embedding_model_one_active_each"
+            ),
+            models.UniqueConstraint(
+                "provider",
+                condition=Q(is_candidate=True),
+                name="embedding_model_one_candidate_each",
+            ),
+            models.CheckConstraint(
+                condition=~Q(is_active=True, is_candidate=True),
+                name="embedding_model_candidate_not_active",
+            ),
             models.CheckConstraint(
                 condition=Q(dimensions=DIMENSIONS), name="embedding_model_dimensions"
             ),

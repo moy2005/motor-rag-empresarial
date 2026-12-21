@@ -41,6 +41,9 @@ LABELS: dict[str, str] = {
     "access.member_role_changed": "Cambió el rol de un miembro",
     "access.member_removed": "Quitó a un miembro",
     "ingestion.retry_requested": "Pidió reintentar versiones que fallaron",
+    "ingestion.embedding_candidate_chosen": "Empezó a preparar otro modelo de búsqueda",
+    "ingestion.embedding_candidate_dropped": "Dejó de preparar un modelo de búsqueda",
+    "ingestion.embedding_model_switched": "Cambió el modelo de búsqueda",
     "retrieval.abstention_retrain_requested": "Pidió reentrenar la neurona de «no encontré»",
     "audit.log_exported": "Exportó la bitácora",
 }
@@ -68,6 +71,7 @@ DETAIL_KEYS: dict[str, str] = {
     "to_department_id": "Para el departamento",
     "expires_on": "Hasta",
     "versions": "Versiones",
+    "before": "Antes buscaba con",
     "files_deleted": "Archivos borrados",
     "retention_days": "Días que se guardan las conversaciones",
     "previous_retention_days": "Antes se guardaban",
@@ -101,6 +105,7 @@ OBJECT_TYPES: dict[str, str] = {
     "document": "Documento",
     "ingestion_error": "Causa de la falla",
     "abstention_training": "Reentrenamiento",
+    "embedding_model": "Modelo de búsqueda",
 }
 
 GROUPS: tuple[tuple[str, str], ...] = (

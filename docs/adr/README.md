@@ -33,3 +33,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0029. Operación: cifras de trabajos y reintento por causa](0029-operacion-cifras-y-reintento.md)
 - [0030. Reglas por departamento: retención y modelo que escribe](0030-reglas-por-departamento.md)
 - [0031. Reentrenar la neurona con los votos](0031-reentrenar-con-votos.md)
+- [0032. Cambiar de modelo de vectores sin detener la búsqueda](0032-cambiar-modelo-sin-cortes.md)

@@ -5,6 +5,7 @@ from uuid import UUID
 
 from motor_rag.access.api import DocumentAccessPolicy, acting_as, scope_for
 from motor_rag.ai.api import Purpose, embedding_provider
+from motor_rag.ingestion.api import active_embedding_model
 from motor_rag.retrieval.application.search import MAX_LIMIT, SearchSettings
 from motor_rag.retrieval.application.search import search as _search
 from motor_rag.retrieval.domain.abstention import FEATURES as ABSTENTION_FEATURES
@@ -111,7 +112,7 @@ def search(
             limit=limit,
             department_ids=department_ids,
             index=PostgresChunkIndex(),
-            embedder=embedding_provider(Purpose.SEARCH, user_id),
+            embedder=embedding_provider(Purpose.SEARCH, user_id, model=active_embedding_model()),
             settings=settings or SearchSettings(),
             memory=CacheVectorMemory(),
             abstention=abstention_model(),
@@ -149,5 +150,5 @@ def vote(user_id: UUID, signed: str, *, helpful: bool) -> None:
 
 def search_embedding_model() -> str:
     """«proveedor/nombre» del modelo con que busca hoy la búsqueda por significado."""
-    model = embedding_provider(Purpose.SEARCH).model
+    model = active_embedding_model()
     return f"{model.provider}/{model.name}"

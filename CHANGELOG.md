@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 
+- En «Operación», la administración puede cambiar el modelo con que busca la plataforma sin detener la búsqueda (ADR 0032). Primero lo prepara: el worker le saca vectores a todos los fragmentos vigentes mientras se sigue buscando con el de hoy. Al llegar a 100 %, se cambia con un botón. Se puede elegir Qwen3-Embedding-0.6B además de bge-m3.
 - En «Calidad», la administración puede reentrenar la neurona de «no encontré algo que responda» con los votos «¿Te sirvió?» (ADR 0031). Lo hace el worker. La nueva solo reemplaza a la actual si separa mejor, sin pasar de 5 % de falsas alarmas. La pantalla muestra cada intento y su resultado.
 - Reglas por departamento, en su página de Gestión, solo para administración (ADR 0030): cuántos días se guardan las conversaciones que citan sus documentos (30, 90, 180, 365 o sin límite) y si la IA puede escribir respuestas con su texto. Cada cambio queda en la bitácora.
 - Las conversaciones vencidas se borran solas, completas, cada 6 horas. Las que no citan documentos usan el plazo general `CHAT_RETENTION_DAYS`; sin valor, no vencen.
