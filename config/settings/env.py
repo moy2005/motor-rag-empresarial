@@ -32,6 +32,9 @@ class Env(BaseSettings):
     # De las 10,000 neuronas gratuitas, 2,000 quedan para buscar y procesar documentos.
     ai_chat_daily_neurons: int = Field(default=8000, ge=0)
     ai_chat_daily_answers: int = Field(default=40, ge=0)
+    # Días que se guardan las conversaciones que no citan ningún documento (ADR 0030).
+    # Sin valor: no vencen. Las que citan documentos siguen las reglas de su departamento.
+    chat_retention_days: int | None = Field(default=None, ge=1)
     # Extractor aislado (ADR 0017). Vacío: se extrae en el worker, sin LibreOffice ni OCR.
     extractor_url: str = ""
     # Correo saliente. Sin host, el correo no sale (ver config/settings/base.py).

@@ -43,6 +43,17 @@
 </section>
 
 {% if is_admin %}
+<section class="cuenta-seccion" aria-labelledby="titulo-reglas">
+  <h2 id="titulo-reglas">Reglas del departamento</h2>
+  <form method="post" action="{% url 'access:rules' department.id %}" class="gestion-form">
+    {% csrf_token %}
+    <c-select label="Guardar las conversaciones que citan sus documentos" name="retention" id="retencion" :options="retention_choices" :selected="retention_selected" hint="Se cuenta desde el último mensaje. Si una conversación cita varios departamentos, se borra con el plazo más corto." />
+    <label class="check"><input type="checkbox" name="writing" value="on"{% if department.rules.writing_allowed %} checked{% endif %} aria-describedby="escritura-desc"> La IA puede escribir respuestas con el texto de sus documentos</label>
+    <p class="field-hint" id="escritura-desc">Si lo desmarcas, sus documentos nunca se mandan al modelo que escribe. Se siguen encontrando y citando como frases exactas.</p>
+    <c-button type="submit">Guardar reglas</c-button>
+  </form>
+</section>
+
 <section class="cuenta-seccion" aria-labelledby="titulo-ajustes">
   <h2 id="titulo-ajustes">Ajustes del departamento</h2>
   <div class="cuenta-acciones">

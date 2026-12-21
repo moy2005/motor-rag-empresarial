@@ -29,6 +29,8 @@ class Status(StrEnum):
     INTERRUPTED = "interrupted"  # la persona la detuvo, o se cortó a la mitad
     UNVERIFIED = "unverified"  # no se pudo comprobar contra los documentos: se descartó
     LIMITED = "limited"  # se acabó el límite del día
+    # Los pasajes eran de departamentos que no mandan su texto al modelo (ADR 0030).
+    BLOCKED = "blocked"
     FAILED = "failed"  # el modelo no respondió
 
 

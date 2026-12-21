@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
 
+from motor_rag.access.domain.organization import RETENTION_CHOICES
 from motor_rag.access.domain.roles import DepartmentRole
 from motor_rag.shared.domain.ids import uuid7
 
@@ -12,6 +13,9 @@ class Department(models.Model):
     slug = models.SlugField("identificador", max_length=80)
     created_at = models.DateTimeField("alta", auto_now_add=True)
     archived_at = models.DateTimeField("archivado", null=True, blank=True)
+    # Reglas del departamento (ADR 0030). Sin plazo: sus conversaciones no vencen por él.
+    retention_days = models.PositiveIntegerField("días que se guardan", null=True, blank=True)
+    writing_allowed = models.BooleanField("su texto puede ir al modelo que escribe", default=True)
 
     class Meta:
         db_table = "department"
@@ -22,6 +26,13 @@ class Department(models.Model):
             models.CheckConstraint(
                 condition=models.Q(slug__regex=r"^[a-z0-9]+(-[a-z0-9]+)*$"),
                 name="department_slug_format",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    retention_days__in=[d for d in RETENTION_CHOICES if d is not None]
+                )
+                | models.Q(retention_days__isnull=True),
+                name="department_retention_choices",
             ),
         )
 

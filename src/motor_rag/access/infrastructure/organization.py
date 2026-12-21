@@ -6,6 +6,7 @@ from django.db.models import Count, Q
 from django.db.models.functions import Lower
 
 from motor_rag.access.application.ports import DepartmentInfo, DepartmentRow, MemberRow
+from motor_rag.access.domain.organization import DepartmentRules
 from motor_rag.access.domain.policy import AccessScope
 from motor_rag.access.domain.roles import DepartmentRole
 from motor_rag.access.infrastructure.models import Department, Membership
@@ -14,7 +15,8 @@ ADMIN_ROLE = "admin"
 
 
 def _info(department: Department) -> DepartmentInfo:
-    return DepartmentInfo(id=department.id, name=department.name, slug=department.slug)
+    rules = DepartmentRules(department.retention_days, department.writing_allowed)
+    return DepartmentInfo(id=department.id, name=department.name, slug=department.slug, rules=rules)
 
 
 class DjangoOrganization:
@@ -97,6 +99,11 @@ class DjangoOrganization:
 
     def rename_department(self, department_id: UUID, name: str, slug: str) -> None:
         Department.objects.filter(pk=department_id).update(name=name, slug=slug)
+
+    def set_rules(self, department_id: UUID, rules: DepartmentRules) -> None:
+        Department.objects.filter(pk=department_id).update(
+            retention_days=rules.retention_days, writing_allowed=rules.writing_allowed
+        )
 
     def archive_department(self, department_id: UUID, now: datetime) -> None:
         Department.objects.filter(pk=department_id, archived_at__isnull=True).update(

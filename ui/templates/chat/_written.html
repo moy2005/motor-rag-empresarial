@@ -19,6 +19,8 @@
   <div class="answer-state"><c-notice tone="warn" title="La respuesta quedó a la mitad">{% if item.blocks %}Esto es lo que alcancé a escribir y comprobar.{% else %}No alcancé a comprobar nada de lo escrito.{% endif %}</c-notice></div>
   {% elif status == "limited" %}
   <div class="answer-state"><c-notice tone="warn" title="Se acabó la cuota gratuita de la IA por hoy">Se renueva a las {{ quota.renews_at|date:"H:i" }}. Mientras tanto, las frases de arriba siguen funcionando.</c-notice></div>
+  {% elif status == "blocked" %}
+  <div class="answer-state"><c-notice title="Estos documentos no se mandan a la IA">Sus departamentos no permiten que la IA escriba con su texto. Las frases de arriba son copia exacta y siguen disponibles.</c-notice></div>
   {% elif status == "failed" %}
   <div class="answer-state"><c-notice tone="err" title="La IA no respondió">Vuelve a intentarlo en unos minutos. Las frases de arriba no dependen de ella.</c-notice></div>
   {% endif %}

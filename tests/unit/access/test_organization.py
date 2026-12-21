@@ -1,6 +1,13 @@
 import pytest
 
-from motor_rag.access.domain.organization import InvalidDepartmentNameError, clean_name, slugify
+from motor_rag.access.domain.organization import (
+    RETENTION_CHOICES,
+    DepartmentRules,
+    InvalidDepartmentNameError,
+    InvalidRetentionError,
+    clean_name,
+    slugify,
+)
 
 
 @pytest.mark.parametrize(
@@ -24,3 +31,11 @@ def test_name_length(name: str) -> None:
 
 def test_name_spaces_are_collapsed() -> None:
     assert clean_name("  Legal   Corporativo ") == "Legal Corporativo"
+
+
+def test_department_rules_take_only_listed_periods() -> None:
+    for days in RETENTION_CHOICES:
+        assert DepartmentRules(days).retention_days == days
+    assert DepartmentRules() == DepartmentRules(None, writing_allowed=True)
+    with pytest.raises(InvalidRetentionError):
+        DepartmentRules(45)

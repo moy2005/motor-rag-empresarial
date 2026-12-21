@@ -1,8 +1,9 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from motor_rag.access.domain.organization import DepartmentRules
 from motor_rag.access.domain.policy import AccessScope
 from motor_rag.access.domain.roles import DepartmentRole
 
@@ -12,6 +13,7 @@ class DepartmentInfo:
     id: UUID
     name: str
     slug: str
+    rules: DepartmentRules = field(default_factory=DepartmentRules)
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +51,8 @@ class Organization(Protocol):
     def create_department(self, name: str, slug: str) -> DepartmentInfo: ...
 
     def rename_department(self, department_id: UUID, name: str, slug: str) -> None: ...
+
+    def set_rules(self, department_id: UUID, rules: DepartmentRules) -> None: ...
 
     def archive_department(self, department_id: UUID, now: datetime) -> None: ...
 

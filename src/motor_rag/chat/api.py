@@ -8,7 +8,7 @@ from uuid import UUID
 
 from django.utils import timezone
 
-from motor_rag.access.api import acting_as, department_names
+from motor_rag.access.api import acting_as, department_names, writing_blocked
 from motor_rag.ai.api import Purpose, call_ledger, chat_provider, embedding_provider, renews_at
 from motor_rag.chat.application.ask import (
     cited_chunks,
@@ -189,6 +189,7 @@ def _tools(user_id: UUID) -> Tools:
         provider=chat_provider(),
         embedder=_sentences(user_id),
         find=_find,
+        blocked=writing_blocked,
     )
 
 

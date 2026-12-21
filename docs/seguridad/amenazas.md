@@ -84,6 +84,7 @@ Se revisaron la búsqueda, sus funciones en la base, las políticas nuevas, la m
 - **Fase 8, panel de uso:** `chat_questions_by_day` también omite RLS para contar preguntas de todos. Solo responde a una persona activa que administra la plataforma, y solo devuelve cifras por día ([ADR 0027](../adr/0027-uso-y-consumo.md)). `ai_call` no guarda texto; el worker solo puede insertar en ella.
 - **Fase 8, panel de calidad:** `chat_answers_by_day`, `chat_votes_by_day` y `search_votes_by_day` siguen la misma regla. Ninguna devuelve el texto de una pregunta ni de un comentario ([ADR 0028](../adr/0028-calidad-solo-cifras.md)).
 - **Fase 8, panel de operación:** `ingestion_open_jobs` e `ingestion_failures` siguen la misma regla y no devuelven títulos, archivos, departamentos ni quién subió. El reintento por causa solo lo pide la administración y lo hace el worker; la aplicación web no gana permisos sobre las versiones, y cada pedido queda en la bitácora ([ADR 0029](../adr/0029-operacion-cifras-y-reintento.md)).
+- **Fase 8, reglas por departamento:** un departamento puede impedir que su texto llegue al modelo que escribe; el filtro corre antes de armar la petición, en cada respuesta. La retención borra conversaciones completas en el worker, que solo puede leer y borrar las tablas del chat, no crear ni cambiar ([ADR 0030](../adr/0030-reglas-por-departamento.md)).
 
 ## Revisión de la fase 7
 
