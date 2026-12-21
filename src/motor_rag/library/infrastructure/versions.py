@@ -1,7 +1,7 @@
 """Lo que la ingesta necesita de una versión. Corre con el rol del worker (ADR 0015):
 la base no filtra por persona, así que nada de esto se expone a una petición web."""
 
-from collections.abc import Set
+from collections.abc import Sequence, Set
 from dataclasses import dataclass
 from typing import BinaryIO
 from uuid import UUID
@@ -65,6 +65,18 @@ def save_derived(storage_key: str, name: str, data: bytes) -> None:
 
 def version_file_exists(storage_key: str) -> bool:
     return storage().exists(storage_key)
+
+
+def retryable_versions(version_ids: Sequence[UUID]) -> list[UUID]:
+    """Las que siguen fallidas y en un documento sin archivar, en el mismo orden (ADR 0029)."""
+    ok = set(
+        DocumentVersion.objects.filter(
+            id__in=version_ids,
+            status=VersionStatus.FAILED.value,
+            document__archived_at__isnull=True,
+        ).values_list("id", flat=True)
+    )
+    return [version_id for version_id in version_ids if version_id in ok]
 
 
 def mark_version(version_id: UUID, status: VersionStatus, detail: str = "") -> None:

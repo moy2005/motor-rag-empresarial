@@ -4,15 +4,16 @@ import csv
 from collections.abc import Iterator
 from uuid import UUID
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse, StreamingHttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from motor_rag.audit.api import AuditFilter
-from motor_rag.insights.application import audit_log, quality, usage
+from motor_rag.insights.application import audit_log, operation, quality, usage
 from motor_rag.insights.domain.usage import PERIODS
 from motor_rag.insights.interface.forms import AuditFilterForm
 from motor_rag.shared.domain.errors import NotFoundError
@@ -118,3 +119,42 @@ def quality_page(request: HttpRequest) -> HttpResponse:
     except NotFoundError as missing:
         raise Http404 from missing
     return render(request, "insights/quality.html", {"quality": data, "periods": PERIODS})
+
+
+def _admin(request: HttpRequest) -> UUID:
+    user_id = request.user.pk
+    if not isinstance(user_id, UUID) or not usage.can_view(user_id):
+        raise Http404
+    return user_id
+
+
+@login_required
+@never_cache
+@require_GET
+def operation_page(request: HttpRequest) -> HttpResponse:
+    """Trabajos, fallas y cola (ADR 0029). Sin títulos ni archivos."""
+    user_id = _admin(request)
+    period = usage.period_from(request.GET.get("dias", ""))
+    try:
+        data = operation.operation(user_id, period, timezone.now())
+    except NotFoundError as missing:
+        raise Http404 from missing
+    return render(request, "insights/operation.html", {"operation": data, "periods": PERIODS})
+
+
+@login_required
+@require_POST
+def operation_retry(request: HttpRequest) -> HttpResponse:
+    user_id = _admin(request)
+    try:
+        versions = operation.retry(
+            user_id, request.POST.get("causa", ""), timezone.now(), ip=client_ip(request)
+        )
+    except NotFoundError:
+        messages.info(request, "Ya no hay versiones pendientes por esa causa.")
+    else:
+        plural = "versión" if versions == 1 else "versiones"
+        messages.success(
+            request, f"Se van a procesar otra vez {versions} {plural}. Tarda unos minutos."
+        )
+    return redirect("insights:operation")
