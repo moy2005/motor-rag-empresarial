@@ -39,8 +39,10 @@ def _items(request: HttpRequest, user_id: UUID) -> list[NavItem]:
     if role is PlatformRole.ADMIN:
         entries.append(("Personas", "identity:people", "user", here == ("identity", "people")))
         entries.append(("Uso", "insights:usage", "chart", here == ("insights", "usage")))
+        quality = here == ("insights", "quality")
+        entries.append(("Calidad", "insights:quality", "thumb-up", quality))
     if role in {PlatformRole.ADMIN, PlatformRole.AUDITOR}:
-        log = here[0] == "insights" and here[1] != "usage"
+        log = here[0] == "insights" and here[1] not in {"usage", "quality"}
         entries.append(("Bitácora", "insights:audit_log", "clock", log))
     return [NavItem(label, reverse(name), icon, current) for label, name, icon, current in entries]
 

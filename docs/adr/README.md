@@ -29,3 +29,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0025. «¿Te sirvió?» y elegir dónde buscar](0025-opiniones-y-alcance.md)
 - [0026. Documentos hostiles: lo que no tiene respaldo no se muestra](0026-documentos-hostiles.md)
 - [0027. Uso y consumo: todo el gasto de Cloudflare queda anotado](0027-uso-y-consumo.md)
+- [0028. Calidad: solo cifras, nunca el texto](0028-calidad-solo-cifras.md)

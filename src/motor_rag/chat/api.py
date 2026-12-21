@@ -30,6 +30,7 @@ from motor_rag.chat.domain.conversation import (
     DailyAnswersSpentError,
     EmptyQuestionError,
     Exchange,
+    Mode,
     Place,
     QuestionTooLongError,
     Quote,
@@ -40,7 +41,14 @@ from motor_rag.chat.domain.feedback import MAX_COMMENT, Reason, Vote, vote_of
 from motor_rag.chat.domain.follow_up import HISTORY
 from motor_rag.chat.domain.written import Block
 from motor_rag.chat.infrastructure.repository import BatchedEmbedder, DjangoConversationStore
-from motor_rag.chat.infrastructure.usage import QuestionsDay, questions_by_day
+from motor_rag.chat.infrastructure.usage import (
+    AnswersDay,
+    QuestionsDay,
+    VotesDay,
+    answers_by_day,
+    questions_by_day,
+    votes_by_day,
+)
 from motor_rag.ingestion.api import PageImageUnavailableError, PageView, page_image, view_page
 from motor_rag.retrieval.api import Passage, SearchSettings, passages_by_id, search
 from motor_rag.shared.domain.errors import NotFoundError
@@ -50,6 +58,7 @@ __all__ = [
     "MAX_QUESTION",
     "AlreadyWritingError",
     "Answer",
+    "AnswersDay",
     "Asked",
     "Block",
     "CitedPage",
@@ -57,6 +66,7 @@ __all__ = [
     "DailyAnswersSpentError",
     "EmptyQuestionError",
     "Exchange",
+    "Mode",
     "Place",
     "QuestionTooLongError",
     "QuestionsDay",
@@ -66,8 +76,10 @@ __all__ = [
     "RehearsedQuote",
     "Status",
     "Vote",
+    "VotesDay",
     "Writer",
     "WritingQuota",
+    "answers_by_day",
     "ask",
     "cited_page",
     "conversation",
@@ -76,6 +88,7 @@ __all__ = [
     "recent_conversations",
     "rehearse",
     "request_written",
+    "votes_by_day",
     "write",
     "writer",
     "writing_quota",

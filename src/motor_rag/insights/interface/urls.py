@@ -8,4 +8,5 @@ urlpatterns = [
     path("gestion/bitacora/", views.audit_log_page, name="audit_log"),
     path("gestion/bitacora.csv", views.audit_log_csv, name="audit_log_csv"),
     path("gestion/uso/", views.usage_page, name="usage"),
+    path("gestion/calidad/", views.quality_page, name="quality"),
 ]

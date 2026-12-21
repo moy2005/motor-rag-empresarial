@@ -157,11 +157,14 @@ def test_the_role_cannot_log_in_and_owns_only_the_functions() -> None:
             " has_table_privilege('motor_search', 'message', 'INSERT, UPDATE, DELETE')"
         )
         assert cursor.fetchone() == (False, False, False)
-    # La búsqueda y el conteo de preguntas del panel de uso (ADR 0019 y 0027).
+    # La búsqueda y las cifras de los paneles de uso y calidad (ADR 0019, 0027 y 0028).
     assert [name for name, _, _ in rows] == [
+        "chat_answers_by_day",
         "chat_questions_by_day",
+        "chat_votes_by_day",
         "search_codes",
         "search_lexical",
+        "search_votes_by_day",
     ]
     for _, definer, config in rows:
         assert definer
