@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 
+- Pantalla «Calidad» en Gestión (`/gestion/calidad/`), solo para administración (ADR 0028): cuántas preguntas se quedan sin respuesta cada día, si les sirven a las personas las frases, la respuesta escrita y la búsqueda, los motivos del «no» y cómo terminan las respuestas escritas. Solo cifras: ninguna pregunta ni comentario.
 - Pantalla «Uso» en Gestión (`/gestion/uso/`), solo para administración (ADR 0027): cuánta cuota de Cloudflare queda hoy, neuronas por día y por modelo, en qué se gastan, y preguntas, personas y respuestas escritas por día. Solo cifras: ninguna pregunta ni documento. Periodos de 7, 30 y 90 días.
 - Cada llamada de vectores (`bge-m3`) queda anotada con lo que cobró Cloudflare y para qué: buscar, elegir frases, procesar documentos o evaluar. Sin el texto.
 

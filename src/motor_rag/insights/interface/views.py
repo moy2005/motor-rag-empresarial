@@ -12,7 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from motor_rag.audit.api import AuditFilter
-from motor_rag.insights.application import audit_log, usage
+from motor_rag.insights.application import audit_log, quality, usage
 from motor_rag.insights.domain.usage import PERIODS
 from motor_rag.insights.interface.forms import AuditFilterForm
 from motor_rag.shared.domain.errors import NotFoundError
@@ -102,3 +102,19 @@ def usage_page(request: HttpRequest) -> HttpResponse:
     except NotFoundError as missing:
         raise Http404 from missing
     return render(request, "insights/usage.html", {"usage": data, "periods": PERIODS})
+
+
+@login_required
+@never_cache
+@require_GET
+def quality_page(request: HttpRequest) -> HttpResponse:
+    """Calidad de las respuestas (ADR 0028). Solo cifras: ninguna pregunta ni comentario."""
+    user_id = request.user.pk
+    if not isinstance(user_id, UUID) or not usage.can_view(user_id):
+        raise Http404
+    period = usage.period_from(request.GET.get("dias", ""))
+    try:
+        data = quality.quality(user_id, period, timezone.now())
+    except NotFoundError as missing:
+        raise Http404 from missing
+    return render(request, "insights/quality.html", {"quality": data, "periods": PERIODS})

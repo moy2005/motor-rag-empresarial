@@ -23,6 +23,7 @@ from motor_rag.retrieval.infrastructure.abstention import abstention_model
 from motor_rag.retrieval.infrastructure.feedback import redeem, ticket
 from motor_rag.retrieval.infrastructure.memory import CacheVectorMemory
 from motor_rag.retrieval.infrastructure.queries import PostgresChunkIndex
+from motor_rag.retrieval.infrastructure.votes import SearchVotesDay, search_votes_by_day
 from motor_rag.shared.domain.errors import DomainError
 
 __all__ = [
@@ -39,12 +40,14 @@ __all__ = [
     "Ranked",
     "SearchResult",
     "SearchSettings",
+    "SearchVotesDay",
     "Signals",
     "Source",
     "VoteExpiredError",
     "pages_label",
     "passages_by_id",
     "search",
+    "search_votes_by_day",
     "sigmoid",
     "vote",
     "vote_ticket",

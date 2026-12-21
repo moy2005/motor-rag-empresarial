@@ -1,0 +1,77 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Calidad · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+{% with report=quality.report period=quality.report.period %}
+<h1>Calidad</h1>
+<p class="muted">Qué tan seguido {{ product_name }} encuentra la respuesta y si le sirve a quien pregunta. Solo cifras: ninguna pregunta ni comentario.</p>
+
+<nav class="cuenta-acciones" aria-label="Periodo">
+  {% for days in periods %}{% if days == quality.period %}<strong aria-current="page">Últimos {{ days }} días</strong>{% else %}<a href="?dias={{ days }}">Últimos {{ days }} días</a>{% endif %}{% endfor %}
+</nav>
+
+{% if report.is_empty %}
+<c-empty icon="thumb-up" title="Todavía no hay preguntas ni votos en estos días" level="h3"><p>Aquí aparecerán cuando alguien pregunte o diga si una respuesta le sirvió.</p></c-empty>
+{% else %}
+<section aria-labelledby="calidad-sin-titulo">
+  <h2 id="calidad-sin-titulo">¿Cuántas preguntas se quedan sin respuesta?</h2>
+  <p>{{ period.unanswered|floatformat:'0g' }} de {{ period.total|floatformat:'0g' }} ({{ period.unanswered_share|floatformat:'0' }} %) en {{ quality.period }} días. Solo se muestran los días con preguntas.</p>
+  {% if report.days %}
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr><th scope="col">Día</th><th scope="col" class="uso-num">Preguntas</th><th scope="col" class="uso-num">Con respuesta</th><th scope="col" class="uso-num">Sin respuesta clara</th><th scope="col" class="uso-num">Sin documentos</th><th scope="col" class="uso-num">Sin respuesta</th></tr></thead>
+      <tbody>{% for day in report.days %}
+        <tr><th scope="row"><time datetime="{{ day.day|date:'Y-m-d' }}">{{ day.day|date:"D j M" }}</time></th><td class="uso-num">{{ day.total }}</td><td class="uso-num">{{ day.answered|default:"—" }}</td><td class="uso-num">{{ day.unclear|default:"—" }}</td><td class="uso-num">{{ day.no_evidence|default:"—" }}</td><td class="uso-num"><strong>{{ day.unanswered_share|floatformat:'0' }} %</strong></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <p class="muted">«Sin respuesta clara»: había documentos sobre el tema, pero ninguna frase respondía. «Sin documentos»: nada que esa persona pudiera leer; puede faltar un documento o un permiso.</p>
+</section>
+
+<section aria-labelledby="calidad-votos-titulo">
+  <h2 id="calidad-votos-titulo">¿Les sirven las respuestas?</h2>
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr><th scope="col">Dónde</th><th scope="col" class="uso-num">Sí</th><th scope="col" class="uso-num">No</th><th scope="col" class="uso-num">Le sirvió</th></tr></thead>
+      <tbody>{% for row in report.votes %}
+        <tr><th scope="row">{{ row.label }}</th><td class="uso-num">{{ row.helpful|default:"—" }}</td><td class="uso-num">{{ row.unhelpful|default:"—" }}</td><td class="uso-num">{% if row.total %}<strong>{{ row.helpful_share|floatformat:'0' }} %</strong>{% else %}Sin votos{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Cada voto cuenta en el día de la respuesta.</p>
+</section>
+
+<section aria-labelledby="calidad-motivos-titulo">
+  <h2 id="calidad-motivos-titulo">¿Por qué no sirvieron?</h2>
+  {% if report.unhelpful %}
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr><th scope="col">Motivo</th><th scope="col" class="uso-num">Votos</th></tr></thead>
+      <tbody>{% for row in report.reasons %}
+        <tr><th scope="row">{{ row.label }}</th><td class="uso-num">{{ row.count|default:"—" }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>Nadie dijo que una respuesta del chat no le sirviera en estos días.</p>
+  {% endif %}
+  <p class="muted">{% if report.commented %}{{ report.commented }} voto{{ report.commented|pluralize }} trae{{ report.commented|pluralize:"n" }} comentario. {% endif %}Los comentarios solo los ve quien los escribió. La búsqueda no pregunta el motivo.</p>
+</section>
+
+{% if report.written %}
+<section aria-labelledby="calidad-escrita-titulo">
+  <h2 id="calidad-escrita-titulo">¿Cómo terminan las respuestas escritas?</h2>
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr><th scope="col">Resultado</th><th scope="col" class="uso-num">Respuestas</th></tr></thead>
+      <tbody>{% for row in report.written %}
+        <tr><th scope="row">{{ row.label }}</th><td class="uso-num">{{ row.count|floatformat:'0g' }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endwith %}
+{% endblock %}
