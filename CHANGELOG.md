@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.7.0 - 2026-12-20
+
+Fase 7: chat con evidencia.
+
 ### Agregado
 
 - Pantalla «Preguntar» (`/preguntar/`), ahora la página de inicio: responde con las frases de los documentos que mejor responden, copiadas tal cual y resaltadas en su párrafo, con su documento, página y sección (ADR 0021). Sin generar texto: unas 0.5 neuronas por pregunta. En el corpus de evaluación, la primera frase es la correcta en 81 % de las preguntas con respuesta (`docs/evaluacion/fase-7.md`).
@@ -28,6 +32,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Al volver a procesar un documento cuyo texto no cambió, o al reintentar su ingesta, se perdía en qué página estaba cada pasaje.
 - Una cifra escrita por la IA como «41 500» se tomaba por distinta de «41,500» y se descartaba la respuesta.
 - Al procesar PDF y Word, un renglón que empezaba con número («5 días hábiles antes…») se tomaba por título y cortaba la frase. Aplica a los documentos que se procesen desde ahora.
+
+### Seguridad
+
+- La IA solo recibe pasajes de una búsqueda nueva, con los permisos del momento. Una conversación guardada se vuelve a revisar al abrirla.
+- Cada quien ve solo sus conversaciones, también en la base (RLS).
+- Documentos hostiles: 20 ataques en CI con una IA simulada que siempre obedece, y comando para medirlos con la real: resistió 100 de 100, los 20 cinco veces cada uno (ADR 0026).
+- Revisión de seguridad de la fase 7 en el modelo de amenazas.
 
 ## 0.6.0 - 2026-12-17
 
