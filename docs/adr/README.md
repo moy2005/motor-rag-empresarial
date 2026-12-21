@@ -31,3 +31,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0027. Uso y consumo: todo el gasto de Cloudflare queda anotado](0027-uso-y-consumo.md)
 - [0028. Calidad: solo cifras, nunca el texto](0028-calidad-solo-cifras.md)
 - [0029. Operación: cifras de trabajos y reintento por causa](0029-operacion-cifras-y-reintento.md)
+- [0030. Reglas por departamento: retención y modelo que escribe](0030-reglas-por-departamento.md)

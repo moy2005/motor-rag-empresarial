@@ -30,6 +30,7 @@ __all__ = [
     "ensure_department",
     "ensure_role",
     "scope_for",
+    "writing_blocked",
 ]
 
 _organization = DjangoOrganization()
@@ -43,6 +44,13 @@ def scope_for(user_id: UUID) -> AccessScope:
 def department_names(department_ids: Iterable[UUID]) -> dict[UUID, str]:
     """Nombres para mostrar, incluidos los archivados."""
     return dict(Department.objects.filter(id__in=set(department_ids)).values_list("id", "name"))
+
+
+def writing_blocked() -> frozenset[UUID]:
+    """Departamentos cuyo texto no puede ir al modelo que escribe (ADR 0030), archivados
+    incluidos: sus documentos pueden seguir citados."""
+    rows = Department.objects.filter(writing_allowed=False).values_list("id", flat=True)
+    return frozenset(rows)
 
 
 def active_departments() -> list[tuple[UUID, str]]:

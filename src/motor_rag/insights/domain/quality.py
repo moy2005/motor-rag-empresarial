@@ -22,6 +22,7 @@ WRITTEN_OUTCOMES = (
     ("Descartada: no se pudo comprobar", (Status.UNVERIFIED,)),
     ("Detenida o cortada", (Status.INTERRUPTED,)),
     ("Sin cupo del día", (Status.LIMITED,)),
+    ("Bloqueada por las reglas del departamento", (Status.BLOCKED,)),
     ("El modelo no respondió", (Status.FAILED,)),
     ("Sin terminar", (Status.PENDING, Status.WRITING)),
 )

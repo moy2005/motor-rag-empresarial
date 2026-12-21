@@ -12,7 +12,7 @@ from motor_rag.identity.api import user_id_by_email
 from motor_rag.retrieval.api import Passage
 
 # No respondió por la cuota o por la IA, no por los documentos.
-UNMEASURED = frozenset({Status.LIMITED, Status.FAILED, Status.INTERRUPTED})
+UNMEASURED = frozenset({Status.LIMITED, Status.FAILED, Status.INTERRUPTED, Status.BLOCKED})
 
 
 class ChatReplier:

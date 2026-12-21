@@ -59,6 +59,8 @@ class Tools:
     embedder: Embedder
     # Los pasajes que esa persona puede leer sobre una pregunta, en esos departamentos.
     find: Callable[[UUID, str, frozenset[UUID]], tuple[Passage, ...]]
+    # Departamentos cuyo texto no va al modelo (ADR 0030). Se consulta en cada respuesta.
+    blocked: Callable[[], frozenset[UUID]] = frozenset
 
 
 def request_writing(tools: Tools, user_id: UUID, question_id: UUID, now: datetime) -> UUID:
@@ -106,8 +108,13 @@ class Writer:
             return False
         try:
             found = self._tools.find(self._user_id, self._job.question, self._job.department_ids)
+            blocked = self._tools.blocked()
+            allowed = [p for p in found if p.department_id not in blocked]
+            if found and not allowed:
+                self._save(Status.BLOCKED)
+                return False
             self._passages = tuple(
-                p for p in found if not gives_orders(p.title, *p.heading_path, p.content)
+                p for p in allowed if not gives_orders(p.title, *p.heading_path, p.content)
             )
             if not self._passages:
                 self._save(Status.NO_EVIDENCE)

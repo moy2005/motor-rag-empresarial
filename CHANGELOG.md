@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 
+- Reglas por departamento, en su página de Gestión, solo para administración (ADR 0030): cuántos días se guardan las conversaciones que citan sus documentos (30, 90, 180, 365 o sin límite) y si la IA puede escribir respuestas con su texto. Cada cambio queda en la bitácora.
+- Las conversaciones vencidas se borran solas, completas, cada 6 horas. Las que no citan documentos usan el plazo general `CHAT_RETENTION_DAYS`; sin valor, no vencen.
+- La respuesta escrita nunca manda al modelo el texto de un departamento que no lo permite. Si no queda nada que mandar, lo dice y deja las frases exactas.
 - Pantalla «Operación» en Gestión (`/gestion/operacion/`), solo para administración (ADR 0029): trabajos abiertos por etapa y cuántos están detenidos, si la cola y los workers responden, y fallas por causa. Sin títulos ni archivos.
 - Desde «Operación» se pueden reintentar a la vez todas las versiones que siguen fallidas por una causa que no está en el archivo, como la cuota agotada. Lo hace el worker y queda en la bitácora, en el grupo nuevo «Procesamiento».
 - Pantalla «Calidad» en Gestión (`/gestion/calidad/`), solo para administración (ADR 0028): cuántas preguntas se quedan sin respuesta cada día, si les sirven a las personas las frases, la respuesta escrita y la búsqueda, los motivos del «no» y cómo terminan las respuestas escritas. Solo cifras: ninguna pregunta ni comentario.

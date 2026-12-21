@@ -22,6 +22,7 @@ LABELS: dict[str, str] = {
     "identity.account_reactivated": "Reactivó una cuenta",
     "identity.platform_role_changed": "Cambió el rol de plataforma",
     "access.department_created": "Creó un departamento",
+    "access.department_rules_changed": "Cambió las reglas de un departamento",
     "library.document_uploaded": "Subió un documento",
     "library.version_uploaded": "Subió una versión nueva",
     "library.version_retried": "Reintentó procesar una versión",
@@ -67,6 +68,9 @@ DETAIL_KEYS: dict[str, str] = {
     "expires_on": "Hasta",
     "versions": "Versiones",
     "files_deleted": "Archivos borrados",
+    "retention_days": "Días que se guardan las conversaciones",
+    "previous_retention_days": "Antes se guardaban",
+    "writing_allowed": "La IA escribe con sus documentos",
 }
 
 DETAIL_VALUES: dict[str, str] = {

@@ -221,6 +221,8 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ROUTES = {"ingestion.*": {"queue": "ingestion"}}
 CELERY_BEAT_SCHEDULE = {
     "ingestion-recover": {"task": "ingestion.recover", "schedule": 5 * 60},
+    # Retención de conversaciones (ADR 0030). Borrar es idempotente: basta varias veces al día.
+    "chat-purge-expired": {"task": "chat.purge_expired", "schedule": 6 * 60 * 60},
 }
 
 # "celery" manda los trabajos al worker; "inline" los corre en el momento (solo pruebas).
@@ -229,6 +231,7 @@ AI_PROVIDER = ENV.ai_provider
 # Respuesta escrita (ADR 0023): neuronas al día entre todos y respuestas por persona.
 AI_CHAT_DAILY_NEURONS = ENV.ai_chat_daily_neurons
 AI_CHAT_DAILY_ANSWERS = ENV.ai_chat_daily_answers
+CHAT_RETENTION_DAYS = ENV.chat_retention_days
 EXTRACTOR_URL = ENV.extractor_url
 CLOUDFLARE_ACCOUNT_ID = ENV.cloudflare_account_id
 CLOUDFLARE_API_TOKEN = ENV.cloudflare_api_token

@@ -13,6 +13,7 @@ from motor_rag.access.domain.organization import (
     Actions,
     DepartmentExistsError,
     DepartmentNotFoundError,
+    DepartmentRules,
     InvalidDepartmentNameError,
     PersonNotFoundError,
     clean_name,
@@ -81,6 +82,37 @@ def rename_department(
         actor_id=actor.user_id,
         object_type=DEPARTMENT,
         object_id=str(department_id),
+        ip=ip or None,
+    )
+
+
+def set_department_rules(
+    actor: AccessScope,
+    department_id: UUID,
+    rules: DepartmentRules,
+    *,
+    ip: str,
+    organization: Organization,
+) -> None:
+    """Cuánto se guardan las conversaciones que lo citan y si su texto puede ir al modelo que
+    escribe (ADR 0030). Solo quien administra la plataforma."""
+    _require_admin(actor)
+    found = organization.find_department(department_id)
+    if found is None:
+        raise DepartmentNotFoundError
+    if found.rules == rules:
+        return
+    organization.set_rules(department_id, rules)
+    record_event(
+        Actions.DEPARTMENT_RULES_CHANGED,
+        actor_id=actor.user_id,
+        object_type=DEPARTMENT,
+        object_id=str(department_id),
+        metadata={
+            "retention_days": rules.retention_days,
+            "previous_retention_days": found.rules.retention_days,
+            "writing_allowed": rules.writing_allowed,
+        },
         ip=ip or None,
     )
 
