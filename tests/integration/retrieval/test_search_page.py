@@ -104,7 +104,7 @@ def test_department_filter_and_more_results(corpus: Corpus) -> None:
 
 
 def test_quota_notice(corpus: Corpus, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(api, "embedding_provider", lambda: Exhausted(AIQuotaExceededError()))
+    monkeypatch.setattr(api, "embedding_provider", lambda *_: Exhausted(AIQuotaExceededError()))
     page = login("lucia").get(URL, {"q": "prima vacacional"}).content.decode()
     assert "Se agotó la cuota diaria de la IA" in page
     assert "La cuota se renueva a las 18:00" in page
@@ -132,7 +132,7 @@ def test_no_clear_answer_notice_keeps_the_results(
     assert "Política de vacaciones" in page
     # Sin la IA no hay señales de significado: no avisa. Otra pregunta: la repetida usaría
     # el vector guardado en la memoria y no le haría falta la IA.
-    monkeypatch.setattr(api, "embedding_provider", lambda: Exhausted(AIQuotaExceededError()))
+    monkeypatch.setattr(api, "embedding_provider", lambda *_: Exhausted(AIQuotaExceededError()))
     page = client.get(URL, {"q": "prima vacacional anual"}).content.decode()
     assert "Se agotó la cuota" in page
     assert "respondan claramente" not in page

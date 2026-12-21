@@ -122,7 +122,7 @@ class Exhausted(FakeEmbeddings):
 def test_without_ai_the_lexical_search_still_works(
     loaded: Loaded, monkeypatch: pytest.MonkeyPatch, error: Exception, degradation: Degradation
 ) -> None:
-    monkeypatch.setattr(api, "embedding_provider", lambda: Exhausted(error))
+    monkeypatch.setattr(api, "embedding_provider", lambda *_: Exhausted(error))
     result = search(loaded.user("lucia"), "prima vacacional")
     assert result.degradation is degradation
     assert loaded.codes[result.passages[0].document_id] == "POL-RH-001"

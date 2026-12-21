@@ -7,7 +7,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from motor_rag.ai.api import embedding_provider
+from motor_rag.ai.api import Purpose, embedding_provider
 from motor_rag.ingestion.application.pipeline import Pipeline
 from motor_rag.ingestion.application.ports import Dispatcher, Extractor
 from motor_rag.ingestion.domain.chunking import default_profile
@@ -44,7 +44,7 @@ def pipeline() -> Pipeline:
         counter=token_counter(),
         profile=default_profile(),
         vectors=DjangoVectorStore(),
-        embedder=embedding_provider(),
+        embedder=embedding_provider(Purpose.INGESTION),
         worker=as_worker,
         clock=timezone.now,
     )

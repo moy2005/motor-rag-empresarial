@@ -47,12 +47,24 @@ class DjangoCallLedger:
             output_tokens=usage.output_tokens,
         )
 
+    def record(self, user_id: UUID | None, purpose: Purpose, model: str, usage: Usage) -> None:
+        AICall.objects.create(
+            user_id=user_id,
+            purpose=purpose,
+            model=model,
+            reserved=usage.neurons,
+            neurons=usage.neurons,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+        )
+
     def answers_left(self, user_id: UUID) -> int:
         if self._spent() >= self._limits.neurons:
             return 0
         return max(0, self._limits.answers_per_person - self._answers(user_id))
 
     def _spent(self) -> float:
+        # Todo lo de hoy, vectores incluidos: Cloudflare cobra todo de la misma cuota.
         today = AICall.objects.filter(created_at__gte=day_start(timezone.now()))
         total = today.aggregate(total=Sum(Coalesce(F("neurons"), F("reserved"))))["total"]
         return float(total or 0.0)

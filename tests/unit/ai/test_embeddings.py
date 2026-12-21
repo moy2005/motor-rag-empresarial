@@ -8,6 +8,7 @@ import urllib.error
 import urllib.request
 from email.message import Message
 from typing import Any
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -19,9 +20,12 @@ from motor_rag.ai.api import (
     AIResponseError,
     AIUnavailableError,
     FakeEmbeddings,
+    Purpose,
+    Usage,
     vector_for,
 )
-from motor_rag.ai.infrastructure.cloudflare import CloudflareEmbeddings, classify
+from motor_rag.ai.application.metering import MeteredEmbeddings
+from motor_rag.ai.infrastructure.cloudflare import CloudflareEmbeddings, classify, embedding_usage
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -101,6 +105,14 @@ class TestCloudflare:
         assert json.loads(request.data) == {"text": ["uno", "dos"]}
         assert request.get_header("Authorization") == "Bearer token-secreto"
 
+    def test_reads_what_it_cost(self, cf: Recorder) -> None:
+        # Así responde Cloudflare: el gasto va en `result.meta` (ADR 0027).
+        meta = {"cost_metric_name_1": "input_tokens", "cost_metric_value_1": 5, "neurons": 0.0054}
+        cf.answer = {"result": {"data": [[0.1] * 1024], "meta": meta}}
+        vectors, usage = CloudflareEmbeddings("cuenta", "token").embed_metered(["hola mundo"])
+        assert len(vectors) == 1
+        assert usage == Usage(input_tokens=5, neurons=0.0054)
+
     def test_nothing_to_send(self, cf: Recorder) -> None:
         assert CloudflareEmbeddings("cuenta", "token").embed([]) == []
         assert cf.requests == []
@@ -178,3 +190,56 @@ def test_classify(status: int, body: dict[str, Any], expected: type[Exception]) 
 
 def test_classify_survives_a_non_json_body() -> None:
     assert isinstance(classify(502, b"<html>Bad gateway</html>"), AIUnavailableError)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"result": {"data": []}},  # sin `meta`
+        {"result": {"meta": {"neurons": "mucho", "cost_metric_value_1": 3}}},
+        {"result": {"meta": None}},
+        {"result": None},
+    ],
+)
+def test_unknown_cost_counts_as_zero(body: dict[str, Any]) -> None:
+    assert embedding_usage(body) == Usage()
+
+
+class Ledger:
+    def __init__(self) -> None:
+        self.records: list[tuple[UUID | None, Purpose, str, Usage]] = []
+
+    def reserve(self, *_: object) -> UUID:
+        raise AssertionError("los vectores no apartan")
+
+    def settle(self, *_: object) -> None:
+        raise AssertionError("los vectores no apartan")
+
+    def answers_left(self, _user_id: UUID) -> int:
+        return 0
+
+    def record(self, user_id: UUID | None, purpose: Purpose, model: str, usage: Usage) -> None:
+        self.records.append((user_id, purpose, model, usage))
+
+
+class TestMetered:
+    def test_records_each_call_without_its_text(self) -> None:
+        ledger, person = Ledger(), uuid4()
+        metered = MeteredEmbeddings(FakeEmbeddings(), ledger, Purpose.SEARCH, person)
+        vectors = metered.embed(["vacaciones del tercer año"])
+        assert vectors == [vector_for("vacaciones del tercer año")]
+        assert (metered.model, metered.batch_size) == (FakeEmbeddings.model, 32)
+        assert ledger.records == [(person, Purpose.SEARCH, "palabras-1024", Usage(input_tokens=4))]
+
+    def test_nothing_asked_nothing_recorded(self) -> None:
+        ledger = Ledger()
+        assert MeteredEmbeddings(FakeEmbeddings(), ledger, Purpose.INGESTION, None).embed([]) == []
+        assert ledger.records == []
+
+    def test_a_failed_call_is_not_recorded(self, cf: Recorder) -> None:
+        ledger = Ledger()
+        cf.answer = http_error(429, {})
+        metered = MeteredEmbeddings(CloudflareEmbeddings("c", "t"), ledger, Purpose.SEARCH, None)
+        with pytest.raises(AIUnavailableError):
+            metered.embed(["uno"])
+        assert ledger.records == []

@@ -7,7 +7,7 @@ from typing import Any
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
-from motor_rag.ai.api import embedding_provider
+from motor_rag.ai.api import Purpose, embedding_provider
 from motor_rag.evaluation.application.evaluate import evaluate
 from motor_rag.evaluation.domain.corpus import CorpusError, check
 from motor_rag.evaluation.infrastructure.files import evals_dir, read_corpus
@@ -36,7 +36,7 @@ class Command(BaseCommand):
     def handle(self, *_args: Any, **options: Any) -> None:
         if not settings.EVALUATION_CORPUS_ALLOWED:
             raise CommandError("Solo en desarrollo: necesita el corpus ficticio cargado.")
-        provider = embedding_provider()
+        provider = embedding_provider(Purpose.EVALUATION)
         model = f"{provider.model.provider}/{provider.model.name}"
         if settings.AI_PROVIDER == "fake":
             self.stderr.write(

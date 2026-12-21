@@ -12,7 +12,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from motor_rag.audit.api import AuditFilter
-from motor_rag.insights.application import audit_log
+from motor_rag.insights.application import audit_log, usage
+from motor_rag.insights.domain.usage import PERIODS
 from motor_rag.insights.interface.forms import AuditFilterForm
 from motor_rag.shared.domain.errors import NotFoundError
 from motor_rag.shared.interface.request_meta import client_ip
@@ -85,3 +86,19 @@ def _with_bom(stream: Iterator[str]) -> Iterator[str]:
     """Con BOM, Excel abre el archivo en UTF-8 y respeta los acentos."""
     yield "\ufeff"
     yield from stream
+
+
+@login_required
+@never_cache
+@require_GET
+def usage_page(request: HttpRequest) -> HttpResponse:
+    """Uso y consumo de la IA (ADR 0027). Solo números: ninguna pregunta ni documento."""
+    user_id = request.user.pk
+    if not isinstance(user_id, UUID) or not usage.can_view(user_id):
+        raise Http404
+    period = usage.period_from(request.GET.get("dias", ""))
+    try:
+        data = usage.usage(user_id, period, timezone.now())
+    except NotFoundError as missing:
+        raise Http404 from missing
+    return render(request, "insights/usage.html", {"usage": data, "periods": PERIODS})

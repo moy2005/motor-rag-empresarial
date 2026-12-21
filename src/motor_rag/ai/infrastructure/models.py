@@ -4,20 +4,23 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
-from motor_rag.ai.domain.chat import Purpose
+from motor_rag.ai.domain.chat import WITHOUT_PERSON, Purpose
 from motor_rag.shared.domain.ids import uuid7
+
+_UNATTENDED = sorted(p.value for p in WITHOUT_PERSON)
 
 
 class AICall(models.Model):
-    """Una llamada al modelo de chat: quién, para qué y cuánto gastó. Sin contenido.
+    """Una llamada a un modelo de Cloudflare: quién, para qué y cuánto gastó. Sin contenido.
 
     `user_id` no es llave foránea, como en la bitácora: el gasto del día no cambia si la
-    persona se da de baja, y `ai` no depende de `identity`.
+    persona se da de baja, y `ai` no depende de `identity`. Vacío solo en la ingesta y la
+    evaluación, que no tienen a nadie detrás (ADR 0027).
     """
 
     id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     created_at = models.DateTimeField(default=timezone.now)
-    user_id = models.UUIDField()
+    user_id = models.UUIDField(null=True)
     purpose = models.CharField(max_length=20, choices=[(p.value, p.value) for p in Purpose])
     model = models.CharField(max_length=80)
     # Lo apartado al empezar cuenta como gasto hasta saber el real.
@@ -50,6 +53,10 @@ class AICall(models.Model):
                     )
                 ),
                 name="ai_call_settled_whole",
+            ),
+            models.CheckConstraint(
+                condition=Q(user_id__isnull=False) | Q(purpose__in=_UNATTENDED),
+                name="ai_call_person_unless_unattended",
             ),
         ]
 

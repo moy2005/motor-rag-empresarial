@@ -235,7 +235,7 @@ class TestVectors:
         changed = [POLICY[0], ["Anexo B", "Tarifas nuevas por ciudad."]]
         upload_version(editor, document, text_pdf(changed), "v2.pdf")
         embedder = FakeEmbeddings()
-        monkeypatch.setattr(wiring, "embedding_provider", lambda: embedder)
+        monkeypatch.setattr(wiring, "embedding_provider", lambda *_: embedder)
         pipeline().run(only_job(stage=Stage.QUEUED).id)
         sent = [text for call in embedder.calls for text in call]
         assert sent
@@ -250,7 +250,7 @@ class TestVectors:
         pipeline().run(job.id)
         vectors = {v.id for v in worker_rows(ChunkEmbedding)}
         embedder = FakeEmbeddings()
-        monkeypatch.setattr(wiring, "embedding_provider", lambda: embedder)
+        monkeypatch.setattr(wiring, "embedding_provider", lambda *_: embedder)
         with as_worker():
             IngestionJob.objects.filter(id=job.id).update(stage=Stage.QUEUED)
         assert pipeline().run(job.id) is Stage.INDEXED
@@ -267,7 +267,7 @@ class TestVectors:
             def embed(self, texts: list[str]) -> list[list[float]]:
                 raise AIQuotaExceededError(str(len(texts)))
 
-        monkeypatch.setattr(wiring, "embedding_provider", Exhausted)
+        monkeypatch.setattr(wiring, "embedding_provider", lambda *_: Exhausted())
         assert pipeline().run(only_job().id) is Stage.FAILED
         assert only_job().error_code == ErrorCode.AI_QUOTA
         assert versions_of(document) == [(1, False, "failed")]
