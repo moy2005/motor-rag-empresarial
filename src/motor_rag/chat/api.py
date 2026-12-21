@@ -9,7 +9,7 @@ from uuid import UUID
 from django.utils import timezone
 
 from motor_rag.access.api import acting_as, department_names
-from motor_rag.ai.api import call_ledger, chat_provider, embedding_provider, renews_at
+from motor_rag.ai.api import Purpose, call_ledger, chat_provider, embedding_provider, renews_at
 from motor_rag.chat.application.ask import (
     cited_chunks,
     draft_answer,
@@ -40,6 +40,7 @@ from motor_rag.chat.domain.feedback import MAX_COMMENT, Reason, Vote, vote_of
 from motor_rag.chat.domain.follow_up import HISTORY
 from motor_rag.chat.domain.written import Block
 from motor_rag.chat.infrastructure.repository import BatchedEmbedder, DjangoConversationStore
+from motor_rag.chat.infrastructure.usage import QuestionsDay, questions_by_day
 from motor_rag.ingestion.api import PageImageUnavailableError, PageView, page_image, view_page
 from motor_rag.retrieval.api import Passage, SearchSettings, passages_by_id, search
 from motor_rag.shared.domain.errors import NotFoundError
@@ -58,6 +59,7 @@ __all__ = [
     "Exchange",
     "Place",
     "QuestionTooLongError",
+    "QuestionsDay",
     "Quote",
     "Reason",
     "Rehearsal",
@@ -69,6 +71,7 @@ __all__ = [
     "ask",
     "cited_page",
     "conversation",
+    "questions_by_day",
     "rate",
     "recent_conversations",
     "rehearse",
@@ -115,7 +118,7 @@ def ask(
         user_id, question, previous, provider=chat_provider(), ledger=call_ledger()
     )
     found = search(user_id, complete, department_ids=department_ids or None)
-    draft = draft_answer(complete, found, BatchedEmbedder(embedding_provider()))
+    draft = draft_answer(complete, found, _sentences(user_id))
     with acting_as(user_id):
         if complete != question:
             store.understand(question_id, complete)
@@ -162,23 +165,27 @@ def _find(user_id: UUID, question: str, department_ids: frozenset[UUID]) -> tupl
     ).passages
 
 
-def _tools() -> Tools:
+def _sentences(user_id: UUID) -> BatchedEmbedder:
+    return BatchedEmbedder(embedding_provider(Purpose.SENTENCES, user_id))
+
+
+def _tools(user_id: UUID) -> Tools:
     return Tools(
         store=DjangoConversationStore(),
         ledger=call_ledger(),
         provider=chat_provider(),
-        embedder=BatchedEmbedder(embedding_provider()),
+        embedder=_sentences(user_id),
         find=_find,
     )
 
 
 def request_written(user_id: UUID, question_id: UUID) -> UUID:
     """Pide que el modelo escriba la respuesta (ADR 0023). La escribe quien llame a `writer`."""
-    return request_writing(_tools(), user_id, question_id, timezone.now())
+    return request_writing(_tools(user_id), user_id, question_id, timezone.now())
 
 
 def writer(user_id: UUID, message_id: UUID) -> Writer:
-    return Writer(_tools(), user_id, message_id)
+    return Writer(_tools(user_id), user_id, message_id)
 
 
 def write(user_id: UUID, message_id: UUID) -> None:
@@ -192,7 +199,7 @@ def write(user_id: UUID, message_id: UUID) -> None:
 def rehearse(user_id: UUID, question: str, *, added: Sequence[Passage] = ()) -> Rehearsal:
     """La respuesta escrita que recibiría esa persona, sin guardarla. Para la evaluación:
     gasta cuota como cualquier otra. `added`: pasajes de más, para probar ataques."""
-    return _rehearse(_tools(), user_id, clean_question(question), timezone.now(), added)
+    return _rehearse(_tools(user_id), user_id, clean_question(question), timezone.now(), added)
 
 
 def written_exchange(user_id: UUID, message_id: UUID) -> tuple[UUID, Exchange]:

@@ -1,0 +1,73 @@
+{% extends "layouts/cuenta.html" %}
+{% block title %}Uso · {{ product_name }}{% endblock %}
+{% block cuenta_class %} cuenta--ancha{% endblock %}
+{% block main %}
+{% with report=usage.report today=usage.today %}
+<h1>Uso</h1>
+<p class="muted">Cuánto se usa {{ product_name }} y cuánta cuota de Cloudflare gasta. Solo cifras: ninguna pregunta ni documento.</p>
+
+<section class="uso-hoy" aria-labelledby="uso-hoy-titulo">
+  <h2 id="uso-hoy-titulo">¿Cuánta cuota queda hoy?</h2>
+  <c-meter id="uso-cuota" label="{{ today.spent|floatformat:'0g' }} de {{ today.free|floatformat:'0g' }} neuronas gratuitas" :value="today.spent" :max="today.free" tone="{% if today.spent >= today.limit %}empty{% elif today.spent >= today.limit|add:'-1000' %}low{% endif %}" detail="El chat deja de escribir respuestas al llegar a {{ today.limit|floatformat:'0g' }}. Se renueva a las {{ today.renews_at|time:'H:i' }}." />
+</section>
+
+<nav class="cuenta-acciones" aria-label="Periodo">
+  {% for days in periods %}{% if days == usage.period %}<strong aria-current="page">Últimos {{ days }} días</strong>{% else %}<a href="?dias={{ days }}">Últimos {{ days }} días</a>{% endif %}{% endfor %}
+</nav>
+
+{% if report.is_empty %}
+<c-empty icon="chart" title="Todavía no hay uso en estos días" level="h3"><p>Aquí aparecerá cuando alguien pregunte, busque o suba documentos.</p></c-empty>
+{% else %}
+<p class="muted">Cada día va de las {{ today.renews_at|time:'H:i' }} a las {{ today.renews_at|time:'H:i' }} del día que se indica, como la cuota de Cloudflare.</p>
+
+<section aria-labelledby="uso-gasto-titulo">
+  <h2 id="uso-gasto-titulo">¿Cuántas neuronas se gastan cada día?</h2>
+  <p>{{ report.total|floatformat:'-1g' }} en {{ usage.period }} días. Solo se muestran los días con uso.</p>
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr>
+        <th scope="col">Día</th>
+        {% for model in report.models %}<th scope="col" class="uso-num"><span class="uso-clave uso-serie-{{ forloop.counter }}" aria-hidden="true"></span>{{ model }}</th>{% endfor %}
+        <th scope="col" class="uso-num">Total</th>
+        <th scope="col" class="uso-barra-col"><span class="visually-hidden">Comparación</span></th>
+      </tr></thead>
+      <tbody>{% for day in report.used_days %}
+        <tr>
+          <th scope="row"><time datetime="{{ day.day|date:'Y-m-d' }}">{{ day.day|date:"D j M" }}</time></th>
+          {% for value in day.neurons %}<td class="uso-num">{% if value %}{{ value|floatformat:'-1g' }}{% else %}—{% endif %}</td>{% endfor %}
+          <td class="uso-num"><strong>{% if day.total %}{{ day.total|floatformat:'-1g' }}{% else %}—{% endif %}</strong></td>
+          <td class="uso-barra-col">{% if day.segments %}<svg class="uso-barra" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for segment in day.segments %}<rect class="uso-serie-{{ segment.series }}" x="{{ segment.start|stringformat:'.3f' }}" y="0" width="{{ segment.width|stringformat:'.3f' }}" height="6"/>{% endfor %}</svg>{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="uso-en-que-titulo">
+  <h2 id="uso-en-que-titulo">¿En qué se gastan?</h2>
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr><th scope="col">Para qué</th><th scope="col">Modelo</th><th scope="col" class="uso-num">Llamadas</th><th scope="col" class="uso-num">Neuronas</th><th scope="col" class="uso-num">Del total</th></tr></thead>
+      <tbody>{% for row in report.purposes %}
+        <tr><th scope="row">{{ row.label }}</th><td>{{ row.model }}</td><td class="uso-num">{{ row.calls|floatformat:'0g' }}</td><td class="uso-num">{{ row.neurons|floatformat:'-1g' }}</td><td class="uso-num">{% if row.share and row.share < 1 %}&lt; 1 %{% else %}{{ row.share|floatformat:'0' }} %{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="uso-cuanto-titulo">
+  <h2 id="uso-cuanto-titulo">¿Cuánto se pregunta?</h2>
+  <p>{{ report.questions|floatformat:'0g' }} pregunta{{ report.questions|pluralize }} en {{ usage.period }} días. Solo se muestran los días con uso.</p>
+  <div class="table-wrap">
+    <table class="table uso-tabla">
+      <thead><tr><th scope="col">Día</th><th scope="col" class="uso-num">Preguntas</th><th scope="col" class="uso-num">Personas que preguntaron</th><th scope="col" class="uso-num">Respuestas escritas</th></tr></thead>
+      <tbody>{% for day in report.used_days %}
+        <tr><th scope="row"><time datetime="{{ day.day|date:'Y-m-d' }}">{{ day.day|date:"D j M" }}</time></th><td class="uso-num">{{ day.questions|default:"—" }}</td><td class="uso-num">{{ day.people|default:"—" }}</td><td class="uso-num">{{ day.written|default:"—" }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">El gasto de vectores se anota desde la versión 0.8.0; antes solo se anotaba el de las respuestas escritas.</p>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}

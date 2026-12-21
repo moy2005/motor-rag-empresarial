@@ -86,7 +86,7 @@ class TestWriting:
         # La respuesta con frases copiadas sigue ahí.
         assert exchange.answer is not None
         assert exchange.answer.quotes
-        [call] = AICall.objects.filter(user_id=carmen)
+        [call] = AICall.objects.filter(user_id=carmen, purpose="chat.answer")
         assert call.purpose == "chat.answer"
         assert call.neurons is not None
         assert 0 < call.neurons < call.reserved
@@ -197,7 +197,7 @@ class TestLimits:
         # Alcanza para pedirla, pero no para lo que podría gastar.
         settings.AI_CHAT_DAILY_NEURONS = 5
         assert status_of(written(carmen, question_id)) is Status.LIMITED
-        assert not AICall.objects.exists()
+        assert not AICall.objects.filter(purpose="chat.answer").exists()
         settings.AI_CHAT_DAILY_NEURONS = 0
         assert api.writing_quota(carmen).left == 0
 
@@ -377,7 +377,7 @@ class TestWebSocket:
         again = Recorder(person("carmen"), message_id)
         async_to_sync(run)(again)
         assert len(again.sent) == 1
-        assert AICall.objects.count() == 1
+        assert AICall.objects.filter(purpose="chat.answer").count() == 1
 
     @pytest.mark.parametrize("then", ["stop", "leave"])
     def test_stopping_keeps_what_was_written(self, corpus: Corpus, model: Any, then: str) -> None:
@@ -388,7 +388,7 @@ class TestWebSocket:
         async_to_sync(run)(consumer, then=then)
         _, exchange = api.written_exchange(carmen, message_id)
         assert status_of(exchange) is Status.INTERRUPTED
-        assert AICall.objects.get().neurons is not None
+        assert AICall.objects.get(purpose="chat.answer").neurons is not None
         if then == "stop":
             assert "La respuesta quedó a la mitad" in consumer.sent[-1]
         else:

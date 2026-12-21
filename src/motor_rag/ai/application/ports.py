@@ -17,6 +17,20 @@ class EmbeddingProvider(Protocol):
         """Un vector por texto, en el mismo orden. Lanza `AIError` si no puede."""
 
 
+class MeteredEmbeddingProvider(Protocol):
+    """Un proveedor que además dice cuánto costó cada llamada."""
+
+    @property
+    def model(self) -> EmbeddingModel: ...
+
+    @property
+    def batch_size(self) -> int: ...
+
+    def embed_metered(self, texts: list[str]) -> tuple[list[list[float]], Usage]:
+        """Los vectores y lo que cobró el proveedor. Lanza `AIError` si no puede."""
+        ...
+
+
 class ChatStream(Protocol):
     """Una respuesta que llega por pedazos. Cerrarla antes de tiempo la cancela."""
 
@@ -61,4 +75,8 @@ class CallLedger(Protocol):
 
     def answers_left(self, user_id: UUID) -> int:
         """Cuántas respuestas escritas le quedan hoy a esa persona. Cero si se acabó para todos."""
+        ...
+
+    def record(self, user_id: UUID | None, purpose: Purpose, model: str, usage: Usage) -> None:
+        """Anota una llamada que ya terminó, sin apartar nada antes: los vectores (ADR 0027)."""
         ...

@@ -81,6 +81,7 @@ Se revisaron la búsqueda, sus funciones en la base, las políticas nuevas, la m
 - **Neurona de abstención:** sus pesos son un archivo del repositorio, validado al cargarlo. Solo agrega un aviso: no cambia qué pasajes se ven.
 - **Sin hallazgos:** fugas en la evaluación real (0 en 100 preguntas), inyección en la búsqueda (parámetros y largo máximo), secretos (gitleaks).
 - **Pendiente con fase asignada:** `motor_search` y `motor_worker` necesitan crearse con superusuario; en Render se resuelve en la fase 9.
+- **Fase 8, panel de uso:** `chat_questions_by_day` también omite RLS para contar preguntas de todos. Solo responde a una persona activa que administra la plataforma, y solo devuelve cifras por día ([ADR 0027](../adr/0027-uso-y-consumo.md)). `ai_call` no guarda texto; el worker solo puede insertar en ella.
 
 ## Revisión de la fase 7
 

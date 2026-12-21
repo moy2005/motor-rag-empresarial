@@ -55,8 +55,11 @@ class CloudflareEmbeddings:
         self._token = api_token
 
     def embed(self, texts: list[str]) -> list[list[float]]:
+        return self.embed_metered(texts)[0]
+
+    def embed_metered(self, texts: list[str]) -> tuple[list[list[float]], Usage]:
         if not texts:
-            return []
+            return [], Usage()
         request = _request(self._account, self._token, self.model.name, {"text": texts})
         body = self._read(request)
         try:
@@ -64,7 +67,7 @@ class CloudflareEmbeddings:
         except (KeyError, TypeError) as error:
             raise AIResponseError("respuesta sin vectores") from error
         check_vectors(vectors, len(texts), self.model)
-        return vectors
+        return vectors, embedding_usage(body)
 
     def _read(self, request: urllib.request.Request) -> dict[str, Any]:
         try:
@@ -169,6 +172,18 @@ class CloudflareChat:
         except NETWORK_ERRORS as error:
             raise _cut(error) from None
         return CloudflareStream(response)
+
+
+def embedding_usage(body: dict[str, Any]) -> Usage:
+    """Lo que cobró Cloudflare por los vectores, en `result.meta`. Sin ese dato, cero: los
+    vectores sirven igual, y no se inventa un gasto."""
+    meta = (body.get("result") or {}).get("meta") or {}
+    try:
+        tokens = int(meta.get("cost_metric_value_1") or 0)
+        neurons = float(meta.get("neurons") or 0.0)
+    except (TypeError, ValueError, AttributeError):
+        return Usage()
+    return Usage(input_tokens=max(tokens, 0), neurons=max(neurons, 0.0))
 
 
 def classify(status: int, body: bytes) -> Exception:

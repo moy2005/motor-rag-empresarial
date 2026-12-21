@@ -233,6 +233,9 @@ class Ledger:
     def answers_left(self, user_id: UUID) -> int:
         return 0
 
+    def record(self, user_id: UUID | None, purpose: Purpose, model: str, usage: Usage) -> None:
+        raise AssertionError("entender la pregunta no pide vectores")
+
 
 def unavailable(_request: ChatRequest) -> str:
     raise AIUnavailableError

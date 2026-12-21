@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from motor_rag.access.api import DocumentAccessPolicy, acting_as, scope_for
-from motor_rag.ai.api import embedding_provider
+from motor_rag.ai.api import Purpose, embedding_provider
 from motor_rag.retrieval.application.search import MAX_LIMIT, SearchSettings
 from motor_rag.retrieval.application.search import search as _search
 from motor_rag.retrieval.domain.abstention import FEATURES as ABSTENTION_FEATURES
@@ -67,7 +67,7 @@ def search(
             limit=limit,
             department_ids=department_ids,
             index=PostgresChunkIndex(),
-            embedder=embedding_provider(),
+            embedder=embedding_provider(Purpose.SEARCH, user_id),
             settings=settings or SearchSettings(),
             memory=CacheVectorMemory(),
             abstention=abstention_model(),

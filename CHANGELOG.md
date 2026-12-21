@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Agregado
+
+- Pantalla «Uso» en Gestión (`/gestion/uso/`), solo para administración (ADR 0027): cuánta cuota de Cloudflare queda hoy, neuronas por día y por modelo, en qué se gastan, y preguntas, personas y respuestas escritas por día. Solo cifras: ninguna pregunta ni documento. Periodos de 7, 30 y 90 días.
+- Cada llamada de vectores (`bge-m3`) queda anotada con lo que cobró Cloudflare y para qué: buscar, elegir frases, procesar documentos o evaluar. Sin el texto.
+
+### Cambiado
+
+- El límite diario `AI_CHAT_DAILY_NEURONS` cuenta también los vectores, como la cuota de Cloudflare.
+
 ## 0.7.0 - 2026-12-20
 
 Fase 7: chat con evidencia.

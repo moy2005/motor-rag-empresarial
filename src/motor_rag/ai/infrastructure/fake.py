@@ -27,6 +27,11 @@ class FakeEmbeddings:
         self.calls.append(list(texts))
         return [vector_for(text) for text in texts]
 
+    def embed_metered(self, texts: list[str]) -> tuple[list[list[float]], Usage]:
+        """Cuenta las palabras como tokens y no gasta neuronas: no toca la cuota de las pruebas."""
+        tokens = sum(len(_WORD.findall(text)) for text in texts)
+        return self.embed(texts), Usage(input_tokens=tokens)
+
 
 def vector_for(text: str) -> list[float]:
     vector = [0.0] * DIMENSIONS

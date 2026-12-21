@@ -153,10 +153,16 @@ def test_the_role_cannot_log_in_and_owns_only_the_functions() -> None:
         rows = cursor.fetchall()
         cursor.execute(
             "SELECT has_schema_privilege('motor_search', 'public', 'CREATE'),"
-            " has_table_privilege('motor_search', 'chunk', 'INSERT, UPDATE, DELETE')"
+            " has_table_privilege('motor_search', 'chunk', 'INSERT, UPDATE, DELETE'),"
+            " has_table_privilege('motor_search', 'message', 'INSERT, UPDATE, DELETE')"
         )
-        assert cursor.fetchone() == (False, False)
-    assert [name for name, _, _ in rows] == ["search_codes", "search_lexical"]
+        assert cursor.fetchone() == (False, False, False)
+    # La búsqueda y el conteo de preguntas del panel de uso (ADR 0019 y 0027).
+    assert [name for name, _, _ in rows] == [
+        "chat_questions_by_day",
+        "search_codes",
+        "search_lexical",
+    ]
     for _, definer, config in rows:
         assert definer
         assert "search_path=public, pg_temp" in config
