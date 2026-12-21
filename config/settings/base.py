@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "motor_rag.shared.interface.middleware.RequestIdMiddleware",
+    "motor_rag.shared.interface.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -150,6 +151,8 @@ STORAGES = {
 # Biblioteca (ADR 0014). La ruta relativa se toma desde la raíz del proyecto.
 LIBRARY_STORAGE_DIR = BASE_DIR / ENV.library_storage_dir
 LIBRARY_MAX_UPLOAD_BYTES = ENV.library_max_upload_mb * 1024 * 1024
+LIBRARY_DAILY_UPLOAD_BYTES = ENV.library_daily_upload_mb * 1024 * 1024
+LIBRARY_DAILY_UPLOAD_FILES = ENV.library_daily_upload_files
 # Archivos grandes van a disco temporal, no a memoria. El primero corta lo que excede el límite.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 FILE_UPLOAD_HANDLERS = [

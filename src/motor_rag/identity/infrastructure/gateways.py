@@ -33,6 +33,7 @@ from motor_rag.identity.infrastructure.models import (
     UserSession,
     normalize_email,
 )
+from motor_rag.identity.infrastructure.secret_box import seal, unseal
 
 
 def to_account(user: User) -> Account:
@@ -199,12 +200,12 @@ class DjangoSecondFactors:
         TotpDevice.objects.update_or_create(
             user_id=user_id,
             confirmed_at__isnull=True,
-            defaults={"secret": secret, "last_used_step": None},
+            defaults={"secret": seal(secret), "last_used_step": None},
         )
 
     def pending_secret(self, user_id: UUID) -> str | None:
         device = TotpDevice.objects.filter(user_id=user_id, confirmed_at__isnull=True).first()
-        return device.secret if device else None
+        return unseal(device.secret) if device else None
 
     def confirm(self, user_id: UUID, step: int, code_hashes: list[str], when: datetime) -> None:
         with transaction.atomic():
@@ -215,7 +216,7 @@ class DjangoSecondFactors:
 
     def secret_and_last_step(self, user_id: UUID) -> tuple[str, int | None] | None:
         device = TotpDevice.objects.filter(user_id=user_id, confirmed_at__isnull=False).first()
-        return (device.secret, device.last_used_step) if device else None
+        return (unseal(device.secret), device.last_used_step) if device else None
 
     def accept_step(self, user_id: UUID, step: int) -> bool:
         # Actualización condicional: dos peticiones con el mismo código no pasan las dos.

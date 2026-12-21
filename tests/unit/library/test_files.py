@@ -20,7 +20,10 @@ from motor_rag.library.domain.files import (
     SuspiciousArchiveError,
     UnsupportedFileError,
     UploadLimits,
+    UploadQuotaError,
+    UploadUse,
     check_docx_expansion,
+    check_quota,
     check_size,
     expected_kind,
 )
@@ -122,3 +125,23 @@ def test_expiry_lasts_the_whole_chosen_day() -> None:
 )
 def test_safe_filename_strips_paths_and_controls(raw: str, clean: str) -> None:
     assert safe_filename(raw) == clean
+
+
+class TestQuota:
+    """Límite de subida por persona en 24 horas (fase 9)."""
+
+    limits = UploadLimits(max_bytes=MEGABYTE, daily_bytes=10 * MEGABYTE, daily_files=3)
+
+    def test_within_the_limits(self) -> None:
+        check_quota(self.limits, UploadUse(files=2, size_bytes=9 * MEGABYTE), MEGABYTE)
+
+    def test_one_file_too_many(self) -> None:
+        with pytest.raises(UploadQuotaError, match="3 archivos"):
+            check_quota(self.limits, UploadUse(files=3), 1)
+
+    def test_too_many_megabytes(self) -> None:
+        with pytest.raises(UploadQuotaError, match="te quedan 1 MB"):
+            check_quota(self.limits, UploadUse(files=1, size_bytes=9 * MEGABYTE), 2 * MEGABYTE)
+
+    def test_without_limits(self) -> None:
+        check_quota(UploadLimits(max_bytes=1), UploadUse(files=10**6, size_bytes=10**12), 10)

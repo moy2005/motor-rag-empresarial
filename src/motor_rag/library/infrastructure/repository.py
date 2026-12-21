@@ -8,8 +8,10 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from motor_rag.access.api import DocumentFacts, ListFilter, ReadFilter, Visibility
+from motor_rag.audit.api import sum_events
 from motor_rag.library.application.ports import NewDocument
 from motor_rag.library.domain.documents import (
+    Actions,
     DocumentDetail,
     DocumentRow,
     DocumentSearch,
@@ -19,7 +21,7 @@ from motor_rag.library.domain.documents import (
     VersionRow,
     VersionStatus,
 )
-from motor_rag.library.domain.files import FileFacts, FileKind
+from motor_rag.library.domain.files import FileFacts, FileKind, UploadUse
 from motor_rag.library.infrastructure.models import (
     Document,
     DocumentGrant,
@@ -112,6 +114,16 @@ def is_readable(read: ReadFilter, version_id: UUID) -> bool:
 
 class DjangoLibrary:
     """Siempre se usa dentro de `acting_as`: la base aplica RLS a cada consulta."""
+
+    def uploads_since(self, user_id: UUID, since: datetime) -> UploadUse:
+        """De la bitácora: cuenta aunque la persona ya no pueda ver esos documentos."""
+        files, size = sum_events(
+            (Actions.DOCUMENT_UPLOADED, Actions.VERSION_UPLOADED),
+            actor_id=user_id,
+            since=since,
+            key="size_bytes",
+        )
+        return UploadUse(files=files, size_bytes=size)
 
     def blob_key(self, sha256: str) -> str | None:
         key: str | None = (

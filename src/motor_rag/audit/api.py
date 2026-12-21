@@ -16,6 +16,7 @@ from motor_rag.audit.infrastructure.store import (
     iter_entries,
     list_entries,
     save_entry,
+    sum_entries,
 )
 
 __all__ = [
@@ -27,6 +28,7 @@ __all__ = [
     "export_events",
     "list_events",
     "record_event",
+    "sum_events",
 ]
 
 
@@ -61,6 +63,14 @@ def count_events(
 ) -> int:
     """Cuenta eventos recientes. Sirve, por ejemplo, para limitar intentos fallidos."""
     return count_entries(action, since=since, object_type=object_type, object_id=object_id, ip=ip)
+
+
+def sum_events(
+    actions: tuple[str, ...], *, actor_id: UUID, since: datetime, key: str
+) -> tuple[int, int]:
+    """Cuántos eventos hizo una persona desde `since` y la suma del número `key` de su
+    detalle. Sirve, por ejemplo, para el límite de subida por persona."""
+    return sum_entries(actions, actor_id=actor_id, since=since, key=key)
 
 
 def list_events(

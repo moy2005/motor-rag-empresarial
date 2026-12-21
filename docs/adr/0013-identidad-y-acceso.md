@@ -23,6 +23,6 @@ La fase 3 necesita inicio de sesión, invitaciones, recuperación de contraseña
 
 ## Consecuencias
 
-- El secreto TOTP se guarda en claro, como en la mayoría de las implementaciones. Cifrarlo en reposo queda para la fase 9.
+- El secreto TOTP se guardaba en claro, como en la mayoría de las implementaciones. Desde la fase 9 se guarda cifrado ([ADR 0033](0033-seguridad-pendiente-fase-9.md)).
 - El código QR se genera en el servidor con `segno` (Python puro, licencia BSD, sin otras dependencias). La página también muestra la clave para escribirla a mano.
 - `auth.W004` se silencia: la unicidad del correo la garantiza el índice sobre `lower(email)`.

@@ -1,7 +1,10 @@
 from collections.abc import Iterator
 from datetime import datetime
+from uuid import UUID
 
-from django.db.models import Q, QuerySet
+from django.db.models import BigIntegerField, Count, Q, QuerySet, Sum
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Cast
 
 from motor_rag.audit.domain.events import AuditEntry, AuditFilter, AuditRecord
 from motor_rag.audit.infrastructure.models import AuditEvent
@@ -28,6 +31,16 @@ def count_entries(
     if ip:
         events = events.filter(ip=ip)
     return events.count()
+
+
+def sum_entries(
+    actions: tuple[str, ...], *, actor_id: UUID, since: datetime, key: str
+) -> tuple[int, int]:
+    """Cuántos eventos y la suma de un número de su detalle."""
+    events = AuditEvent.objects.filter(action__in=actions, actor_id=actor_id, created_at__gte=since)
+    amount = Cast(KeyTextTransform(key, "metadata"), BigIntegerField())
+    totals = events.aggregate(count=Count("id"), amount=Sum(amount))
+    return totals["count"], totals["amount"] or 0
 
 
 def _filtered(criteria: AuditFilter) -> "QuerySet[AuditEvent]":

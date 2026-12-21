@@ -91,6 +91,13 @@ class TestEnableSecondFactor:
         log_in(client)
         assert self.secret(client) == self.secret(client)
 
+    def test_the_database_never_has_it_in_clear(self, client: Client, person: User) -> None:
+        log_in(client)
+        secret = self.secret(client)
+        stored = TotpDevice.objects.get(user=person).secret
+        assert stored.startswith("f1:")
+        assert secret not in stored
+
 
 class TestManageSecondFactor:
     def test_disable_needs_the_password(

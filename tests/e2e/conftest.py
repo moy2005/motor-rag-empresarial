@@ -103,6 +103,9 @@ class Visit:
     site: str
     outside: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
+    # axe agrega estilos en línea mientras revisa; la CSP los bloquea, como debe. Mientras
+    # revisa, esos avisos son de axe y no de Docta.
+    auditing: bool = False
 
     def __post_init__(self) -> None:
         own = (f"{self.site}/", f"{self.site.replace('http', 'ws', 1)}/", "data:", "blob:")
@@ -114,10 +117,13 @@ class Visit:
         self.page.on("request", lambda request: asked(request.url))
         self.page.on("websocket", lambda ws: asked(ws.url))
         self.page.on("pageerror", lambda error: self.problems.append(str(error)))
-        self.page.on(
-            "console",
-            lambda message: self.problems.append(message.text) if message.type == "error" else None,
-        )
+
+        def logged(message: Any) -> None:
+            from_axe = self.auditing and message.text.startswith("Applying inline style violates")
+            if message.type == "error" and not from_axe:
+                self.problems.append(message.text)
+
+        self.page.on("console", logged)
 
     def go(self, path: str) -> None:
         self.page.goto(f"{self.site}{path}")
@@ -136,12 +142,17 @@ class Visit:
         self.page.locator("article.exchange").wait_for()
 
     def check_accessibility(self) -> None:
-        self.page.evaluate(AXE.read_text(encoding="utf-8"))
-        found = self.page.evaluate(
-            "rules => axe.run(document, {runOnly: rules}).then(r => r.violations.map("
-            "v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`))",
-            RULES,
-        )
+        self.auditing = True
+        try:
+            self.page.evaluate(AXE.read_text(encoding="utf-8"))
+            found = self.page.evaluate(
+                "rules => axe.run(document, {runOnly: rules}).then(r => r.violations.map("
+                "v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`))",
+                RULES,
+            )
+            self.page.wait_for_timeout(200)  # los avisos de la consola llegan después
+        finally:
+            self.auditing = False
         assert found == []
 
     def check_fits(self) -> None:
