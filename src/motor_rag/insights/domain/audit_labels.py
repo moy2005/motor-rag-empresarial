@@ -120,7 +120,10 @@ GROUPS: tuple[tuple[str, str], ...] = (
 )
 
 # Una celda que empieza así se ejecuta como fórmula al abrir el CSV en una hoja de cálculo.
-_FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
+# También sus versiones de ancho completo (U+FF1D, FF0B, FF0D y FF20), que algunas hojas
+# convierten, y el salto de línea. Se revisa después de los espacios: hay hojas que los quitan
+# antes de evaluar.
+_FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r", "\n", "\uff1d", "\uff0b", "\uff0d", "\uff20")
 
 
 def label_for(action: str) -> str:
@@ -142,4 +145,5 @@ def object_type_label(object_type: str) -> str:
 
 def safe_cell(value: object) -> str:
     text = "" if value is None else str(value)
-    return f"'{text}" if text.startswith(_FORMULA_STARTS) else text
+    risky = text.startswith(_FORMULA_STARTS) or text.lstrip(" ").startswith(_FORMULA_STARTS)
+    return f"'{text}" if risky else text

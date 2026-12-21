@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.8.0 - 2026-12-21
+
+Fase 8: administración y auditoría.
+
 ### Agregado
 
 - En «Operación», la administración puede cambiar el modelo con que busca la plataforma sin detener la búsqueda (ADR 0032). Primero lo prepara: el worker le saca vectores a todos los fragmentos vigentes mientras se sigue buscando con el de hoy. Al llegar a 100 %, se cambia con un botón. Se puede elegir Qwen3-Embedding-0.6B además de bge-m3.
@@ -20,6 +24,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ### Cambiado
 
 - El límite diario `AI_CHAT_DAILY_NEURONS` cuenta también los vectores, como la cuota de Cloudflare.
+
+### Seguridad
+
+- El CSV de la bitácora también neutraliza una celda que empieza con salto de línea, con espacios antes de una fórmula o con los signos de ancho completo (＝＋－＠).
 
 ## 0.7.0 - 2026-12-20
 
