@@ -13,19 +13,22 @@ from motor_rag.ai.domain.chat import ChatModel, ChatRequest, FinishReason, Usage
 from motor_rag.ai.domain.embeddings import DIMENSIONS, EmbeddingModel
 
 FAKE = EmbeddingModel("fake", "palabras-1024")
+# Otro modelo simulado, con otros vectores: para probar el cambio de modelo (ADR 0032).
+FAKE_ALT = EmbeddingModel("fake", "palabras-1024-b")
 _WORD = re.compile(r"\w+", re.UNICODE)
 
 
 class FakeEmbeddings:
-    model = FAKE
     batch_size = 32
 
-    def __init__(self) -> None:
+    def __init__(self, model: EmbeddingModel = FAKE) -> None:
+        self.model = model
         self.calls: list[list[str]] = []
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         self.calls.append(list(texts))
-        return [vector_for(text) for text in texts]
+        salt = "" if self.model == FAKE else f"{self.model.name}:"
+        return [vector_for(salt + text) for text in texts]
 
     def embed_metered(self, texts: list[str]) -> tuple[list[list[float]], Usage]:
         """Cuenta las palabras como tokens y no gasta neuronas: no toca la cuota de las pruebas."""

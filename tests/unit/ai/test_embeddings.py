@@ -15,6 +15,9 @@ import pytest
 from motor_rag.ai.api import (
     BGE_M3,
     DIMENSIONS,
+    FAKE,
+    FAKE_ALT,
+    QWEN3_EMBEDDING,
     AINotConfiguredError,
     AIQuotaExceededError,
     AIResponseError,
@@ -22,10 +25,12 @@ from motor_rag.ai.api import (
     FakeEmbeddings,
     Purpose,
     Usage,
+    embedding_provider,
     vector_for,
 )
 from motor_rag.ai.application.metering import MeteredEmbeddings
 from motor_rag.ai.infrastructure.cloudflare import CloudflareEmbeddings, classify, embedding_usage
+from motor_rag.ai.infrastructure.wiring import EMBEDDING_CHOICES
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -228,7 +233,7 @@ class TestMetered:
         metered = MeteredEmbeddings(FakeEmbeddings(), ledger, Purpose.SEARCH, person)
         vectors = metered.embed(["vacaciones del tercer año"])
         assert vectors == [vector_for("vacaciones del tercer año")]
-        assert (metered.model, metered.batch_size) == (FakeEmbeddings.model, 32)
+        assert (metered.model, metered.batch_size) == (FakeEmbeddings().model, 32)
         assert ledger.records == [(person, Purpose.SEARCH, "palabras-1024", Usage(input_tokens=4))]
 
     def test_nothing_asked_nothing_recorded(self) -> None:
@@ -243,3 +248,24 @@ class TestMetered:
         with pytest.raises(AIUnavailableError):
             metered.embed(["uno"])
         assert ledger.records == []
+
+
+class TestChoices:
+    """Los modelos de vectores que se pueden elegir (ADR 0032)."""
+
+    def test_all_fit_the_column(self) -> None:
+        for choices in EMBEDDING_CHOICES.values():
+            assert all(m.dimensions == DIMENSIONS for m in choices)
+        assert EMBEDDING_CHOICES["cloudflare"] == (BGE_M3, QWEN3_EMBEDDING)
+
+    def test_an_unknown_model_is_refused(self, settings: Any) -> None:
+        settings.AI_PROVIDER = "fake"
+        with pytest.raises(ValueError, match="desconocido"):
+            embedding_provider(Purpose.SEARCH, model=BGE_M3)
+        assert embedding_provider(Purpose.SEARCH, model=FAKE_ALT).model == FAKE_ALT
+        assert embedding_provider(Purpose.SEARCH).model == FAKE
+
+    def test_each_fake_model_gives_other_vectors(self) -> None:
+        assert FakeEmbeddings(FAKE).embed(["caja chica"]) != FakeEmbeddings(FAKE_ALT).embed(
+            ["caja chica"]
+        )

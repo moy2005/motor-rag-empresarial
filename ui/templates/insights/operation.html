@@ -61,4 +61,31 @@
   {% endif %}
 </section>
 {% endwith %}
+
+{% with model=search_model %}
+<section aria-labelledby="operacion-modelo-titulo">
+  <h2 id="operacion-modelo-titulo">¿Con qué modelo busca?</h2>
+  <p>La búsqueda por significado usa <strong>{{ model.active }}</strong>.</p>
+  {% if model.candidate %}
+  {% with cov=model.coverage %}
+  {% if cov.complete %}
+  <c-notice tone="ok" title="{{ model.candidate }} está listo"><p>Ya tiene vectores de los {{ cov.total }} fragmento{{ cov.total|pluralize }} vigente{{ cov.total|pluralize }}. Al cambiar, la búsqueda no se detiene. La neurona de «no encontré algo que responda» queda apagada hasta reentrenarla con votos de este modelo, en «Calidad».</p></c-notice>
+  <form method="post" action="{% url 'insights:operation_model_switch' %}">{% csrf_token %}<c-button type="submit">Buscar con {{ model.candidate }}</c-button></form>
+  {% else %}
+  <p>Preparando <strong>{{ model.candidate }}</strong>: {{ cov.done }} de {{ cov.total }} fragmentos ({{ cov.percent }} %).</p>
+  <progress class="uso-avance" max="{{ cov.total }}" value="{{ cov.done }}" aria-label="Avance de {{ model.candidate }}">{{ cov.percent }} %</progress>
+  <p class="muted">El worker avanza cada 10 minutos, sin pasar del límite diario de neuronas. Mientras tanto, la búsqueda sigue con {{ model.active }}.</p>
+  {% endif %}
+  {% endwith %}
+  <form method="post" action="{% url 'insights:operation_model' %}">{% csrf_token %}<input type="hidden" name="accion" value="dejar"><c-button type="submit" variant="quiet">Dejar de preparar</c-button></form>
+  {% elif model.options %}
+  <p class="muted">Para cambiarlo sin detener la búsqueda, primero se prepara el otro: el worker saca los vectores de todos los fragmentos vigentes mientras se sigue buscando con el de hoy. Gasta neuronas, como volver a subir todos los documentos.</p>
+  <form method="post" action="{% url 'insights:operation_model' %}" class="gestion-inline">
+    {% csrf_token %}
+    <c-select label="Modelo" name="modelo" id="modelo-candidato" :options="model.options" />
+    <c-button type="submit">Preparar</c-button>
+  </form>
+  {% endif %}
+</section>
+{% endwith %}
 {% endblock %}

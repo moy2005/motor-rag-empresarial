@@ -221,6 +221,8 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ROUTES = {"ingestion.*": {"queue": "ingestion"}}
 CELERY_BEAT_SCHEDULE = {
     "ingestion-recover": {"task": "ingestion.recover", "schedule": 5 * 60},
+    # Cambio de modelo de vectores (ADR 0032): sin nada que rellenar, es una consulta.
+    "ingestion-refill-vectors": {"task": "ingestion.refill_vectors", "schedule": 10 * 60},
     # Retención de conversaciones (ADR 0030). Borrar es idempotente: basta varias veces al día.
     "chat-purge-expired": {"task": "chat.purge_expired", "schedule": 6 * 60 * 60},
 }

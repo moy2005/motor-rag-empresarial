@@ -96,9 +96,9 @@ def failed(
 ) -> Document:
     """Un documento cuya única versión falló porque se agotó la cuota de IA."""
     send(editor, legal, text_pdf(POLICY), title="Viajes")
-    monkeypatch.setattr(wiring, "embedding_provider", lambda *_: Exhausted())
+    monkeypatch.setattr(wiring, "embedding_provider", lambda *_, **__: Exhausted())
     assert pipeline().run(latest_job().id) is Stage.FAILED
-    monkeypatch.setattr(wiring, "embedding_provider", lambda *_: FakeEmbeddings())
+    monkeypatch.setattr(wiring, "embedding_provider", lambda *_, **__: FakeEmbeddings())
     [document] = all_documents()
     return document
 

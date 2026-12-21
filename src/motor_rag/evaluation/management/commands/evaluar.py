@@ -13,6 +13,7 @@ from motor_rag.evaluation.domain.corpus import CorpusError, check
 from motor_rag.evaluation.infrastructure.files import evals_dir, read_corpus
 from motor_rag.evaluation.infrastructure.report import to_json, to_text
 from motor_rag.evaluation.infrastructure.searcher import RetrievalSearcher
+from motor_rag.ingestion.api import active_embedding_model
 from motor_rag.shared.domain.errors import DomainError
 
 
@@ -36,7 +37,8 @@ class Command(BaseCommand):
     def handle(self, *_args: Any, **options: Any) -> None:
         if not settings.EVALUATION_CORPUS_ALLOWED:
             raise CommandError("Solo en desarrollo: necesita el corpus ficticio cargado.")
-        provider = embedding_provider(Purpose.EVALUATION)
+        # El mismo con que busca hoy la plataforma (ADR 0032).
+        provider = embedding_provider(Purpose.EVALUATION, model=active_embedding_model())
         model = f"{provider.model.provider}/{provider.model.name}"
         if settings.AI_PROVIDER == "fake":
             self.stderr.write(

@@ -18,6 +18,8 @@ from motor_rag.ai.domain.embeddings import (
 
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 BGE_M3 = EmbeddingModel("cloudflare", "@cf/baai/bge-m3")
+# Multilingüe, 1024 dimensiones como bge-m3: se puede cambiar sin tocar las tablas (ADR 0032).
+QWEN3_EMBEDDING = EmbeddingModel("cloudflare", "@cf/qwen/qwen3-embedding-0.6b")
 GPT_OSS_20B = ChatModel("cloudflare", "@cf/openai/gpt-oss-20b", 18_182, 27_273)
 # Código de Cloudflare cuando se acaban las 10,000 neuronas gratuitas del día.
 DAILY_QUOTA_CODE = 4006
@@ -47,12 +49,12 @@ def _request(
 
 
 class CloudflareEmbeddings:
-    model = BGE_M3
     batch_size = 32
 
-    def __init__(self, account_id: str, api_token: str) -> None:
+    def __init__(self, account_id: str, api_token: str, model: EmbeddingModel = BGE_M3) -> None:
         self._account = account_id
         self._token = api_token
+        self.model = model
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         return self.embed_metered(texts)[0]

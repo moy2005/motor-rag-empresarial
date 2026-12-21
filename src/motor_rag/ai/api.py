@@ -30,13 +30,21 @@ from motor_rag.ai.domain.embeddings import (
     AIUnavailableError,
     EmbeddingModel,
 )
-from motor_rag.ai.infrastructure.cloudflare import BGE_M3, GPT_OSS_20B
-from motor_rag.ai.infrastructure.fake import FAKE, FAKE_CHAT, FakeChat, FakeEmbeddings, vector_for
+from motor_rag.ai.infrastructure.cloudflare import BGE_M3, GPT_OSS_20B, QWEN3_EMBEDDING
+from motor_rag.ai.infrastructure.fake import (
+    FAKE,
+    FAKE_ALT,
+    FAKE_CHAT,
+    FakeChat,
+    FakeEmbeddings,
+    vector_for,
+)
 from motor_rag.ai.infrastructure.spending import daily_spending
 from motor_rag.ai.infrastructure.wiring import (
     call_ledger,
     chat_provider,
     daily_limits,
+    embedding_choices,
     embedding_provider,
 )
 
@@ -44,9 +52,11 @@ __all__ = [
     "BGE_M3",
     "DIMENSIONS",
     "FAKE",
+    "FAKE_ALT",
     "FAKE_CHAT",
     "FREE_NEURONS",
     "GPT_OSS_20B",
+    "QWEN3_EMBEDDING",
     "AIError",
     "AINotConfiguredError",
     "AIQuotaExceededError",
@@ -73,6 +83,7 @@ __all__ = [
     "daily_limits",
     "daily_spending",
     "day_start",
+    "embedding_choices",
     "embedding_provider",
     "renews_at",
     "vector_for",

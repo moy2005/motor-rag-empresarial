@@ -12,4 +12,10 @@ urlpatterns = [
     path("gestion/calidad/neurona/", views.quality_retrain, name="quality_retrain"),
     path("gestion/operacion/", views.operation_page, name="operation"),
     path("gestion/operacion/reintentar/", views.operation_retry, name="operation_retry"),
+    path("gestion/operacion/modelo/", views.operation_model_prepare, name="operation_model"),
+    path(
+        "gestion/operacion/modelo/cambiar/",
+        views.operation_model_switch,
+        name="operation_model_switch",
+    ),
 ]

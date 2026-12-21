@@ -10,8 +10,14 @@ from django.utils import timezone
 from motor_rag.ai.api import Purpose, embedding_provider
 from motor_rag.ingestion.application.pipeline import Pipeline, retry_failed
 from motor_rag.ingestion.application.ports import Dispatcher, Extractor
+from motor_rag.ingestion.application.refill import fill_missing
 from motor_rag.ingestion.domain.chunking import default_profile
 from motor_rag.ingestion.domain.jobs import ErrorCode
+from motor_rag.ingestion.infrastructure.embedding_models import (
+    active_embedding_model,
+    candidate_embedding_model,
+    refill_lock,
+)
 from motor_rag.ingestion.infrastructure.extractors import LocalExtractor
 from motor_rag.ingestion.infrastructure.remote_extractor import RemoteExtractor
 from motor_rag.ingestion.infrastructure.repository import (
@@ -26,6 +32,7 @@ from motor_rag.ingestion.infrastructure.worker_role import as_worker
 
 RUN_TASK = "ingestion.run"
 RETRY_TASK = "ingestion.retry_failed"
+REFILL_TASK = "ingestion.refill_vectors"
 jobs = DjangoJobStore()
 
 
@@ -46,7 +53,7 @@ def pipeline() -> Pipeline:
         counter=token_counter(),
         profile=default_profile(),
         vectors=DjangoVectorStore(),
-        embedder=embedding_provider(Purpose.INGESTION),
+        embedder=embedding_provider(Purpose.INGESTION, model=active_embedding_model()),
         worker=as_worker,
         clock=timezone.now,
     )
@@ -103,3 +110,24 @@ def retry_now(code: ErrorCode, requested_by: UUID) -> list[UUID]:
         dispatcher=dispatcher(),
         worker=as_worker,
     )
+
+
+def request_refill() -> None:
+    """Rellenar en el worker cuando la transacción se confirma; en pruebas, en el momento."""
+    if settings.INGESTION_DISPATCHER == "celery":
+        transaction.on_commit(lambda: current_app.send_task(REFILL_TASK))
+        return
+    refill_now()
+
+
+def refill_now() -> int:
+    """Primero el activo (por si algo se publicó durante el cambio), luego el candidato."""
+    filled = 0
+    with refill_lock() as taken:
+        if not taken:
+            return 0
+        for model in (active_embedding_model(), candidate_embedding_model()):
+            if model is not None:
+                embedder = embedding_provider(Purpose.INGESTION, model=model)
+                filled += fill_missing(DjangoVectorStore(), embedder, as_worker)
+    return filled

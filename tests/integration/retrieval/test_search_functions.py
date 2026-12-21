@@ -163,6 +163,7 @@ def test_the_role_cannot_log_in_and_owns_only_the_functions() -> None:
         "chat_answers_by_day",
         "chat_questions_by_day",
         "chat_votes_by_day",
+        "ingestion_embedding_coverage",
         "ingestion_failures",
         "ingestion_open_jobs",
         "search_codes",

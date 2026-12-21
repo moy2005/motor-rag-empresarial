@@ -212,14 +212,30 @@ class TestVectors:
                 content_hash=chunk.content_hash,
             )
 
-    def test_only_one_model_can_be_active(self) -> None:
+    def test_only_one_model_can_be_active_per_provider(self) -> None:
         with pytest.raises(IntegrityError), transaction.atomic():
             EmbeddingModel.objects.create(
-                provider="otro", name="modelo", dimensions=1024, is_active=True
+                provider="cloudflare", name="modelo", dimensions=1024, is_active=True
+            )
+        # Otro proveedor tiene el suyo (ADR 0032).
+        EmbeddingModel.objects.create(
+            provider="otro", name="modelo", dimensions=1024, is_active=True
+        )
+
+    def test_one_candidate_per_provider_and_never_the_active_one(self) -> None:
+        EmbeddingModel.objects.create(provider="otro", name="a", dimensions=1024, is_candidate=True)
+        with pytest.raises(IntegrityError), transaction.atomic():
+            EmbeddingModel.objects.create(
+                provider="otro", name="b", dimensions=1024, is_candidate=True
+            )
+        with pytest.raises(IntegrityError), transaction.atomic():
+            EmbeddingModel.objects.create(
+                provider="otro", name="c", dimensions=1024, is_active=True, is_candidate=True
             )
 
     def test_bge_m3_is_registered_as_the_active_model(self) -> None:
         [active] = worker_rows(EmbeddingModel, is_active=True)
+        assert worker_rows(EmbeddingModel, name="@cf/qwen/qwen3-embedding-0.6b", is_active=False)
         assert (active.provider, active.name, active.dimensions) == (
             "cloudflare",
             "@cf/baai/bge-m3",
@@ -235,7 +251,7 @@ class TestVectors:
         changed = [POLICY[0], ["Anexo B", "Tarifas nuevas por ciudad."]]
         upload_version(editor, document, text_pdf(changed), "v2.pdf")
         embedder = FakeEmbeddings()
-        monkeypatch.setattr(wiring, "embedding_provider", lambda *_: embedder)
+        monkeypatch.setattr(wiring, "embedding_provider", lambda *_, **__: embedder)
         pipeline().run(only_job(stage=Stage.QUEUED).id)
         sent = [text for call in embedder.calls for text in call]
         assert sent
@@ -250,7 +266,7 @@ class TestVectors:
         pipeline().run(job.id)
         vectors = {v.id for v in worker_rows(ChunkEmbedding)}
         embedder = FakeEmbeddings()
-        monkeypatch.setattr(wiring, "embedding_provider", lambda *_: embedder)
+        monkeypatch.setattr(wiring, "embedding_provider", lambda *_, **__: embedder)
         with as_worker():
             IngestionJob.objects.filter(id=job.id).update(stage=Stage.QUEUED)
         assert pipeline().run(job.id) is Stage.INDEXED
@@ -267,7 +283,7 @@ class TestVectors:
             def embed(self, texts: list[str]) -> list[list[float]]:
                 raise AIQuotaExceededError(str(len(texts)))
 
-        monkeypatch.setattr(wiring, "embedding_provider", lambda *_: Exhausted())
+        monkeypatch.setattr(wiring, "embedding_provider", lambda *_, **__: Exhausted())
         assert pipeline().run(only_job().id) is Stage.FAILED
         assert only_job().error_code == ErrorCode.AI_QUOTA
         assert versions_of(document) == [(1, False, "failed")]

@@ -279,6 +279,19 @@ class DjangoVectorStore:
         )
         return [PendingChunk(*row) for row in rows]
 
+    def missing_in_force(self, model: AIModel, limit: int) -> list[PendingChunk]:
+        """De cualquier versión vigente, sin importar el perfil: la búsqueda tampoco lo mira."""
+        done = ChunkEmbedding.objects.filter(
+            chunk_id=OuterRef("pk"), embedding_model=_model_row(model)
+        )
+        rows = (
+            Chunk.objects.filter(version__is_active=True)
+            .exclude(Exists(done))
+            .order_by("id")
+            .values_list("id", "content", "content_hash")[:limit]
+        )
+        return [PendingChunk(*row) for row in rows]
+
     def known(self, hashes: set[str], model: AIModel) -> dict[str, list[float]]:
         rows = ChunkEmbedding.objects.filter(
             embedding_model=_model_row(model), chunk__content_hash__in=hashes

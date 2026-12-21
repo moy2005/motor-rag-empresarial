@@ -83,9 +83,9 @@ class Exhausted(FakeEmbeddings):
 def upload_failing(editor: Client, legal: Department, monkeypatch: pytest.MonkeyPatch) -> None:
     """Sube un documento y su versión falla porque se agotó la cuota de IA."""
     send(editor, legal, text_pdf(POLICY), title=TITLE)
-    monkeypatch.setattr(wiring, "embedding_provider", lambda *_: Exhausted())
+    monkeypatch.setattr(wiring, "embedding_provider", lambda *_, **__: Exhausted())
     assert pipeline().run(latest_job().id) is Stage.FAILED
-    monkeypatch.setattr(wiring, "embedding_provider", lambda *_: FakeEmbeddings())
+    monkeypatch.setattr(wiring, "embedding_provider", lambda *_, **__: FakeEmbeddings())
 
 
 @pytest.fixture
