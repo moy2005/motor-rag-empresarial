@@ -15,7 +15,7 @@ from motor_rag.library.domain.documents import (
     GrantRow,
     VersionRow,
 )
-from motor_rag.library.domain.files import FileFacts, UploadLimits
+from motor_rag.library.domain.files import FileFacts, UploadLimits, UploadUse
 
 # Clave de almacenamiento para un contenido, a partir de su hash.
 type KeyBuilder = Callable[[str], str]
@@ -137,3 +137,7 @@ class Library(Protocol):
     def purge(self, document_id: UUID) -> list[str]:
         """Borra el documento y lo que depende de él. Devuelve las claves de los archivos
         que ya nadie usa, para borrarlos del almacén cuando la transacción termine."""
+
+    def uploads_since(self, user_id: UUID, since: datetime) -> UploadUse:
+        """Lo que esa persona subió desde `since`, aunque ya no pueda ver los documentos."""
+        ...

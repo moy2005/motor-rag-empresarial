@@ -25,9 +25,11 @@ class SizeLimitUploadHandler(FileUploadHandler):
         boundary: str,  # noqa: ARG002
         encoding: str | None = None,  # noqa: ARG002
     ) -> None:
-        # El límite es por archivo; sin JavaScript pueden llegar varios en una petición.
+        # El límite es por archivo; sin JavaScript pueden llegar varios en una petición. Nunca
+        # más de lo que una persona puede subir en 24 horas (fase 9).
         self.limit: int = settings.LIBRARY_MAX_UPLOAD_BYTES
-        total = self.limit * MAX_FILES_PER_UPLOAD + FORM_OVERHEAD
+        files = min(self.limit * MAX_FILES_PER_UPLOAD, settings.LIBRARY_DAILY_UPLOAD_BYTES)
+        total = files + FORM_OVERHEAD
         self.declared_too_large = content_length > total
 
     def _stop(self) -> None:

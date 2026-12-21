@@ -28,7 +28,7 @@ from motor_rag.library.domain.documents import (
     expiry_end_of_day,
     safe_filename,
 )
-from motor_rag.library.domain.files import FileKind, UploadLimits
+from motor_rag.library.domain.files import QUOTA_WINDOW, FileKind, UploadLimits, check_quota
 from motor_rag.shared.domain.errors import DomainError, NotFoundError
 
 type AfterCommit = Callable[[Callable[[], None]], None]
@@ -154,6 +154,7 @@ def upload_version(
         raise NotFoundError
     filename = safe_filename(incoming.filename)
     facts = inspector.inspect(incoming, limits)
+    check_quota(limits, library.uploads_since(actor.user_id, now - QUOTA_WINDOW), facts.size_bytes)
     key = library.blob_key(facts.sha256)
     if key is None or not storage.exists(key):
         key = key_for(facts.sha256)

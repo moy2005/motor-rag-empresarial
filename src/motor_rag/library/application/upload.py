@@ -1,5 +1,6 @@
 """Subir un documento nuevo. La validación ocurre antes de guardar nada."""
 
+from datetime import datetime
 from uuid import UUID
 
 from motor_rag.access.api import AccessScope, DocumentAccessPolicy, Visibility
@@ -19,7 +20,7 @@ from motor_rag.library.domain.documents import (
     clean_title,
     safe_filename,
 )
-from motor_rag.library.domain.files import UploadLimits
+from motor_rag.library.domain.files import QUOTA_WINDOW, UploadLimits, check_quota
 from motor_rag.shared.domain.errors import NotFoundError
 
 
@@ -31,6 +32,7 @@ def upload_document(
     visibility: Visibility,
     incoming: IncomingFile,
     limits: UploadLimits,
+    now: datetime,
     ip: str,
     inspector: FileInspector,
     storage: FileStorage,
@@ -48,6 +50,7 @@ def upload_document(
     filename = safe_filename(incoming.filename)
     clean = clean_title(title, filename)
     facts = inspector.inspect(incoming, limits)
+    check_quota(limits, library.uploads_since(actor.user_id, now - QUOTA_WINDOW), facts.size_bytes)
     key = library.blob_key(facts.sha256)
     if key is None or not storage.exists(key):
         key = key_for(facts.sha256)

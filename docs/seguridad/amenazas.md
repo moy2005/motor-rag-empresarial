@@ -68,7 +68,7 @@ Se revisaron la ingesta, el extractor, el reintento y el avance en vivo.
 - **Reintento:** solo editores y responsables del departamento, solo versiones que fallaron y nunca en documentos archivados. La ruta entró a `test_route_matrix.py`: los cinco tipos de intruso reciben 404. Cada reintento queda en la bitácora.
 - **Historial por etapa:** lo escribe solo el worker; se ve si se ve su trabajo, y se borra en cascada con el documento.
 - **Sin hallazgos:** el extractor no registra nombres de archivo ni contenido; la imagen de producción comprueba la huella del tokenizador.
-- **Pendiente con fase asignada:** antivirus y cuota de subida por persona, fase 9. Cola aparte para el OCR, cuando el volumen lo pida.
+- **Pendiente con fase asignada:** antivirus, fase 9 (PR 2). Cola aparte para el OCR, cuando el volumen lo pida. La cuota de subida por persona se agregó en la fase 9.
 
 ## Revisión de la fase 6
 
@@ -80,7 +80,7 @@ Se revisaron la búsqueda, sus funciones en la base, las políticas nuevas, la m
 - **Memoria de vectores:** la llave es por persona, para que el tiempo de respuesta no revele qué buscó otra; guarda el hash, no el texto.
 - **Neurona de abstención:** sus pesos son un archivo del repositorio, validado al cargarlo. Solo agrega un aviso: no cambia qué pasajes se ven.
 - **Sin hallazgos:** fugas en la evaluación real (0 en 100 preguntas), inyección en la búsqueda (parámetros y largo máximo), secretos (gitleaks).
-- **Pendiente con fase asignada:** `motor_search` y `motor_worker` necesitan crearse con superusuario; en Render se resuelve en la fase 9.
+- **Corregido en la fase 9:** `motor_search` y `motor_worker` se crean sin superusuario, con un rol como el dueño de un proyecto en Neon; Docker y CI lo prueban en cada base nueva ([ADR 0033](../adr/0033-seguridad-pendiente-fase-9.md), `docs/operacion/roles.md`).
 - **Fase 8, panel de uso:** `chat_questions_by_day` también omite RLS para contar preguntas de todos. Solo responde a una persona activa que administra la plataforma, y solo devuelve cifras por día ([ADR 0027](../adr/0027-uso-y-consumo.md)). `ai_call` no guarda texto; el worker solo puede insertar en ella.
 - **Fase 8, panel de calidad:** `chat_answers_by_day`, `chat_votes_by_day` y `search_votes_by_day` siguen la misma regla. Ninguna devuelve el texto de una pregunta ni de un comentario ([ADR 0028](../adr/0028-calidad-solo-cifras.md)).
 - **Fase 8, panel de operación:** `ingestion_open_jobs` e `ingestion_failures` siguen la misma regla y no devuelven títulos, archivos, departamentos ni quién subió. El reintento por causa solo lo pide la administración y lo hace el worker; la aplicación web no gana permisos sobre las versiones, y cada pedido queda en la bitácora ([ADR 0029](../adr/0029-operacion-cifras-y-reintento.md)).
@@ -98,13 +98,13 @@ Se revisaron el chat, el visor, la respuesta escrita, las opiniones y los docume
 - **Corregido:** un documento que se hacía pasar por el sistema lograba dictar la respuesta 6 de 8 veces. Los pasajes que le hablan a la IA ya no se le entregan.
 - **Permisos:** el modelo solo recibe pasajes de una búsqueda nueva con los permisos del momento. Pedirle contenido de otra área no sirve, porque no lo tiene: en los ataques y en las 10 preguntas sin permiso, 0 fugas.
 - **Respuestas guardadas:** se vuelven a revisar al abrirlas. Si una fuente ya no se puede leer, se oculta toda la respuesta.
-- **Pendiente con fase asignada:** CSP de toda la aplicación y límite de subida por persona, fase 9.
+- **Corregido en la fase 9:** CSP de mismo origen en toda la aplicación, sin nada en línea, y límite de subida por persona de 100 archivos y 300 MB en 24 horas ([ADR 0033](../adr/0033-seguridad-pendiente-fase-9.md)).
 
 ## Riesgos aceptados
 
 - Un documento puede mentir, y la respuesta puede citarlo. La pantalla dice de qué documento y página salió. Quién puede subir lo decide cada departamento ([ADR 0026](../adr/0026-documentos-hostiles.md)).
 - Quien puede leer un documento puede copiarlo. No se intenta impedirlo; se registra el acceso.
 - En el plan gratuito, fragmentos y preguntas pasan por Cloudflare y los datos residen en Neon. Solo se permiten documentos no confidenciales.
-- Sin JavaScript, una petición puede traer hasta 20 archivos de 50 MB (1 GB) a disco temporal antes de validarse. Solo editores y responsables pueden subir; el límite por persona llega en la fase 9.
+- Sin JavaScript, una petición puede traer a disco temporal hasta lo que una persona puede subir en un día (300 MB) antes de validarse. Solo editores y responsables pueden subir, y lo que pase del límite se borra al terminar la petición.
 - El formulario de compartir dice si un correo tiene cuenta activa. Solo lo puede usar el responsable de un departamento, para compartir con alguien de la organización.
 - El extractor de la fase gratuita en línea no tiene contenedor propio: lee PDF con texto, Markdown y Word solo como texto dentro del worker, sin LibreOffice ni OCR, y la web abre los PDF para contar sus páginas ([ADR 0017](../adr/0017-extractor-aislado.md)).

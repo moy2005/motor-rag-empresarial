@@ -162,7 +162,8 @@ class TotpDevice(models.Model):
     """App de autenticación de una persona. Activa solo cuando `confirmed_at` tiene fecha."""
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="totp_device")
-    secret = models.CharField(max_length=64)
+    # Cifrado con `secret_box` (fase 9): nunca en claro en la base.
+    secret = models.CharField(max_length=255)
     created_at = models.DateTimeField(default=timezone.now)
     confirmed_at = models.DateTimeField(null=True, blank=True)
     # Último paso de 30 s aceptado: impide reutilizar un código.

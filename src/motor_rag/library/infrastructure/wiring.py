@@ -15,7 +15,11 @@ def storage() -> LocalFileStorage:
 
 
 def upload_limits() -> UploadLimits:
-    return UploadLimits(max_bytes=settings.LIBRARY_MAX_UPLOAD_BYTES)
+    return UploadLimits(
+        max_bytes=settings.LIBRARY_MAX_UPLOAD_BYTES,
+        daily_bytes=settings.LIBRARY_DAILY_UPLOAD_BYTES,
+        daily_files=settings.LIBRARY_DAILY_UPLOAD_FILES,
+    )
 
 
 def pdf_pages() -> PdfPageCounter:

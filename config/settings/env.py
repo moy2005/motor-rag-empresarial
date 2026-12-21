@@ -49,6 +49,9 @@ class Env(BaseSettings):
     # Biblioteca: carpeta de los archivos en disco y tamaño máximo de cada uno.
     library_storage_dir: str = "media/biblioteca"
     library_max_upload_mb: int = Field(default=50, ge=1, le=200)
+    # Cuánto puede subir cada persona en 24 horas (fase 9).
+    library_daily_upload_mb: int = Field(default=300, ge=1, le=10_000)
+    library_daily_upload_files: int = Field(default=100, ge=1, le=10_000)
 
     @field_validator("django_allowed_hosts", "django_csrf_trusted_origins", mode="before")
     @classmethod

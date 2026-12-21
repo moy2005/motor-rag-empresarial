@@ -159,6 +159,7 @@ def _upload_one(
                 visibility=data["visibility"],
                 incoming=incoming,
                 limits=limits,
+                now=timezone.now(),
                 ip=client_ip(request),
                 inspector=inspector,
                 storage=storage(),

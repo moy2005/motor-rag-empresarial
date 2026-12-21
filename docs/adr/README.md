@@ -34,3 +34,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0030. Reglas por departamento: retención y modelo que escribe](0030-reglas-por-departamento.md)
 - [0031. Reentrenar la neurona con los votos](0031-reentrenar-con-votos.md)
 - [0032. Cambiar de modelo de vectores sin detener la búsqueda](0032-cambiar-modelo-sin-cortes.md)
+- [0033. CSP, límite de subida, 2FA cifrado y roles sin superusuario](0033-seguridad-pendiente-fase-9.md)

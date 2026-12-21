@@ -1,0 +1,11 @@
+-- Permisos dentro de la base `motor_rag`. Lo corre su dueño, motor_migrator: no necesita
+-- superusuario. Las extensiones (vector, unaccent y pg_trgm) ya deben existir.
+\set ON_ERROR_STOP on
+
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO motor_app, motor_worker, motor_search;
+-- Cada tabla nueva de motor_migrator queda disponible para la aplicación; RLS decide qué filas.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO motor_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO motor_app;

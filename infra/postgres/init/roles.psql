@@ -1,0 +1,27 @@
+-- Roles de Docta y su base (ADR 0010, 0015, 0019). Lo corre quien administra el servidor
+-- **sin ser superusuario**: en Neon, el dueño del proyecto (CREATEROLE, CREATEDB y BYPASSRLS).
+-- En Docker y en CI lo corre `docta_admin`, un rol con esos mismos permisos, para probarlo
+-- siempre igual. Variables: migrator_pw, app_pw y worker_pw.
+\set ON_ERROR_STOP on
+
+-- Desde PostgreSQL 16, quien crea un rol sin ser superusuario no puede usarlo. Esto se lo
+-- permite: lo necesita para darle la base a motor_migrator.
+SET createrole_self_grant = 'set, inherit';
+
+-- Dueño de las tablas; corre migraciones y pruebas.
+CREATE ROLE motor_migrator LOGIN NOSUPERUSER CREATEDB NOCREATEROLE NOBYPASSRLS
+  PASSWORD :'migrator_pw';
+-- La aplicación web: no es dueña ni puede omitir RLS.
+CREATE ROLE motor_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS
+  PASSWORD :'app_pw';
+-- El worker: omite RLS y solo tiene lo que le dan las migraciones.
+CREATE ROLE motor_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS
+  PASSWORD :'worker_pw';
+-- Sin inicio de sesión: dueño de las funciones que aplican la regla de lectura por su cuenta.
+CREATE ROLE motor_search NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS;
+
+-- Las migraciones le pasan funciones a motor_search y las pruebas actúan como el worker.
+GRANT motor_worker TO motor_migrator;
+GRANT motor_search TO motor_migrator;
+
+CREATE DATABASE motor_rag OWNER motor_migrator;

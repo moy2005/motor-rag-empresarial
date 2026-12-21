@@ -1,6 +1,7 @@
 """Tipos de archivo aceptados y por qué se rechaza uno. Los mensajes dicen qué hacer."""
 
 from dataclasses import dataclass
+from datetime import timedelta
 from enum import StrEnum
 from pathlib import PurePath
 
@@ -53,6 +54,9 @@ class FileKind(StrEnum):
 @dataclass(frozen=True, slots=True)
 class UploadLimits:
     max_bytes: int
+    # Por persona en 24 horas; sin valor, sin límite.
+    daily_bytes: int | None = None
+    daily_files: int | None = None
     max_pdf_pages: int = 2000
     max_docx_expanded_bytes: int = 200 * MEGABYTE
     max_docx_ratio: int = 100
@@ -169,3 +173,36 @@ def check_docx_expansion(
         raise SuspiciousArchiveError
     if compressed_bytes and expanded_bytes / compressed_bytes > limits.max_docx_ratio:
         raise SuspiciousArchiveError
+
+
+QUOTA_WINDOW = timedelta(hours=24)
+
+
+@dataclass(frozen=True, slots=True)
+class UploadUse:
+    """Lo que una persona subió en las últimas 24 horas."""
+
+    files: int = 0
+    size_bytes: int = 0
+
+
+class UploadQuotaError(DomainError):
+    code = "upload_quota"
+    title = "Llegaste al límite de subida."
+    status = 429
+
+
+def check_quota(limits: UploadLimits, used: UploadUse, size_bytes: int) -> None:
+    """Lanza `UploadQuotaError` si este archivo pasaría el límite de 24 horas."""
+    if limits.daily_files is not None and used.files + 1 > limits.daily_files:
+        plural = "archivo" if limits.daily_files == 1 else "archivos"
+        raise UploadQuotaError(
+            f"Puedes subir {limits.daily_files} {plural} cada 24 horas. "
+            "Vuelve a intentarlo más tarde."
+        )
+    if limits.daily_bytes is not None and used.size_bytes + size_bytes > limits.daily_bytes:
+        left = max(limits.daily_bytes - used.size_bytes, 0) // MEGABYTE
+        raise UploadQuotaError(
+            f"Puedes subir {limits.daily_bytes // MEGABYTE} MB cada 24 horas y te quedan "
+            f"{left} MB. Vuelve a intentarlo más tarde."
+        )

@@ -99,6 +99,7 @@ def add_document(
                 visibility=visibility,
                 incoming=incoming,
                 limits=upload_limits(),
+                now=timezone.now(),
                 ip="",
                 inspector=ContentInspector(),
                 storage=storage(),
