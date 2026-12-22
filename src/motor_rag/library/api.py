@@ -39,7 +39,12 @@ from motor_rag.library.infrastructure.versions import (
     version_file,
     version_file_exists,
 )
-from motor_rag.library.infrastructure.wiring import ingestion_queue, storage, upload_limits
+from motor_rag.library.infrastructure.wiring import (
+    ingestion_queue,
+    storage,
+    upload_limits,
+    virus_scanner,
+)
 
 __all__ = [
     "FileKind",
@@ -102,6 +107,7 @@ def add_document(
                 now=timezone.now(),
                 ip="",
                 inspector=ContentInspector(),
+                scanner=virus_scanner(),
                 storage=storage(),
                 library=DjangoLibrary(),
                 key_for=key_for,

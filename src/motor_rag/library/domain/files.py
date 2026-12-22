@@ -186,6 +186,23 @@ class UploadUse:
     size_bytes: int = 0
 
 
+class InfectedFileError(DomainError):
+    code = "infected_file"
+    title = "El antivirus encontró una amenaza en este archivo y no se guardó."
+    status = 422
+
+
+class ScannerUnavailableError(DomainError):
+    """El antivirus está configurado pero no pudo revisar: no se guarda sin revisión."""
+
+    code = "scanner_unavailable"
+    title = (
+        "El antivirus no pudo revisar el archivo, así que no se guardó. Inténtalo en unos "
+        "minutos; si se repite, avisa a quien administra Docta."
+    )
+    status = 503
+
+
 class UploadQuotaError(DomainError):
     code = "upload_quota"
     title = "Llegaste al límite de subida."

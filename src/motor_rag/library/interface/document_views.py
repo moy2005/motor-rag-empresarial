@@ -28,7 +28,12 @@ from motor_rag.library.application import documents as cases
 from motor_rag.library.domain.documents import DocumentPage, VersionStatus
 from motor_rag.library.domain.files import MEGABYTE, FileKind, FileTooLargeError
 from motor_rag.library.infrastructure.storage import key_for
-from motor_rag.library.infrastructure.wiring import ingestion_queue, storage, upload_limits
+from motor_rag.library.infrastructure.wiring import (
+    ingestion_queue,
+    storage,
+    upload_limits,
+    virus_scanner,
+)
 from motor_rag.library.interface.common import (
     KIND_LABELS,
     VISIBILITY_LABELS,
@@ -192,6 +197,7 @@ def new_version(request: HttpRequest, document_id: UUID) -> HttpResponse:
                     now=timezone.now(),
                     ip=client_ip(request),
                     inspector=inspector,
+                    scanner=virus_scanner(),
                     storage=storage(),
                     library=library,
                     key_for=key_for,

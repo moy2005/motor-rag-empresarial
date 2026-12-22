@@ -50,6 +50,11 @@ class FileInspector(Protocol):
         """Valida el tipo real, el cifrado y los límites. Lanza un `InvalidFileError`."""
 
 
+class VirusScanner(Protocol):
+    def scan(self, path: Path) -> None:
+        """Lanza `InfectedFileError` o, si no pudo revisar, `ScannerUnavailableError`."""
+
+
 @dataclass(frozen=True, slots=True)
 class NewDocument:
     title: str

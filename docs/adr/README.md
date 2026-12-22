@@ -35,3 +35,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0031. Reentrenar la neurona con los votos](0031-reentrenar-con-votos.md)
 - [0032. Cambiar de modelo de vectores sin detener la búsqueda](0032-cambiar-modelo-sin-cortes.md)
 - [0033. CSP, límite de subida, 2FA cifrado y roles sin superusuario](0033-seguridad-pendiente-fase-9.md)
+- [0034. Antivirus opcional con ClamAV](0034-antivirus-opcional.md)

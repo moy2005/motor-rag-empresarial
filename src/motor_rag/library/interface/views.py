@@ -27,7 +27,12 @@ from motor_rag.library.application.upload import upload_document
 from motor_rag.library.domain.documents import safe_filename
 from motor_rag.library.domain.files import MEGABYTE, FileKind, FileTooLargeError
 from motor_rag.library.infrastructure.storage import key_for
-from motor_rag.library.infrastructure.wiring import ingestion_queue, storage, upload_limits
+from motor_rag.library.infrastructure.wiring import (
+    ingestion_queue,
+    storage,
+    upload_limits,
+    virus_scanner,
+)
 from motor_rag.library.interface.common import (
     KIND_LABELS,
     VISIBILITY_LABELS,
@@ -162,6 +167,7 @@ def _upload_one(
                 now=timezone.now(),
                 ip=client_ip(request),
                 inspector=inspector,
+                scanner=virus_scanner(),
                 storage=storage(),
                 library=library,
                 key_for=key_for,

@@ -153,6 +153,7 @@ LIBRARY_STORAGE_DIR = BASE_DIR / ENV.library_storage_dir
 LIBRARY_MAX_UPLOAD_BYTES = ENV.library_max_upload_mb * 1024 * 1024
 LIBRARY_DAILY_UPLOAD_BYTES = ENV.library_daily_upload_mb * 1024 * 1024
 LIBRARY_DAILY_UPLOAD_FILES = ENV.library_daily_upload_files
+CLAMAV_ADDRESS = ENV.clamav_address
 # Archivos grandes van a disco temporal, no a memoria. El primero corta lo que excede el límite.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 FILE_UPLOAD_HANDLERS = [
