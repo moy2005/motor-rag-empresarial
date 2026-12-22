@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ product_name }}{% endblock %}
+{% block body %}
+<header class="cuenta-barra">
+  <a class="brand" href="/" aria-label="{{ product_name }}, inicio"><span class="logo">{{ product_name|lower }}</span></a>
+</header>
+<main class="cuenta" id="contenido">
+  <h1>{{ title }}</h1>
+  <p>{{ text }}</p>
+  <div class="cuenta-acciones">{% if again %}<a class="btn btn--primary" href="">Volver a intentar</a>{% endif %}<a class="btn" href="/">Ir al inicio</a></div>
+  {% if request_id %}<p class="muted">Código para soporte: <span class="num">{{ request_id }}</span></p>{% endif %}
+</main>
+{% endblock %}

@@ -35,6 +35,8 @@ _running: set[asyncio.Task[None]] = set()
 
 # Channels no publica tipos.
 class WrittenAnswerConsumer(AsyncWebsocketConsumer):  # type: ignore[misc]
+    # No recibe avisos de otros procesos: así no se corta si Valkey se cae (ADR 0037).
+    channel_layer_alias = "local"
     user_id: UUID
     message_id: UUID
     open: bool = False

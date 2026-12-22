@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from django.utils import timezone
+
 from motor_rag.chat.api import (
     MAX_COMMENT,
     Answer,
@@ -15,7 +17,7 @@ from motor_rag.chat.api import (
     writing_quota,
 )
 from motor_rag.chat.interface.forms import REASONS
-from motor_rag.retrieval.api import pages_label
+from motor_rag.retrieval.api import Degradation, pages_label
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +110,17 @@ def view_of(exchange: Exchange, write_error: str = "") -> ExchangeView:
         _votable(written, written=True),
         write_error,
     )
+
+
+def degraded_notice(user_id: UUID, degraded: Degradation | None) -> tuple[str, str] | None:
+    """Título y texto del aviso si las frases se eligieron sin la IA."""
+    how = "Elegí las frases solo por las palabras de tu pregunta."
+    if degraded is None:
+        return None
+    if degraded is Degradation.AI_QUOTA:
+        renewal = timezone.localtime(writing_quota(user_id).renews_at).strftime("%H:%M")
+        return "Se agotó la cuota diaria de la IA.", f"{how} Se renueva a las {renewal}."
+    return "La búsqueda por significado no respondió.", f"{how} Inténtalo en unos minutos."
 
 
 def written_context(

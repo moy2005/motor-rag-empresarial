@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from celery import current_app
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -440,8 +441,7 @@ class TestDispatch:
     ) -> None:
         sent: list[tuple[str, list[str]]] = []
         monkeypatch.setattr(
-            "motor_rag.ingestion.infrastructure.wiring.current_app.send_task",
-            lambda name, args: sent.append((name, args)),
+            current_app, "send_task", lambda name, args, **_: sent.append((name, args))
         )
         settings.INGESTION_DISPATCHER = "celery"
         with django_capture_on_commit_callbacks(execute=False) as callbacks:
@@ -450,6 +450,21 @@ class TestDispatch:
         for callback in callbacks:
             callback()
         assert sent == [("ingestion.run", [str(only_job().id)])]
+
+    def test_without_the_queue_the_document_is_saved_and_waits(
+        self,
+        settings: Settings,
+        editor: Client,
+        legal: Department,
+        django_capture_on_commit_callbacks: Any,
+    ) -> None:
+        """Antes daba un error después de guardarlo, y la persona lo subía dos veces."""
+        settings.INGESTION_DISPATCHER = "celery"
+        settings.CELERY_BROKER_URL = "redis://127.0.0.1:1/0"
+        with django_capture_on_commit_callbacks(execute=True):
+            response = send(editor, legal, text_pdf(POLICY))
+        assert response.status_code == 302
+        assert only_job().stage == Stage.QUEUED  # la recuperación periódica lo vuelve a mandar
 
     def test_dispatcher_follows_the_setting(self, settings: Settings) -> None:
         settings.INGESTION_DISPATCHER = "celery"

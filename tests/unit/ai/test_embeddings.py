@@ -11,6 +11,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
+from pydantic import SecretStr
 
 from motor_rag.ai.api import (
     BGE_M3,
@@ -29,6 +30,8 @@ from motor_rag.ai.api import (
     vector_for,
 )
 from motor_rag.ai.application.metering import MeteredEmbeddings
+from motor_rag.ai.application.pause import Pause
+from motor_rag.ai.infrastructure import wiring
 from motor_rag.ai.infrastructure.cloudflare import CloudflareEmbeddings, classify, embedding_usage
 from motor_rag.ai.infrastructure.wiring import EMBEDDING_CHOICES
 
@@ -72,10 +75,12 @@ class Recorder:
 
     def __init__(self) -> None:
         self.requests: list[Any] = []
+        self.timeouts: list[int] = []
         self.answer: object = None
 
     def urlopen(self, request: Any, timeout: int) -> Response:
         self.requests.append(request)
+        self.timeouts.append(timeout)
         if isinstance(self.answer, Exception):
             raise self.answer
         if isinstance(self.answer, bytes):
@@ -87,6 +92,7 @@ class Recorder:
 def cf(monkeypatch: pytest.MonkeyPatch) -> Recorder:
     recorder = Recorder()
     monkeypatch.setattr(urllib.request, "urlopen", recorder.urlopen)
+    monkeypatch.setattr(wiring, "_pause", Pause())
     return recorder
 
 
@@ -268,6 +274,61 @@ class TestMetered:
         with pytest.raises(AIUnavailableError):
             metered.embed(["bien"] * 32 + ["falla"] + ["bien"] * 40)
         assert len(ledger.records) == 2
+
+
+class TestPause:
+    """Con la IA congelada no se vuelve a esperar en cada pregunta (ADR 0037)."""
+
+    def metered(self, clock: list[float]) -> tuple[MeteredEmbeddings, list[str]]:
+        called: list[str] = []
+
+        class Provider(FakeEmbeddings):
+            def embed_metered(self, texts: list[str]) -> tuple[list[list[float]], Usage]:
+                called.append(texts[0])
+                if texts[0] == "falla":
+                    raise AIUnavailableError("sin respuesta")
+                return super().embed_metered(texts)
+
+        pause = Pause(lambda: clock[0])
+        return MeteredEmbeddings(Provider(), Ledger(), Purpose.SEARCH, None, pause), called
+
+    def ask(self, metered: MeteredEmbeddings, text: str) -> bool:
+        try:
+            metered.embed([text])
+        except AIUnavailableError:
+            return False
+        return True
+
+    def test_after_two_failures_in_a_row_it_stops_calling_for_a_while(self) -> None:
+        clock = [0.0]
+        metered, called = self.metered(clock)
+        assert [self.ask(metered, t) for t in ("falla", "falla", "bien")] == [False] * 3
+        assert called == ["falla", "falla"]
+        clock[0] = 31
+        assert self.ask(metered, "bien")
+        assert not self.ask(metered, "falla")  # tras funcionar, una sola no vuelve a pausar
+        assert self.ask(metered, "bien")
+
+    def test_if_it_is_still_down_the_pause_starts_again(self) -> None:
+        clock = [0.0]
+        metered, called = self.metered(clock)
+        for _ in range(2):
+            self.ask(metered, "falla")
+        clock[0] = 31
+        self.ask(metered, "falla")
+        assert not self.ask(metered, "bien")
+        assert len(called) == 3
+
+    def test_people_wait_less_than_the_ingestion(self, settings: Any, cf: Recorder) -> None:
+        settings.AI_PROVIDER = "cloudflare"
+        settings.CLOUDFLARE_ACCOUNT_ID = "c"
+        settings.CLOUDFLARE_API_TOKEN = SecretStr("t")
+        cf.answer = TimeoutError()
+        for purpose in (Purpose.SEARCH, Purpose.SENTENCES, Purpose.INGESTION):
+            with pytest.raises(AIUnavailableError):
+                embedding_provider(purpose).embed(["hola"])
+        # Tras las dos primeras fallas hay pausa, pero la ingesta llama igual.
+        assert cf.timeouts == [4, 6, 60]
 
 
 class TestChoices:

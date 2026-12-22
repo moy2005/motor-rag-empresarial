@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ product_name }}{% endblock %}</title>
-  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "historyCacheSize": 0}'>
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "historyCacheSize": 0, "timeout": 90000}'>
   <link rel="preload" href="{% static 'fonts/onest-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="{% static 'brand/docta-icono.svg' %}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{% static 'brand/docta-icono-apple-180.png' %}">
@@ -16,5 +16,6 @@
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% block body %}{% endblock %}
+<p class="aviso-falla" id="aviso-falla" role="alert" data-red="Se perdió la conexión. Revisa tu red e inténtalo de nuevo." data-caida="{{ product_name }} no está disponible por ahora. Inténtalo en un minuto." data-error="No se pudo completar. Inténtalo de nuevo."></p>
 </body>
 </html>

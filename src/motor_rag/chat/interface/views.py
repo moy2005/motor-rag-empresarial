@@ -8,6 +8,7 @@ primera pregunta abre la conversación y las siguientes se agregan al hilo.
 from typing import Any
 from uuid import UUID
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, QueryDict
 from django.shortcuts import redirect, render
@@ -32,7 +33,12 @@ from motor_rag.chat.api import (
     written_exchange,
 )
 from motor_rag.chat.interface.forms import AskForm, VoteForm
-from motor_rag.chat.interface.presenter import view_of, vote_context, written_context
+from motor_rag.chat.interface.presenter import (
+    degraded_notice,
+    view_of,
+    vote_context,
+    written_context,
+)
 from motor_rag.shared.domain.errors import DomainError, NotFoundError
 
 
@@ -117,6 +123,9 @@ def _post(
             form.add_error("pregunta", error.detail)
         else:
             url = reverse("chat:conversation", args=[asked.conversation_id])
+            notice = degraded_notice(user_id, asked.degraded)
+            if notice and (not htmx or conversation_id is None):
+                messages.warning(request, " ".join(notice))  # se ve en la página que se abre
             if not htmx:
                 return redirect(f"{url}#p-{asked.exchange.question_id}"), form
             if conversation_id is None:
@@ -129,7 +138,7 @@ def _post(
                 "chat/_exchange.html",
                 {
                     **written_context(user_id, asked.exchange),
-                    "degraded": asked.degraded,
+                    "degraded": notice,
                     "oob": True,
                     "max_length": MAX_QUESTION,
                 },

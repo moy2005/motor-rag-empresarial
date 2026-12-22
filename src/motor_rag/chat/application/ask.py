@@ -11,7 +11,7 @@ from datetime import datetime
 from types import MappingProxyType
 from uuid import UUID
 
-from motor_rag.ai.api import AIError
+from motor_rag.ai.api import AIError, AIQuotaExceededError
 from motor_rag.chat.application.ports import (
     ConversationStore,
     Embedder,
@@ -39,7 +39,7 @@ from motor_rag.chat.domain.extractive import (
     spans,
 )
 from motor_rag.chat.domain.written import blocks
-from motor_rag.retrieval.api import Passage, SearchResult
+from motor_rag.retrieval.api import Degradation, Passage, SearchResult
 from motor_rag.shared.domain.errors import NotFoundError
 
 
@@ -63,8 +63,8 @@ def open_question(
 class Draft:
     status: Status
     citations: tuple[NewCitation, ...]
-    # Sin la IA, las frases se eligieron solo por palabras compartidas.
-    degraded: bool = False
+    # Por qué faltó la IA: sin ella, las frases se eligieron solo por palabras compartidas.
+    degraded: Degradation | None = None
     trace: SearchTrace | None = None
 
 
@@ -78,16 +78,17 @@ def draft_answer(question: str, found: SearchResult, embedder: Embedder) -> Draf
     trace = SearchTrace(found.embedding_model, found.signals.as_dict()) if found.signals else None
     candidates = [span for index, p in enumerate(passages) for span in spans(p.content, index)]
     if not candidates:
-        return Draft(Status.NO_EVIDENCE, (), degraded=found.degradation is not None, trace=trace)
+        return Draft(Status.NO_EVIDENCE, (), degraded=found.degradation, trace=trace)
     texts = [embedding_text(s, section_of(passages[s.passage])) for s in candidates]
+    degraded = found.degradation
     try:
         vectors = embedder.embed([question, *texts])
-    except AIError:
+    except AIError as error:
         ranked = rank(question, None, candidates, None)
-        degraded = True
+        spent = isinstance(error, AIQuotaExceededError)
+        degraded = Degradation.AI_QUOTA if spent else Degradation.AI_UNAVAILABLE
     else:
         ranked = rank(question, vectors[0], candidates, vectors[1:])
-        degraded = found.degradation is not None
     citations = tuple(
         NewCitation(
             marker=marker,

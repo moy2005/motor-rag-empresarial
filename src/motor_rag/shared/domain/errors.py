@@ -21,6 +21,12 @@ class NotFoundError(DomainError):
     status = 404
 
 
+class QueueDownError(DomainError):
+    code = "queue_down"
+    title = "El servicio de tareas no responde. No se guardó nada: inténtalo en unos minutos."
+    status = 503
+
+
 class ConflictError(DomainError):
     code = "conflict"
     title = "El recurso cambió o ya existe."

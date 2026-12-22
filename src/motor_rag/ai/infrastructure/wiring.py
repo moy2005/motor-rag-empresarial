@@ -3,6 +3,7 @@ from uuid import UUID
 from django.conf import settings
 
 from motor_rag.ai.application.metering import MeteredEmbeddings
+from motor_rag.ai.application.pause import Pause
 from motor_rag.ai.application.ports import (
     CallLedger,
     ChatProvider,
@@ -14,6 +15,7 @@ from motor_rag.ai.domain.embeddings import EmbeddingModel
 from motor_rag.ai.infrastructure.cloudflare import (
     BGE_M3,
     QWEN3_EMBEDDING,
+    TIMEOUT_SECONDS,
     CloudflareChat,
     CloudflareEmbeddings,
 )
@@ -26,6 +28,11 @@ EMBEDDING_CHOICES: dict[str, tuple[EmbeddingModel, ...]] = {
     "cloudflare": (BGE_M3, QWEN3_EMBEDDING),
     "fake": (FAKE, FAKE_ALT),
 }
+
+# Segundos que espera una persona antes de seguir sin la IA (ADR 0037). La ingesta corre en
+# segundo plano: espera más y no hace pausas, porque Celery la reintenta.
+PATIENCE = {Purpose.SEARCH: 4, Purpose.SENTENCES: 6}
+_pause = Pause()
 
 
 def embedding_choices() -> tuple[EmbeddingModel, ...]:
@@ -53,8 +60,10 @@ def embedding_provider(
             settings.CLOUDFLARE_ACCOUNT_ID,
             settings.CLOUDFLARE_API_TOKEN.get_secret_value(),
             chosen,
+            PATIENCE.get(purpose, TIMEOUT_SECONDS),
         )
-    return MeteredEmbeddings(provider, call_ledger(), purpose, user_id)
+    pause = _pause if purpose in PATIENCE else None
+    return MeteredEmbeddings(provider, call_ledger(), purpose, user_id, pause)
 
 
 def chat_provider() -> ChatProvider:

@@ -162,6 +162,24 @@ textarea.input { resize: vertical; field-sizing: content; min-height: 4.5rem; ma
   &.notice--err { --notice-color: var(--color-err); }
 }
 
+/* Falla de una petición de HTMX: la llena app.js */
+.aviso-falla {
+  position: fixed;
+  inset-inline: var(--space-4);
+  inset-block-end: var(--space-4);
+  z-index: 50;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-err);
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--color-err) 7%, var(--color-surface));
+  color: var(--color-ink);
+  font-weight: 700;
+
+  &:empty { display: none; }
+}
+
 /* Marca de cita dentro de la respuesta */
 .cite {
   display: inline-grid;

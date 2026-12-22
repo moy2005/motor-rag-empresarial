@@ -1,6 +1,7 @@
 """Configuración común a todos los ambientes."""
 
 from pathlib import Path
+from typing import Any
 
 import dj_database_url
 import django_stubs_ext
@@ -90,6 +91,14 @@ CACHES = {
     },
 }
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+# Si la base no contesta, falla en segundos en vez de dejar la página esperando (ADR 0037).
+DATABASES["default"].setdefault("OPTIONS", {}).update(
+    connect_timeout=5,
+    keepalives_idle=30,
+    keepalives_interval=5,
+    keepalives_count=3,
+    tcp_user_timeout=10_000,  # milisegundos sin que la red confirme lo enviado
+)
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -207,17 +216,23 @@ SPECTACULAR_SETTINGS = {
     "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
 }
 
+# Channels espera avisos en turnos de 5 s: el límite de lectura debe ser mayor. Con el de
+# redis-py 8, que también es de 5 s, se cortaba toda conexión en vivo (ADR 0037).
+REDIS_TIMEOUTS = {"socket_connect_timeout": 3, "socket_timeout": 15}
+IN_MEMORY_LAYER = {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+CHANNEL_LAYERS: dict[str, dict[str, Any]] = {
+    "default": IN_MEMORY_LAYER,
+    # Para conexiones que no reciben avisos de otros procesos: no dependen de Valkey.
+    "local": IN_MEMORY_LAYER,
+}
 if ENV.redis_url:
-    CHANNEL_LAYERS = {
-        "default": {
-            "BACKEND": "channels_redis.core.RedisChannelLayer",
-            "CONFIG": {"hosts": [ENV.redis_url]},
-        }
+    CHANNEL_LAYERS["default"] = {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {"hosts": [{"address": ENV.redis_url, **REDIS_TIMEOUTS}]},
     }
-else:
-    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 
 CELERY_BROKER_URL = ENV.redis_url or "memory://"
+CELERY_BROKER_TRANSPORT_OPTIONS = REDIS_TIMEOUTS if ENV.redis_url else {}
 CELERY_RESULT_BACKEND = None
 CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_TASK_ACKS_LATE = True

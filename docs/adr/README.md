@@ -38,3 +38,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0034. Antivirus opcional con ClamAV](0034-antivirus-opcional.md)
 - [0035. Límites antes de Django, IP confiable e imágenes sin herramientas](0035-limites-antes-de-django.md)
 - [0036. Permisos de los vectores revisados uno por uno, y vectores en tandas simultáneas](0036-velocidad-fase-9.md)
+- [0037. Qué pasa cuando se cae un servicio](0037-caidas.md)

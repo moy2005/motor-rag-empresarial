@@ -5,11 +5,13 @@ import re
 import pytest
 from django.test import Client
 
+from motor_rag.ai.api import AIError, AIQuotaExceededError, AIUnavailableError, FakeEmbeddings
 from motor_rag.chat import api
 from motor_rag.chat.api import QuestionTooLongError
 from motor_rag.chat.interface import views
 from motor_rag.evaluation.application.load import LoadReport
 from motor_rag.evaluation.infrastructure.files import Corpus
+from motor_rag.retrieval import api as retrieval
 from tests.integration.chat.support import login, user_id
 
 pytestmark = pytest.mark.django_db
@@ -107,3 +109,36 @@ def test_never_quotes_what_the_person_cannot_read(corpus: Corpus) -> None:
     page = client.get(response["Location"].split("#")[0]).content
     assert b"Tabulador de sueldos" not in page
     assert b"105,000" not in page
+
+
+class NoAI(FakeEmbeddings):
+    def __init__(self, error: AIError) -> None:
+        super().__init__()
+        self.error = error
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        raise self.error
+
+
+@pytest.mark.parametrize(
+    ("error", "title"),
+    [
+        (AIUnavailableError(), "La búsqueda por significado no respondió."),
+        (AIQuotaExceededError(), "Se agotó la cuota diaria de la IA."),
+    ],
+)
+def test_without_ai_it_answers_and_says_so(
+    corpus: Corpus, monkeypatch: pytest.MonkeyPatch, error: AIError, title: str
+) -> None:
+    for module in (api, retrieval):
+        monkeypatch.setattr(module, "embedding_provider", lambda *_, **__: NoAI(error))
+    client = login("carmen")
+    # La primera pregunta abre otra página: el aviso no se debe perder en el camino.
+    location = client.post(URL, {"pregunta": QUESTION}, headers=HTMX)["HX-Location"]
+    first = client.get(location).content.decode()
+    second = client.post(location, {"pregunta": QUESTION}, headers=HTMX).content.decode()
+    for page in (first, second):
+        assert title in page
+        assert "Elegí las frases solo por las palabras de tu pregunta." in page
+        assert '<mark class="evidence">' in page
+    assert title not in client.get(location).content.decode()

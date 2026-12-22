@@ -67,7 +67,9 @@ def _call(sql: str, user_id: UUID, value: datetime | float) -> list[tuple[Any, .
 def queue_status() -> QueueStatus:
     """Cuántos mensajes esperan en Valkey y cuántos workers responden. No bloquea más de un
     segundo; si algo no responde, lo dice en vez de fallar."""
-    return QueueStatus(_waiting(), _workers())
+    waiting = _waiting()
+    # Sin Valkey no hay a quién preguntarle: Celery tardaría varios segundos en rendirse.
+    return QueueStatus(waiting, None if waiting is None else _workers())
 
 
 def _waiting() -> dict[str, int] | None:
@@ -79,7 +81,7 @@ def _waiting() -> dict[str, int] | None:
     try:
         client = redis.Redis.from_url(url, socket_timeout=1, socket_connect_timeout=1)
         return {queue: int(client.llen(queue)) for queue in QUEUES}
-    except redis.RedisError:
+    except (redis.RedisError, OSError):
         return None
 
 

@@ -16,7 +16,7 @@ from motor_rag.chat.domain.follow_up import clean_rewrite, joined, looks_like_fo
 from motor_rag.chat.domain.prompts import REWRITE, rewrite_request
 
 MAX_TOKENS = 400
-TIMEOUT_SECONDS = 10
+TIMEOUT_SECONDS = 5
 
 
 def understand(

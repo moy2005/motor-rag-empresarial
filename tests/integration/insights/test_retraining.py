@@ -5,8 +5,10 @@ from typing import Any
 from uuid import UUID
 
 import pytest
+from celery import current_app
 from django.db import connection
 from django.utils import timezone
+from pytest_django.fixtures import Settings
 
 from motor_rag.access.api import acting_as
 from motor_rag.audit.models import AuditEvent
@@ -141,8 +143,11 @@ class TestChatVotes:
 
 class TestScreen:
     def test_admin_asks_and_the_worker_answers(
-        self, django_capture_on_commit_callbacks: Any
+        self, django_capture_on_commit_callbacks: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        monkeypatch.setattr(
+            current_app, "send_task", lambda name, args, **_: current_app.tasks[name](*args)
+        )
         votes(answered=8, unanswered=8)
         admin = logged("ada@empresa.mx", "admin")
         page = admin.get("/gestion/calidad/").content.decode()
@@ -167,6 +172,13 @@ class TestScreen:
         assert "Ya hay un reentrenamiento en curso" in page
         assert "Reentrenar con los votos" not in page
         assert AbstentionTraining.objects.count() == 1
+
+    def test_without_the_queue_it_says_so_and_starts_nothing(self, settings: Settings) -> None:
+        """Si no, quedaría «en curso» media hora sin que nadie lo hiciera (ADR 0037)."""
+        settings.CELERY_BROKER_URL = "redis://127.0.0.1:1/0"
+        page = logged("ada@empresa.mx", "admin").post("/gestion/calidad/neurona/", follow=True)
+        assert "El servicio de tareas no responde" in page.content.decode()
+        assert not AbstentionTraining.objects.exists()
 
     def test_others_cannot_ask(self) -> None:
         auditor = logged("aldo@empresa.mx", "auditor")
