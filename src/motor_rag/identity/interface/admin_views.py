@@ -1,11 +1,13 @@
 """Pantalla de personas para el administrador de la plataforma."""
 
+from urllib.parse import urlencode
 from uuid import UUID
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
-from django.shortcuts import redirect, render
+from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
@@ -29,8 +31,14 @@ def _actor(request: HttpRequest) -> UUID:
     return actor_id
 
 
-def _back() -> HttpResponseRedirect:
-    return redirect("identity:people")
+def _place(request: HttpRequest) -> str:
+    """En qué búsqueda y página de la lista estaba, para volver ahí."""
+    kept = {key: request.GET[key][:100] for key in ("q", "pagina") if request.GET.get(key)}
+    return f"?{urlencode(kept)}" if kept else ""
+
+
+def _back(request: HttpRequest) -> HttpResponseRedirect:
+    return HttpResponseRedirect(reverse("identity:people") + _place(request))
 
 
 @login_required
@@ -60,11 +68,17 @@ def people(request: HttpRequest) -> HttpResponse:
                 form.add_error("email", error.detail)
             else:
                 messages.success(request, f"Enviamos la invitación a {data['email']}.")
-                return _back()
+                return _back(request)
         status = 422
+    # PostgreSQL no acepta el carácter nulo.
+    text = request.GET.get("q", "").replace("\x00", "").strip()[:100]
+    raw_page = request.GET.get("pagina", "")
+    number = int(raw_page) if raw_page.isascii() and raw_page.isdigit() and len(raw_page) < 7 else 1
     context = {
         "form": form,
-        "people": admin.list_people(actor_id, accounts=deps.accounts),
+        "page": admin.list_people(actor_id, text, number, accounts=deps.accounts),
+        "text": text,
+        "place": _place(request),
         "invitations": admin.list_invitations(
             actor_id, now=timezone.now(), accounts=deps.accounts, invitations=deps.invitations
         ),
@@ -90,7 +104,7 @@ def _run(request: HttpRequest, action: str, user_id: UUID) -> HttpResponseRedire
             form = PlatformRoleForm(request.POST)
             if not form.is_valid():
                 messages.error(request, "Elige un rol válido.")
-                return _back()
+                return _back(request)
             role = PlatformRole(form.cleaned_data["platform_role"])
             admin.change_platform_role(actor_id, user_id, role, ip=ip, accounts=deps.accounts)
             messages.success(request, "Guardamos el rol de plataforma.")
@@ -98,7 +112,7 @@ def _run(request: HttpRequest, action: str, user_id: UUID) -> HttpResponseRedire
         raise Http404 from missing
     except DomainError as error:
         messages.error(request, error.detail)
-    return _back()
+    return _back(request)
 
 
 @login_required
@@ -139,4 +153,4 @@ def revoke_invitation(request: HttpRequest, invitation_id: UUID) -> HttpResponse
     except NotFoundError as missing:
         raise Http404 from missing
     messages.success(request, "Cancelamos la invitación; su enlace ya no sirve.")
-    return _back()
+    return _back(request)

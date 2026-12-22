@@ -249,6 +249,26 @@ class TestMetered:
             metered.embed(["uno"])
         assert ledger.records == []
 
+    def test_many_texts_go_in_batches_and_keep_their_order(self) -> None:
+        ledger = Ledger()
+        texts = [f"frase número {n}" for n in range(70)]
+        metered = MeteredEmbeddings(FakeEmbeddings(), ledger, Purpose.SENTENCES, uuid4())
+        assert metered.embed(texts) == [vector_for(text) for text in texts]
+        assert len(ledger.records) == 3
+
+    def test_what_was_charged_is_recorded_even_if_another_batch_fails(self) -> None:
+        class Flaky(FakeEmbeddings):
+            def embed_metered(self, texts: list[str]) -> tuple[list[list[float]], Usage]:
+                if "falla" in texts:
+                    raise AIUnavailableError("sin respuesta")
+                return super().embed_metered(texts)
+
+        ledger = Ledger()
+        metered = MeteredEmbeddings(Flaky(), ledger, Purpose.SENTENCES, uuid4())
+        with pytest.raises(AIUnavailableError):
+            metered.embed(["bien"] * 32 + ["falla"] + ["bien"] * 40)
+        assert len(ledger.records) == 2
+
 
 class TestChoices:
     """Los modelos de vectores que se pueden elegir (ADR 0032)."""

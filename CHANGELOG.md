@@ -4,6 +4,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Cambiado
+
+- La búsqueda es dos veces más rápida con 100,000 fragmentos: de 516 a 246 ms (p95). La regla de permisos es la misma, pero ya no arma en cada búsqueda la lista de todo lo que la persona puede leer (ADR 0036).
+- Las frases de una respuesta se piden a Cloudflare en tandas simultáneas, sin gastar más cuota. En las mediciones casi no cambió la espera, que depende de Cloudflare.
+- «Personas» muestra 50 por página y se puede buscar por nombre o correo.
+
+### Agregado
+
+- Comandos para medir pantallas (`medir_pantallas`), un PDF largo (`medir_ingesta`) y el chat (`medir_chat`). Resultados en `docs/operacion/carga.md`.
+- CI falla si el JavaScript de la aplicación pasa de 40 KB comprimidos.
+
 ### Seguridad
 
 - CSP de mismo origen en toda la aplicación, sin scripts ni estilos en línea ni marcos, más `Permissions-Policy` y `Cross-Origin-Resource-Policy` (ADR 0033). Una prueba revisa que ninguna plantilla traiga algo en línea.

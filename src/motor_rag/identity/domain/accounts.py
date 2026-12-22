@@ -29,6 +29,32 @@ class PersonSummary:
 
 
 @dataclass(frozen=True, slots=True)
+class PeoplePage:
+    """Un tramo de la lista de personas; `number` empieza en 1."""
+
+    people: tuple[PersonSummary, ...]
+    total: int
+    number: int
+    size: int
+
+    @property
+    def first(self) -> int:
+        return (self.number - 1) * self.size + 1 if self.people else 0
+
+    @property
+    def last(self) -> int:
+        return (self.number - 1) * self.size + len(self.people)
+
+    @property
+    def previous(self) -> int | None:
+        return self.number - 1 if self.number > 1 else None
+
+    @property
+    def next(self) -> int | None:
+        return self.number + 1 if self.last < self.total else None
+
+
+@dataclass(frozen=True, slots=True)
 class InvitationSummary:
     id: UUID
     email: str

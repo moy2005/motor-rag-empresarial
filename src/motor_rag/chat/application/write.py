@@ -162,6 +162,11 @@ class Writer:
         finally:
             self._duration_ms = round((time.monotonic() - began) * 1000)
 
+    @property
+    def first_ms(self) -> int | None:
+        """Lo que tardó el modelo en mandar el primer texto."""
+        return self._first_ms
+
     def so_far(self) -> tuple[Block, ...]:
         """Lo que ya se puede mostrar, todavía sin comprobar y por eso sin citas."""
         return blocks(preview(self._raw))
