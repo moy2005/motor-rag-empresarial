@@ -78,6 +78,12 @@ jobs:
         run: uv run python scripts/fetch_tokenizer.py
       - name: Pruebas
         run: uv run pytest --cov --cov-report=term-missing:skip-covered
+      - name: Respaldo cifrado y restauración
+        run: |
+          uv run python manage.py migrate --noinput
+          docker run --rm --network host -v "$PWD:/repo:ro" \
+            -e PGHOST=localhost -e PGPORT=5434 -e PGUSER=postgres -e PGPASSWORD=postgres_ci \
+            --entrypoint bash pgvector/pgvector:pg17 /repo/tests/respaldos/probar.sh
       # Al final: sin Playwright instalado, las pruebas de arriba omiten `tests/e2e`.
       - name: Chromium para el recorrido
         run: |

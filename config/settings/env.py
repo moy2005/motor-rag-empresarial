@@ -58,6 +58,8 @@ class Env(BaseSettings):
     # Antivirus (ADR 0034): «servidor:puerto» de clamd. Vacío: no se revisa. Con valor, si no
     # responde, no se guarda ningún archivo.
     clamav_address: str = Field(default="", pattern=r"^$|^[A-Za-z0-9.-]+:[0-9]{1,5}$")
+    # Resultado del servicio de respaldos (ADR 0038). Vacío: Operación no habla de respaldos.
+    backup_status_file: str = ""
 
     @field_validator("django_allowed_hosts", "django_csrf_trusted_origins", mode="before")
     @classmethod

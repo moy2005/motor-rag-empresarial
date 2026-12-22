@@ -164,6 +164,7 @@ LIBRARY_MAX_UPLOAD_BYTES = ENV.library_max_upload_mb * 1024 * 1024
 LIBRARY_DAILY_UPLOAD_BYTES = ENV.library_daily_upload_mb * 1024 * 1024
 LIBRARY_DAILY_UPLOAD_FILES = ENV.library_daily_upload_files
 CLAMAV_ADDRESS = ENV.clamav_address
+BACKUP_STATUS_FILE = BASE_DIR / ENV.backup_status_file if ENV.backup_status_file else None
 # Archivos grandes van a disco temporal, no a memoria. El primero corta lo que excede el límite.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 # Topes de una petición completa (config/asgi.py): el grande, solo al subir y con sesión.

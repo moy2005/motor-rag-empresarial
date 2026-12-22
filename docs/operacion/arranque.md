@@ -40,6 +40,10 @@ Desde entonces, si el antivirus se apaga o no responde, Docta no guarda ningún 
 
 En línea no hay antivirus: ClamAV no cabe en el plan gratuito de Render.
 
+## Respaldos
+
+Se hace uno cifrado al día si `.env` tiene `BACKUP_KEY`. Cómo encenderlos, ensayarlos y restaurar: [respaldos.md](respaldos.md).
+
 ## Primera cuenta
 
 Nadie crea su propia cuenta: se entra por invitación. Para la primera administradora:
@@ -58,7 +62,7 @@ Después, desde el menú de la cuenta:
 | Departamentos | Administración y responsables | Crear, renombrar y archivar; agregar miembros con su rol |
 | Bitácora | Administración y auditoría | Consultar con filtros y exportar a CSV |
 
-Apagar: `docker compose down`. Borrar también los datos: `docker compose down -v`.
+Apagar: `docker compose down`. Borrar también los datos: `docker compose down -v`; antes, haz un [respaldo](respaldos.md).
 
 ## Datos de ejemplo
 

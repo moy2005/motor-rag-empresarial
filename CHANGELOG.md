@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Corregido
 
+- En una instalación nueva, la base decía estar lista antes de tiempo y lo que dependía de ella podía fallar.
 - Con Valkey, las respuestas escritas que tardaban más de 5 s se cortaban en la pantalla, y el avance de una subida se reconectaba sin parar.
 - Subir un documento con Valkey caído daba un error aunque el documento sí se guardaba. Ahora queda en cola y se prepara cuando vuelve.
 - La primera pregunta de una conversación no avisaba si la IA no había respondido.
@@ -21,6 +22,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 
+- Respaldos cifrados una vez al día, con revisión completa, borrado de los viejos, ensayo y restauración (ADR 0038, `docs/operacion/respaldos.md`). Piden una clave, `BACKUP_KEY`, en `.env`. **Gestión → Operación** avisa si el último falló o es viejo.
 - Comandos para medir pantallas (`medir_pantallas`), un PDF largo (`medir_ingesta`) y el chat (`medir_chat`). Resultados en `docs/operacion/carga.md`.
 - CI falla si el JavaScript de la aplicación pasa de 40 KB comprimidos.
 
