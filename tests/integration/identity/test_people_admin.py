@@ -161,3 +161,9 @@ def test_changing_someone_returns_to_the_same_page(admin_client: Client, person:
     assert action.replace("&", "&amp;") in page
     response = admin_client.post(action)
     assert response.headers["Location"] == f"/gestion/personas/{here}"
+
+
+def test_a_null_character_does_not_break_the_search(admin_client: Client) -> None:
+    response = admin_client.get("/gestion/personas/?q=jefa%00")
+    assert response.status_code == 200
+    assert "jefa@empresa.mx" in response.content.decode()

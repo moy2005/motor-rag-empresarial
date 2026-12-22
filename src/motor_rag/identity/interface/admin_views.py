@@ -70,7 +70,8 @@ def people(request: HttpRequest) -> HttpResponse:
                 messages.success(request, f"Enviamos la invitación a {data['email']}.")
                 return _back(request)
         status = 422
-    text = request.GET.get("q", "").strip()[:100]
+    # PostgreSQL no acepta el carácter nulo.
+    text = request.GET.get("q", "").replace("\x00", "").strip()[:100]
     raw_page = request.GET.get("pagina", "")
     number = int(raw_page) if raw_page.isascii() and raw_page.isdigit() and len(raw_page) < 7 else 1
     context = {
