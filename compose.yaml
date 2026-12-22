@@ -42,7 +42,9 @@ services:
     ports:
       - "127.0.0.1:5434:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d motor_rag"]
+      # Por la red: al crear el volumen, un servidor temporal atiende solo por el socket y
+      # luego se reinicia. Sin esto, lo que espera a la base falla en una instalación nueva.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d motor_rag"]
       interval: 3s
       timeout: 3s
       retries: 30
@@ -85,6 +87,7 @@ services:
       EXTRACTOR_URL: http://extractor:8001
       # Antivirus opcional (ADR 0034): vacío salvo que .env diga CLAMAV_ADDRESS=clamav:3310.
       CLAMAV_ADDRESS: ${CLAMAV_ADDRESS:-}
+      BACKUP_STATUS_FILE: var/respaldos.json
     command: ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--reload", "--lifespan", "off"]
     networks: [default, extraction]
     depends_on:
@@ -173,6 +176,55 @@ services:
     volumes:
       - .:/app
     command: ["pytest", "tests/extractor", "-p", "no:cacheprovider"]
+
+  # Un respaldo cifrado al día (ADR 0038). Sin BACKUP_KEY en .env, lo dice y no hace nada.
+  # Lee los documentos, pero no los puede cambiar.
+  respaldos: &backups
+    image: pgvector/pgvector:pg17
+    entrypoint: ["bash", "/guion/respaldos.sh"]
+    command: ["programar"]
+    init: true
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres_local}
+      BACKUP_KEY: ${BACKUP_KEY:-}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
+      BACKUP_KEEP_WEEKS: ${BACKUP_KEEP_WEEKS:-4}
+      TZ: ${BACKUP_TIMEZONE:-America/Mexico_City}
+    volumes:
+      - ./infra/respaldos:/guion:ro
+      - ./media/biblioteca:/archivos:ro
+      - ${BACKUP_DIR:-./respaldos}:/respaldos
+      - ./var:/estado
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Igual, pero puede reponer documentos: docker compose run --rm restaurar <nombre>
+  restaurar:
+    <<: *backups
+    profiles: ["restaurar"]
+    entrypoint: ["bash", "/guion/respaldos.sh", "restaurar"]
+    command: []
+    volumes:
+      - ./infra/respaldos:/guion:ro
+      - ./media/biblioteca:/archivos
+      - ${BACKUP_DIR:-./respaldos}:/respaldos:ro
+      - ./var:/estado
+
+  # Prueba de los respaldos, con una base y una carpeta propias.
+  respaldos-tests:
+    <<: *backups
+    profiles: ["test"]
+    entrypoint: ["bash", "/repo/tests/respaldos/probar.sh"]
+    command: []
+    volumes:
+      - .:/repo:ro
 
   beat:
     <<: *app

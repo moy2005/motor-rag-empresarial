@@ -14,5 +14,6 @@ Aplicación web para consultar documentos internos con preguntas en lenguaje nat
 - [Autorización en dos barreras](docs/arquitectura/autorizacion.md)
 - [Arrancar el proyecto](docs/operacion/arranque.md)
 - [Preparar el entorno](docs/operacion/entorno.md)
+- [Respaldar y restaurar](docs/operacion/respaldos.md)
 - [Cómo contribuir: commits, ramas y versiones](CONTRIBUTING.md)
 - [Cambios](CHANGELOG.md)

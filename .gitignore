@@ -21,6 +21,7 @@ htmlcov/
 /ui/static/dist/
 /test-results/
 /var/
+/respaldos/
 /evals/resultados/*
 !/evals/resultados/linea-base.json
 

@@ -23,6 +23,7 @@ from motor_rag.insights.application import (
     usage,
 )
 from motor_rag.insights.domain.usage import PERIODS
+from motor_rag.insights.infrastructure.backups import backup_status
 from motor_rag.insights.interface.forms import AuditFilterForm
 from motor_rag.insights.interface.tasks import RETRAIN_TASK
 from motor_rag.shared.domain.errors import NotFoundError, QueueDownError
@@ -147,10 +148,12 @@ def operation_page(request: HttpRequest) -> HttpResponse:
     """Trabajos, fallas y cola (ADR 0029). Sin títulos ni archivos."""
     user_id = _admin(request)
     period = usage.period_from(request.GET.get("dias", ""))
+    now = timezone.now()
     try:
-        data = operation.operation(user_id, period, timezone.now())
+        data = operation.operation(user_id, period, now)
     except NotFoundError as missing:
         raise Http404 from missing
+    backup = backup_status()
     return render(
         request,
         "insights/operation.html",
@@ -158,6 +161,8 @@ def operation_page(request: HttpRequest) -> HttpResponse:
             "operation": data,
             "periods": PERIODS,
             "search_model": search_model.search_model(user_id),
+            "backup": backup,
+            "backup_stale": backup is not None and backup.stale(now),
         },
     )
 

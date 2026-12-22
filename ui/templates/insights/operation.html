@@ -62,6 +62,25 @@
 </section>
 {% endwith %}
 
+{% if backup %}
+{% with status=backup %}
+<section aria-labelledby="operacion-respaldo-titulo">
+  <h2 id="operacion-respaldo-titulo">¿Hay un respaldo reciente?</h2>
+  {% if status.off %}
+  <c-notice tone="warn" title="Los respaldos están apagados"><p>Falta la clave BACKUP_KEY. Los pasos están en docs/operacion/respaldos.md.</p></c-notice>
+  {% elif status.failure %}
+  <c-notice tone="err" title="El último respaldo falló"><p>{{ status.failure }} Los anteriores no se borraron. El detalle está en el registro del servicio de respaldos.</p></c-notice>
+  {% elif backup_stale %}
+  <c-notice tone="warn" title="No hay un respaldo de las últimas 36 horas"><p>Revisa que el servicio de respaldos esté corriendo.</p></c-notice>
+  {% endif %}
+  {% if status.last_backup %}
+  <p>El último es de <time datetime="{{ status.last_backup|date:'c' }}">hace {{ status.last_backup|timesince }}</time> y pesa {{ status.size|filesizeformat }}. Se conserva{{ status.copies|pluralize:",n" }} {{ status.copies }} copia{{ status.copies|pluralize }}, cifrada{{ status.copies|pluralize }}.</p>
+  {% endif %}
+  {% if status.missing %}<c-notice tone="warn" title="Faltan {{ status.missing }} archivo{{ status.missing|pluralize }} en el almacén"><p>La base los menciona, pero no estaban al hacer el respaldo.</p></c-notice>{% endif %}
+</section>
+{% endwith %}
+{% endif %}
+
 {% with model=search_model %}
 <section aria-labelledby="operacion-modelo-titulo">
   <h2 id="operacion-modelo-titulo">¿Con qué modelo busca?</h2>
