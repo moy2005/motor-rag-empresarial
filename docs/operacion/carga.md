@@ -88,12 +88,13 @@ Medido el 2026-12-21, en la computadora de desarrollo.
 |---|---|---|
 | Pantallas (15), p95 | 14 en menos de 240 ms; «Operación», 1.05 s | 500 ms |
 | PDF de 100 páginas con texto, con Cloudflare | 13 s (8.6 s son los vectores) | 2 min |
-| Primer texto escrito del chat, p95 de 30 preguntas | 1.9 s (p50 0.6 s) | 3 s |
-| Frases de los documentos, p95 de 30 preguntas | 5.5 s (p50 1.9 s), antes de pedir las tandas a la vez | sin meta |
+| Primer texto escrito del chat, p95 de 30 preguntas | 1.9 s y 0.6 s en dos corridas (p50 0.6 s) | 3 s |
+| Frases de los documentos, p95 de 30 preguntas | 5.5 s con tandas seguidas y 5.4 s a la vez (p50 1.9 y 1.8 s) | sin meta |
 | JavaScript total, comprimido | 22 KB | 40 KB |
 
 - **«Operación» tarda 1 segundo a propósito:** pregunta a los workers y espera a que contesten todos.
-- **El primer texto** cuenta desde que se pide la respuesta hasta que llega el primer pedazo del modelo, con la búsqueda incluida. No cuenta la red entre el navegador y Docta.
+- **Las frases son lo primero que se ve al preguntar**, y las más lentas pasan de 5 s. Casi todo es la espera a Cloudflare, así que pedir las tandas a la vez casi no cambió el total.
+- **El primer texto** cuenta desde que se pide la respuesta escrita, con su botón, hasta que llega el primer pedazo del modelo, con la búsqueda incluida. No cuenta la red entre el navegador y Docta.
 - **El PDF** es sintético, de unas 320 palabras por página y sin escanear.
 - **En línea será distinto:** el plan gratuito de Render tiene mucho menos procesador y memoria. Se mide en la fase 10.
 

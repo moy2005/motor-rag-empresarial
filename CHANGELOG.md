@@ -7,7 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ### Cambiado
 
 - La búsqueda es dos veces más rápida con 100,000 fragmentos: de 516 a 246 ms (p95). La regla de permisos es la misma, pero ya no arma en cada búsqueda la lista de todo lo que la persona puede leer (ADR 0036).
-- Las frases de una respuesta se piden a Cloudflare en tandas simultáneas, sin gastar más cuota.
+- Las frases de una respuesta se piden a Cloudflare en tandas simultáneas, sin gastar más cuota. En las mediciones casi no cambió la espera, que depende de Cloudflare.
 - «Personas» muestra 50 por página y se puede buscar por nombre o correo.
 
 ### Agregado
