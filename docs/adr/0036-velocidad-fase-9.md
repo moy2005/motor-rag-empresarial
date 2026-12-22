@@ -26,4 +26,4 @@ La fase 9 repitió la medición con 100,000 fragmentos ([guía](../operacion/car
 
 - Búsqueda: p95 de 235 a 246 ms con la caché de la base caliente. Con la caché fría, las primeras búsquedas todavía pasan de 500 ms.
 - Leer muchos vectores de golpe como persona es más lento que antes. Nadie lo hace: la ingesta y el cambio de modelo corren con el worker, que omite RLS.
-- Las tandas simultáneas no bajaron el tiempo de las frases de forma medible: p95 de 5.5 a 5.4 s con 30 preguntas. Se quedan porque evitan sumar las esperas cuando hay varias tandas. El tiempo depende sobre todo de Cloudflare: las tandas tardaron entre 0.4 y 9.5 s. Qué hacer cuando se demora se decide con las pruebas de caídas de esta fase.
+- Las tandas simultáneas no bajaron el tiempo de las frases de forma medible: p95 de 5.5 a 5.4 s con 30 preguntas. Se quedan porque evitan sumar las esperas cuando hay varias tandas. El tiempo depende sobre todo de Cloudflare: las tandas tardaron entre 0.4 y 9.5 s. Qué hacer cuando se demora está en el [ADR 0037](0037-caidas.md).

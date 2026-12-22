@@ -15,10 +15,8 @@
 
   // Cita activa: marca en la respuesta las citas que apuntan a la fuente abierta en el visor.
   const syncCites = () => {
-    const visor = document.getElementById("visor");
-    const n = visor?.dataset.cite;
-    for (const el of document.querySelectorAll("[data-cite]")) {
-      if (el === visor) continue;
+    const n = document.getElementById("visor")?.dataset.cite;
+    for (const el of document.querySelectorAll("[data-cite]:not(#visor)")) {
       if (n && el.dataset.cite === n) el.setAttribute("aria-current", "true");
       else el.removeAttribute("aria-current");
     }
@@ -78,6 +76,9 @@
   // Al terminar la respuesta escrita, «Detener» pasa a «Otra versión» sin perder el foco.
   let kept = ""; document.addEventListener("htmx:oobBeforeSwap", () => { kept = document.activeElement?.id; });
   document.addEventListener("htmx:oobAfterSwap", () => { if (kept && document.activeElement === document.body) document.getElementById(kept)?.focus({ preventScroll: true }); });
+  // HTMX no muestra nada si la petición falla: sin esto, el botón parecería no hacer nada.
+  for (const [name, why] of Object.entries({ beforeRequest: "", sendError: "red", timeout: "caida", responseError: "error" }))
+    document.addEventListener(`htmx:${name}`, ({ detail }) => { const box = document.getElementById("aviso-falla"); if (box) box.textContent = box.dataset[detail.xhr?.status === 503 ? "caida" : why] || ""; });
 
   // Subida con progreso: un archivo por petición. Sin JavaScript se envía igual. `data-upload-many`: JSON.
   const mb = (n) => `${(n / 1048576).toLocaleString("es-MX", { maximumFractionDigits: 1 })} MB`;

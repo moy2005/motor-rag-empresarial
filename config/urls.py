@@ -6,6 +6,10 @@ from drf_spectacular.views import SpectacularAPIView
 
 from motor_rag.shared.interface import health
 
+handler403 = "motor_rag.shared.interface.errors.forbidden"
+handler404 = "motor_rag.shared.interface.errors.not_found"
+handler500 = "motor_rag.shared.interface.errors.server_error"
+
 urlpatterns = [
     path("health/live", health.live, name="health-live"),
     path("health/ready", health.ready, name="health-ready"),

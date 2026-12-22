@@ -23,7 +23,7 @@ QWEN3_EMBEDDING = EmbeddingModel("cloudflare", "@cf/qwen/qwen3-embedding-0.6b")
 GPT_OSS_20B = ChatModel("cloudflare", "@cf/openai/gpt-oss-20b", 18_182, 27_273)
 # Código de Cloudflare cuando se acaban las 10,000 neuronas gratuitas del día.
 DAILY_QUOTA_CODE = 4006
-TIMEOUT_SECONDS = 60
+TIMEOUT_SECONDS = 60  # sin nadie esperando, como en la ingesta
 NETWORK_ERRORS = (
     urllib.error.URLError,
     TimeoutError,
@@ -51,10 +51,17 @@ def _request(
 class CloudflareEmbeddings:
     batch_size = 32
 
-    def __init__(self, account_id: str, api_token: str, model: EmbeddingModel = BGE_M3) -> None:
+    def __init__(
+        self,
+        account_id: str,
+        api_token: str,
+        model: EmbeddingModel = BGE_M3,
+        timeout: int = TIMEOUT_SECONDS,
+    ) -> None:
         self._account = account_id
         self._token = api_token
         self.model = model
+        self._timeout = timeout
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         return self.embed_metered(texts)[0]
@@ -73,7 +80,7 @@ class CloudflareEmbeddings:
 
     def _read(self, request: urllib.request.Request) -> dict[str, Any]:
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+            with urllib.request.urlopen(request, timeout=self._timeout) as response:  # noqa: S310
                 return cast(dict[str, Any], json.load(response))
         except urllib.error.HTTPError as error:
             raise classify(error.code, error.read()) from None

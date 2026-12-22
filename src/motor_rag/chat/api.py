@@ -58,7 +58,7 @@ from motor_rag.chat.infrastructure.usage import (
     votes_by_day,
 )
 from motor_rag.ingestion.api import PageImageUnavailableError, PageView, page_image, view_page
-from motor_rag.retrieval.api import Passage, SearchSettings, passages_by_id, search
+from motor_rag.retrieval.api import Degradation, Passage, SearchSettings, passages_by_id, search
 from motor_rag.shared.domain.errors import NotFoundError
 
 __all__ = [
@@ -115,7 +115,7 @@ WRITING_SETTINGS = SearchSettings(per_document=4)
 class Asked:
     conversation_id: UUID
     exchange: Exchange
-    degraded: bool  # la IA no respondió: frases elegidas solo por palabras
+    degraded: Degradation | None  # faltó la IA: frases elegidas solo por palabras
 
 
 def ask(

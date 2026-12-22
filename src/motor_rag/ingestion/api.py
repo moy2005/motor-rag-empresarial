@@ -34,6 +34,7 @@ from motor_rag.ingestion.infrastructure.page_reader import DjangoPageReader
 from motor_rag.ingestion.infrastructure.wiring import request_refill, request_retry
 from motor_rag.library.api import readable_version_file
 from motor_rag.shared.domain.errors import NotFoundError
+from motor_rag.shared.infrastructure import queue
 
 __all__ = [
     "RETRYABLE",
@@ -135,6 +136,7 @@ def retry_failed(user_id: UUID, code: ErrorCode, *, versions: int, ip: str) -> N
     (ADR 0029). Lo hace el worker; aquí queda en la bitácora. `versions` es cuántas veía."""
     if platform_role_of(user_id) is not PlatformRole.ADMIN or code not in RETRYABLE:
         raise NotFoundError
+    queue.require()
     with transaction.atomic():
         record_event(
             RETRY_REQUESTED,

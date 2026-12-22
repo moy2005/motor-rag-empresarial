@@ -230,7 +230,9 @@ class TestRetry:
         django_capture_on_commit_callbacks: Any,
     ) -> None:
         sent: list[tuple[str, list[str]]] = []
-        monkeypatch.setattr(current_app, "send_task", lambda name, args: sent.append((name, args)))
+        monkeypatch.setattr(
+            current_app, "send_task", lambda name, args, **_: sent.append((name, args))
+        )
         settings.INGESTION_DISPATCHER = "celery"
         with django_capture_on_commit_callbacks(execute=True):
             admin.post("/gestion/operacion/reintentar/", {"causa": "ai_quota"})
@@ -239,6 +241,14 @@ class TestRetry:
         settings.INGESTION_DISPATCHER = "manual"
         assert tasks.retry_failed(*sent[0][1]) == 1
         assert statuses() == ["processing"]
+
+    def test_without_the_queue_it_says_so(
+        self, admin: Client, failed: Document, settings: Settings
+    ) -> None:
+        settings.CELERY_BROKER_URL = "redis://127.0.0.1:1/0"
+        page = admin.post("/gestion/operacion/reintentar/", {"causa": "ai_quota"}, follow=True)
+        assert "El servicio de tareas no responde" in page.content.decode()
+        assert not AuditEvent.objects.filter(action="ingestion.retry_requested").exists()
 
 
 def admin_get_is_post_only() -> bool:

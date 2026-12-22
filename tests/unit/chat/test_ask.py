@@ -58,7 +58,7 @@ def test_best_sentence_and_one_from_another_passage() -> None:
 def test_without_ai_it_still_answers_by_words() -> None:
     found = SearchResult((VACATIONS,), degradation=Degradation.AI_UNAVAILABLE)
     draft = draft_answer("días de vacaciones", found, Down())
-    assert draft.degraded
+    assert draft.degraded is Degradation.AI_UNAVAILABLE
     assert VACATIONS.content[draft.citations[0].start :].startswith("Con tres años")
 
 

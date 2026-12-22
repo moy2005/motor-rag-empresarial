@@ -2,7 +2,6 @@
 
 from uuid import UUID
 
-from celery import current_app
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
@@ -29,6 +28,7 @@ from motor_rag.ingestion.infrastructure.repository import (
 from motor_rag.ingestion.infrastructure.tokens import token_counter
 from motor_rag.ingestion.infrastructure.versions import LibraryVersions
 from motor_rag.ingestion.infrastructure.worker_role import as_worker
+from motor_rag.shared.infrastructure import queue
 
 RUN_TASK = "ingestion.run"
 RETRY_TASK = "ingestion.retry_failed"
@@ -65,7 +65,7 @@ class CeleryDispatcher:
 
     def enqueue(self, job_id: UUID) -> None:
         # Por nombre: la tarea vive en `interface/`, una capa arriba de esta.
-        transaction.on_commit(lambda: current_app.send_task(RUN_TASK, args=[str(job_id)]))
+        transaction.on_commit(lambda: queue.send(RUN_TASK, str(job_id)))
 
 
 class InlineDispatcher:
@@ -94,9 +94,7 @@ def request_retry(code: ErrorCode, requested_by: UUID) -> None:
     """Lo hace el worker, que tiene los permisos para reabrir versiones (ADR 0029). Se manda
     cuando la transacción se confirma; en pruebas, se hace en el momento."""
     if settings.INGESTION_DISPATCHER == "celery":
-        transaction.on_commit(
-            lambda: current_app.send_task(RETRY_TASK, args=[code.value, str(requested_by)])
-        )
+        transaction.on_commit(lambda: queue.send(RETRY_TASK, code.value, str(requested_by)))
         return
     retry_now(code, requested_by)
 
@@ -115,7 +113,7 @@ def retry_now(code: ErrorCode, requested_by: UUID) -> list[UUID]:
 def request_refill() -> None:
     """Rellenar en el worker cuando la transacción se confirma; en pruebas, en el momento."""
     if settings.INGESTION_DISPATCHER == "celery":
-        transaction.on_commit(lambda: current_app.send_task(REFILL_TASK))
+        transaction.on_commit(lambda: queue.send(REFILL_TASK))
         return
     refill_now()
 

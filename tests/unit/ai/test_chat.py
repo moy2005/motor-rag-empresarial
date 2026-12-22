@@ -140,7 +140,7 @@ class TestCloudflare:
         body = json.loads(request.data)
         assert body["stream"] is True
         assert [m["role"] for m in body["messages"]] == ["system", "user"]
-        assert (body["max_tokens"], timeout) == (100, 30)
+        assert (body["max_tokens"], timeout) == (100, 15)
         assert request.full_url.endswith(GPT_OSS_20B.name)
 
     def test_a_stopped_stream_knows_what_it_spent(self, answer: Any) -> None:

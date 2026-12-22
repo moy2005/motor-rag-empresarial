@@ -11,7 +11,7 @@
   {% elif answer.status == "no_evidence" %}
   <div class="answer-state"><c-notice title="No encontré esto en los documentos que puedes consultar">{% if exchange.places %}Quizá esté en otro departamento: quita las marcas y vuelve a preguntar. {% endif %}Prueba con otras palabras o con un código exacto, o pide a quien administra el área que suba el documento.</c-notice></div>
   {% else %}
-  {% if degraded %}<div class="answer-state"><c-notice tone="warn" title="La búsqueda por significado no respondió">Elegí las frases solo por las palabras de tu pregunta. Vuelve a intentarlo en unos minutos.</c-notice></div>{% endif %}
+  {% if degraded %}<div class="answer-state"><c-notice tone="warn" :title="degraded.0">{{ degraded.1 }}</c-notice></div>{% endif %}
   {% if answer.status == "unclear" %}<div class="answer-state"><c-notice title="No encontré una respuesta clara">Estas son las frases más parecidas a tu pregunta. Revísalas con cuidado o prueba con otras palabras.</c-notice></div>{% endif %}
   <div class="answer extracto">
     {% for q in item.quotes %}

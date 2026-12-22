@@ -22,7 +22,7 @@ class ChatRequest:
     user: str
     max_tokens: int  # incluye el razonamiento del modelo
     temperature: float = 0.2
-    timeout: int = 30  # segundos sin recibir nada
+    timeout: int = 15  # segundos sin recibir nada
 
 
 # En español, un token tiene unos 4 caracteres; con 3 la cuenta queda por arriba.

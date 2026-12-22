@@ -24,8 +24,9 @@ from motor_rag.insights.application import (
 )
 from motor_rag.insights.domain.usage import PERIODS
 from motor_rag.insights.interface.forms import AuditFilterForm
-from motor_rag.insights.interface.tasks import retrain_abstention
-from motor_rag.shared.domain.errors import NotFoundError
+from motor_rag.insights.interface.tasks import RETRAIN_TASK
+from motor_rag.shared.domain.errors import NotFoundError, QueueDownError
+from motor_rag.shared.infrastructure import queue
 from motor_rag.shared.interface.request_meta import client_ip
 
 
@@ -208,6 +209,8 @@ def operation_retry(request: HttpRequest) -> HttpResponse:
         )
     except NotFoundError:
         messages.info(request, "Ya no hay versiones pendientes por esa causa.")
+    except QueueDownError as error:
+        messages.error(request, error.detail)
     else:
         plural = "versión" if versions == 1 else "versiones"
         messages.success(
@@ -221,10 +224,15 @@ def operation_retry(request: HttpRequest) -> HttpResponse:
 def quality_retrain(request: HttpRequest) -> HttpResponse:
     """Pide reentrenar la neurona con los votos (ADR 0031). Lo hace el worker."""
     user_id = _admin(request)
+    try:
+        queue.require()
+    except QueueDownError as error:
+        messages.error(request, error.detail)
+        return redirect("insights:quality")
     with transaction.atomic():
         training_id = retraining.request_retraining(user_id, timezone.now(), ip=client_ip(request))
         if training_id is not None:
-            transaction.on_commit(lambda: retrain_abstention.delay(str(training_id)))
+            transaction.on_commit(lambda: queue.send(RETRAIN_TASK, str(training_id)))
     if training_id is None:
         messages.info(request, "Ya hay un reentrenamiento en curso.")
     else:

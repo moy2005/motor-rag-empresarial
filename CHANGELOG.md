@@ -4,8 +4,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Corregido
+
+- Con Valkey, las respuestas escritas que tardaban más de 5 s se cortaban en la pantalla, y el avance de una subida se reconectaba sin parar.
+- Subir un documento con Valkey caído daba un error aunque el documento sí se guardaba. Ahora queda en cola y se prepara cuando vuelve.
+- La primera pregunta de una conversación no avisaba si la IA no había respondido.
+
 ### Cambiado
 
+- Si Cloudflare no contesta, buscar espera 4 s como máximo y las frases del chat 6 s; antes, 60 s cada una. Tras dos fallas seguidas, se deja de esperar durante 30 s (ADR 0037).
+- Páginas propias para los errores 403, 404, 500 y para cuando la base no responde. Si falla una acción sin recargar la página, aparece un aviso.
+- `/health/ready` responde 200 con `degraded` si solo falta Valkey.
 - La búsqueda es dos veces más rápida con 100,000 fragmentos: de 516 a 246 ms (p95). La regla de permisos es la misma, pero ya no arma en cada búsqueda la lista de todo lo que la persona puede leer (ADR 0036).
 - Las frases de una respuesta se piden a Cloudflare en tandas simultáneas, sin gastar más cuota. En las mediciones casi no cambió la espera, que depende de Cloudflare.
 - «Personas» muestra 50 por página y se puede buscar por nombre o correo.

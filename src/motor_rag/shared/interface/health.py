@@ -1,14 +1,17 @@
-"""Salud del servicio. `live`: el proceso responde. `ready`: puede atender peticiones."""
+"""Salud del servicio. `live`: el proceso responde. `ready`: puede atender peticiones.
+
+Sin Valkey se puede leer, buscar y preguntar: `ready` lo dice, pero no saca al servicio (ADR 0037).
+"""
 
 import time
 
-import redis
 import structlog
-from django.conf import settings
 from django.db import connection
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
+
+from motor_rag.shared.infrastructure import queue
 
 logger = structlog.get_logger(__name__)
 
@@ -25,9 +28,7 @@ def _check_database() -> None:
 
 
 def _check_redis() -> None:
-    url = settings.CELERY_BROKER_URL
-    if url.startswith(("redis://", "rediss://")):
-        redis.Redis.from_url(url, socket_timeout=2).ping()
+    queue.require()
 
 
 @require_GET
@@ -43,8 +44,7 @@ def ready(_request: HttpRequest) -> JsonResponse:
             checks[name] = "error"
         else:
             checks[name] = f"ok ({(time.perf_counter() - start) * 1000:.0f} ms)"
-    healthy = all(value.startswith("ok") for value in checks.values())
-    return JsonResponse(
-        {"status": "ok" if healthy else "error", "checks": checks},
-        status=200 if healthy else 503,
-    )
+    if checks["database"] == "error":
+        return JsonResponse({"status": "error", "checks": checks}, status=503)
+    status = "degraded" if checks["redis"] == "error" else "ok"
+    return JsonResponse({"status": status, "checks": checks})

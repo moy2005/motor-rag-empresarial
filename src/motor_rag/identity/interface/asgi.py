@@ -7,6 +7,7 @@ from typing import Any
 from channels.db import database_sync_to_async
 from django.conf import settings
 from django.contrib.auth import SESSION_KEY
+from django.db import DatabaseError, InterfaceError
 
 from motor_rag.identity.infrastructure.sessions import SessionStore
 
@@ -20,7 +21,11 @@ async def has_session(scope: MutableMapping[str, Any]) -> bool:
         return False
     if cookie is None or not cookie.value:
         return False
-    return bool(await database_sync_to_async(_signed_in)(cookie.value))
+    try:
+        return bool(await database_sync_to_async(_signed_in)(cookie.value))
+    except (DatabaseError, InterfaceError):
+        # Sin la base no se sabe: se trata como sin sesión y Django muestra su página de falla.
+        return False
 
 
 def _signed_in(key: str) -> bool:
