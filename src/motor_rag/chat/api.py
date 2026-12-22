@@ -9,7 +9,14 @@ from uuid import UUID
 from django.utils import timezone
 
 from motor_rag.access.api import acting_as, department_names, writing_blocked
-from motor_rag.ai.api import Purpose, call_ledger, chat_provider, embedding_provider, renews_at
+from motor_rag.ai.api import (
+    EmbeddingProvider,
+    Purpose,
+    call_ledger,
+    chat_provider,
+    embedding_provider,
+    renews_at,
+)
 from motor_rag.chat.application.ask import (
     cited_chunks,
     draft_answer,
@@ -40,7 +47,7 @@ from motor_rag.chat.domain.conversation import (
 from motor_rag.chat.domain.feedback import MAX_COMMENT, Reason, Vote, vote_of
 from motor_rag.chat.domain.follow_up import HISTORY
 from motor_rag.chat.domain.written import Block
-from motor_rag.chat.infrastructure.repository import BatchedEmbedder, DjangoConversationStore
+from motor_rag.chat.infrastructure.repository import DjangoConversationStore
 from motor_rag.chat.infrastructure.usage import (
     AnswersDay,
     QuestionsDay,
@@ -180,8 +187,8 @@ def _find(user_id: UUID, question: str, department_ids: frozenset[UUID]) -> tupl
     ).passages
 
 
-def _sentences(user_id: UUID) -> BatchedEmbedder:
-    return BatchedEmbedder(embedding_provider(Purpose.SENTENCES, user_id))
+def _sentences(user_id: UUID) -> EmbeddingProvider:
+    return embedding_provider(Purpose.SENTENCES, user_id)
 
 
 def _tools(user_id: UUID) -> Tools:

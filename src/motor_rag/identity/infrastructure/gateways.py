@@ -9,7 +9,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.db.models.functions import Lower
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -68,9 +68,19 @@ def _with_second_factor(user_ids: list[UUID]) -> set[UUID]:
     )
 
 
+def _matching(text: str) -> QuerySet[User]:
+    if not text:
+        return User.objects.all()
+    return User.objects.filter(Q(full_name__icontains=text) | Q(email__icontains=text))
+
+
 class DjangoAccounts:
-    def list_people(self) -> list[PersonSummary]:
-        users = list(User.objects.order_by("-is_active", Lower("full_name"), "email"))
+    def count_people(self, text: str) -> int:
+        return _matching(text).count()
+
+    def list_people(self, text: str, offset: int, limit: int) -> list[PersonSummary]:
+        ordered = _matching(text).order_by("-is_active", Lower("full_name"), "email")
+        users = list(ordered[offset : offset + limit])
         enabled = _with_second_factor([user.id for user in users])
         return [to_person(user, enabled) for user in users]
 

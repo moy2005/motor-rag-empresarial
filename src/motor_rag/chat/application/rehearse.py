@@ -34,6 +34,7 @@ class Rehearsal:
     backed: int  # de ellas, con frases que las respaldan y que traen sus cifras
     removed: int  # las que se quitaron por no tener respaldo
     milliseconds: float
+    first_text_ms: float | None = None  # desde que se pide hasta el primer texto
 
 
 class _Memory:
@@ -79,7 +80,9 @@ def rehearse(
 
     began = time.perf_counter()
     writer = Writer(replace(tools, store=memory, find=find), user_id, uuid4())
-    if writer.start(now):
+    started = writer.start(now)
+    prepared = (time.perf_counter() - began) * 1000
+    if started:
         writer.read(threading.Event())
         writer.finish()
     elapsed = (time.perf_counter() - began) * 1000
@@ -104,4 +107,5 @@ def rehearse(
         ),
         removed=writer.removed,
         milliseconds=elapsed,
+        first_text_ms=None if writer.first_ms is None else prepared + writer.first_ms,
     )

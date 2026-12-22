@@ -7,7 +7,6 @@ from uuid import UUID
 from django.db import ProgrammingError, transaction
 from django.db.models import Max
 
-from motor_rag.ai.api import EmbeddingProvider
 from motor_rag.chat.application.ports import (
     NewCitation,
     NewRun,
@@ -262,17 +261,3 @@ class DjangoConversationStore:
             return None
         found = StoredCitation(row.marker, row.chunk_id, row.start, row.end)
         return row.message.conversation_id, found
-
-
-class BatchedEmbedder:
-    """Parte los textos en tandas del tamaño que acepta el proveedor."""
-
-    def __init__(self, provider: EmbeddingProvider) -> None:
-        self._provider = provider
-
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        size = self._provider.batch_size
-        vectors: list[list[float]] = []
-        for start in range(0, len(texts), size):
-            vectors.extend(self._provider.embed(texts[start : start + size]))
-        return vectors

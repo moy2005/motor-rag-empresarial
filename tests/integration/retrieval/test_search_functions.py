@@ -173,3 +173,14 @@ def test_the_role_cannot_log_in_and_owns_only_the_functions() -> None:
     for _, definer, config in rows:
         assert definer
         assert "search_path=public, pg_temp" in config
+
+
+def test_reading_vectors_never_lists_every_readable_chunk() -> None:
+    """Sin `OFFSET 0` en la política, cada búsqueda armaba la lista de todos los fragmentos que
+    la persona puede leer (ADR 0036). El plan lo muestra como «hashed SubPlan»."""
+    with connection.cursor() as cursor:
+        cursor.execute("EXPLAIN SELECT count(*) FROM chunk_embedding")
+        plan = [row[0] for row in cursor.fetchall()]
+    rule = next(line for line in plan if "Filter:" in line)
+    assert "SubPlan" in rule
+    assert "hashed" not in rule

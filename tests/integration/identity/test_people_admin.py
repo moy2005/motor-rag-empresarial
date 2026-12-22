@@ -129,3 +129,35 @@ def test_unknown_person_is_404(admin_client: Client) -> None:
 
 def test_actions_require_post(admin_client: Client, person: User) -> None:
     assert admin_client.get(f"/gestion/personas/{person.id}/desactivar/").status_code == 405
+
+
+def test_people_come_in_pages_and_can_be_searched(admin_client: Client) -> None:
+    User.objects.bulk_create(
+        User(email=f"p{n:03}@empresa.mx", full_name=f"Persona {n:03}") for n in range(60)
+    )
+    first = admin_client.get("/gestion/personas/").content.decode()
+    assert "1 a 50 de 61" in first
+    assert "p059@empresa.mx" not in first
+    second = admin_client.get("/gestion/personas/?pagina=2").content.decode()
+    assert "51 a 61 de 61" in second
+    assert "p059@empresa.mx" in second
+    found = admin_client.get("/gestion/personas/?q=PERSONA+059").content.decode()
+    assert "p059@empresa.mx" in found
+    assert "p001@empresa.mx" not in found
+    assert "Nadie coincide" in admin_client.get("/gestion/personas/?q=nadie-así").content.decode()
+
+
+@pytest.mark.parametrize("page", ["0", "-1", "²", "x", "9" * 30, "999"])
+def test_a_page_that_does_not_exist_shows_one_that_does(admin_client: Client, page: str) -> None:
+    response = admin_client.get("/gestion/personas/", {"pagina": page})
+    assert response.status_code == 200
+    assert "jefa@empresa.mx" in response.content.decode()
+
+
+def test_changing_someone_returns_to_the_same_page(admin_client: Client, person: User) -> None:
+    here = "?q=ana%40empresa.mx&pagina=1"
+    page = admin_client.get(f"/gestion/personas/{here}").content.decode()
+    action = f"/gestion/personas/{person.id}/desactivar/{here}"
+    assert action.replace("&", "&amp;") in page
+    response = admin_client.post(action)
+    assert response.headers["Location"] == f"/gestion/personas/{here}"

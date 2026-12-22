@@ -16,6 +16,7 @@ from motor_rag.identity.domain.accounts import (
     Account,
     Actions,
     InvitationSummary,
+    PeoplePage,
     PersonSummary,
 )
 from motor_rag.identity.domain.errors import OwnAccountError
@@ -23,6 +24,7 @@ from motor_rag.identity.domain.roles import PlatformRole
 from motor_rag.shared.domain.errors import NotFoundError
 
 PERSON = "user"
+PEOPLE_PER_PAGE = 50
 
 
 def require_admin(actor_id: UUID, accounts: Accounts) -> Account:
@@ -43,9 +45,13 @@ def _other_person(actor_id: UUID, user_id: UUID, accounts: Accounts) -> PersonSu
     return person
 
 
-def list_people(actor_id: UUID, *, accounts: Accounts) -> list[PersonSummary]:
+def list_people(actor_id: UUID, text: str, number: int, *, accounts: Accounts) -> PeoplePage:
+    """`text` busca en el nombre y el correo. Una página que no existe da la última."""
     require_admin(actor_id, accounts)
-    return accounts.list_people()
+    total = accounts.count_people(text)
+    number = min(max(number, 1), max(1, -(-total // PEOPLE_PER_PAGE)))
+    people = accounts.list_people(text, (number - 1) * PEOPLE_PER_PAGE, PEOPLE_PER_PAGE)
+    return PeoplePage(tuple(people), total, number, PEOPLE_PER_PAGE)
 
 
 def list_invitations(

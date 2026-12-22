@@ -36,16 +36,24 @@
 {% endif %}
 
 <section class="cuenta-seccion" aria-labelledby="titulo-personas">
-  <h2 id="titulo-personas">Cuentas <span class="muted">({{ people|length }})</span></h2>
+  <h2 id="titulo-personas">Cuentas <span class="muted">({{ page.total }})</span></h2>
+  <form method="get" class="gestion-filtros" role="search" aria-label="Buscar personas">
+    <c-field label="Buscar" name="q" id="buscar-personas" type="search" value="{{ text }}" placeholder="Nombre o correo" />
+    <div class="cuenta-acciones">
+      <c-button type="submit" icon="search">Buscar</c-button>
+      {% if text %}<a href="{% url 'identity:people' %}">Quitar búsqueda</a>{% endif %}
+    </div>
+  </form>
+  {% if page.people %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th scope="col">Persona</th><th scope="col">Estado</th><th scope="col">Rol de plataforma</th><th scope="col">Último acceso</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
-      <tbody>{% for person in people %}
+      <tbody>{% for person in page.people %}
         <tr>
           <td>{{ person.full_name }}{% if person.id == me %} <span class="muted">(tú)</span>{% endif %}<br><span class="muted">{{ person.email }}</span></td>
           <td>{% if person.is_active %}<c-status tone="ok">Activa</c-status>{% else %}<c-status tone="neutral">Desactivada</c-status>{% endif %}{% if person.has_second_factor %}<br><span class="muted">Con verificación en dos pasos</span>{% endif %}</td>
           <td>{% if person.id == me %}{{ person.platform_role.label }}{% else %}
-            <form method="post" action="{% url 'identity:change_role' person.id %}" class="gestion-inline">
+            <form method="post" action="{% url 'identity:change_role' person.id %}{{ place }}" class="gestion-inline">
               {% csrf_token %}
               <c-select label="Rol de {{ person.full_name }}" hide_label="1" name="platform_role" id="rol-{{ person.id }}" :options="role_choices" :selected="person.platform_role" />
               <c-button type="submit" size="sm">Guardar</c-button>
@@ -53,13 +61,23 @@
           <td>{{ person.last_login|date:"j M Y, H:i"|default:"Nunca" }}</td>
           <td>{% if person.id != me %}
             {% if person.is_active %}
-            <form method="post" action="{% url 'identity:deactivate' person.id %}">{% csrf_token %}<c-button type="submit" size="sm" variant="danger" aria-label="Desactivar a {{ person.full_name }}">Desactivar</c-button></form>
+            <form method="post" action="{% url 'identity:deactivate' person.id %}{{ place }}">{% csrf_token %}<c-button type="submit" size="sm" variant="danger" aria-label="Desactivar a {{ person.full_name }}">Desactivar</c-button></form>
             {% else %}
-            <form method="post" action="{% url 'identity:reactivate' person.id %}">{% csrf_token %}<c-button type="submit" size="sm" aria-label="Reactivar a {{ person.full_name }}">Reactivar</c-button></form>
+            <form method="post" action="{% url 'identity:reactivate' person.id %}{{ place }}">{% csrf_token %}<c-button type="submit" size="sm" aria-label="Reactivar a {{ person.full_name }}">Reactivar</c-button></form>
             {% endif %}{% endif %}</td>
         </tr>{% endfor %}
       </tbody>
     </table>
   </div>
+  {% if page.previous or page.next %}
+  <nav class="pager" aria-label="Páginas de personas">
+    {% if page.previous %}<a class="btn btn--quiet btn--sm" href="?{% if text %}q={{ text|urlencode }}&amp;{% endif %}pagina={{ page.previous }}#titulo-personas"><c-icon name="prev" />Anteriores</a>{% else %}<span></span>{% endif %}
+    <span class="num">{{ page.first }} a {{ page.last }} de {{ page.total }}</span>
+    {% if page.next %}<a class="btn btn--quiet btn--sm" href="?{% if text %}q={{ text|urlencode }}&amp;{% endif %}pagina={{ page.next }}#titulo-personas">Siguientes<c-icon name="next" /></a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <c-empty icon="search" title="Nadie coincide con «{{ text }}»" level="h3"><p>Prueba con otra parte del nombre o del correo.</p></c-empty>
+  {% endif %}
 </section>
 {% endblock %}
