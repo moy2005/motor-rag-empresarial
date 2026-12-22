@@ -1,6 +1,7 @@
 """Interfaz pública del módulo. Otros módulos solo importan desde aquí."""
 
 from collections.abc import Iterator, Mapping
+from contextlib import AbstractContextManager
 from datetime import datetime
 from uuid import UUID
 
@@ -15,6 +16,7 @@ from motor_rag.audit.infrastructure.store import (
     count_entries,
     iter_entries,
     list_entries,
+    one_at_a_time,
     save_entry,
     sum_entries,
 )
@@ -29,6 +31,7 @@ __all__ = [
     "list_events",
     "record_event",
     "sum_events",
+    "take_turns",
 ]
 
 
@@ -63,6 +66,12 @@ def count_events(
 ) -> int:
     """Cuenta eventos recientes. Sirve, por ejemplo, para limitar intentos fallidos."""
     return count_entries(action, since=since, object_type=object_type, object_id=object_id, ip=ip)
+
+
+def take_turns(key: str) -> AbstractContextManager[None]:
+    """Contar y registrar sin que otra petición con la misma clave se cuele en medio. Abre una
+    transacción: un error lanzado adentro deshace lo registrado."""
+    return one_at_a_time(key)
 
 
 def sum_events(

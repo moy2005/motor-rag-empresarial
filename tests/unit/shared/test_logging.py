@@ -1,3 +1,10 @@
+import io
+import logging
+import sys
+from typing import Any
+
+from django.conf import settings
+
 from motor_rag.shared.infrastructure.logging import HIDDEN, mask_sensitive
 
 
@@ -18,3 +25,18 @@ def test_masks_emails_inside_text() -> None:
 def test_masks_nested_values() -> None:
     result = mask_sensitive(None, "info", {"event": "x", "extra": {"Authorization": "Bearer t"}})
     assert result["extra"] == {"Authorization": HIDDEN}
+
+
+def test_errors_do_not_leak_emails() -> None:
+    """El detalle de un error de la base trae el valor repetido, por ejemplo un correo."""
+    handler = logging.StreamHandler(io.StringIO())
+    logging_config: Any = settings.LOGGING
+    formatter = dict(logging_config["formatters"]["structured"])
+    handler.setFormatter(formatter.pop("()")(**formatter))
+    try:
+        raise ValueError("DETAIL: Key (email)=(ana.lopez@empresa.mx) already exists.")
+    except ValueError:
+        record = logging.LogRecord("x", logging.ERROR, "x", 1, "falló", None, sys.exc_info())
+    line = handler.format(record)
+    assert "Key (email)" in line
+    assert "ana.lopez" not in line

@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1.7
-FROM python:3.13-slim AS base
+FROM ghcr.io/astral-sh/uv:0.13.0 AS uv
+
+# Lo que corre en producción: sin pip ni uv, que solo sirven para instalar (ADR 0035).
+FROM python:3.13-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
@@ -7,9 +10,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
     PATH="/opt/venv/bin:$PATH"
-COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /usr/local/bin/uv
-RUN useradd --create-home --uid 10001 app
+RUN python -m pip uninstall --yes --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python3.13/ensurepip \
+    && useradd --create-home --uid 10001 app
 WORKDIR /app
+
+FROM runtime AS base
+COPY --from=uv /uv /usr/local/bin/uv
 
 FROM base AS dev
 COPY pyproject.toml uv.lock README.md ./
@@ -21,13 +28,14 @@ CMD ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000"
 
 # Extractor aislado (ADR 0017): LibreOffice para Word y Tesseract para escaneos. Sin red ni
 # base de datos; recibe un archivo y devuelve sus páginas.
-FROM base AS extractor-tools
+FROM runtime AS extractor-tools
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        libreoffice-writer-nogui tesseract-ocr tesseract-ocr-spa fonts-liberation fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 FROM extractor-tools AS extractor-dev
+COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-install-project
 COPY . .
@@ -35,11 +43,14 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked && chown -R app:a
 USER app
 ENV HOME=/tmp
 
-FROM extractor-tools AS extractor
+FROM base AS extractor-build
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable
+
+FROM extractor-tools AS extractor
+COPY --from=extractor-build /opt/venv /opt/venv
 USER app
 ENV HOME=/tmp
 EXPOSE 8001
@@ -60,16 +71,21 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --group e2e \
 USER app
 CMD ["pytest", "tests/e2e", "-p", "no:cacheprovider"]
 
-FROM base AS production
-ENV DJANGO_SETTINGS_MODULE=config.settings.production
+FROM base AS production-build
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable \
     && python scripts/fetch_tokenizer.py \
     && DJANGO_SECRET_KEY=build-only DATABASE_URL=postgres://build@localhost/build \
-       DJANGO_SETTINGS_MODULE=config.settings.local python manage.py collectstatic --noinput \
-    && chown -R app:app /app
+       DJANGO_SETTINGS_MODULE=config.settings.local python manage.py collectstatic --noinput
+
+FROM runtime AS production
+ENV DJANGO_SETTINGS_MODULE=config.settings.production
+COPY --from=production-build /opt/venv /opt/venv
+# El código es de root: quien tome el proceso no lo puede cambiar. Solo se escriben los archivos.
+COPY --from=production-build /app /app
+RUN mkdir -p media && chown app:app media
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn config.asgi:application --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*' --lifespan off"]
+CMD ["sh", "-c", "uvicorn config.asgi:application --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers --ws-max-size 65536 --lifespan off"]

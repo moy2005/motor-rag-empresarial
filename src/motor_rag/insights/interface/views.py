@@ -38,7 +38,7 @@ def _viewer(request: HttpRequest) -> UUID:
 
 def _before(request: HttpRequest) -> int | None:
     value = request.GET.get("antes", "")
-    return int(value) if value.isdigit() else None
+    return int(value) if value.isascii() and value.isdigit() and len(value) < 19 else None
 
 
 @login_required

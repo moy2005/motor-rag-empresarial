@@ -773,6 +773,7 @@ Una fase se cierra solo cuando cumple **todos** sus criterios, con CI en verde, 
 ### Fase 10. Lanzamiento
 
 - Imágenes mínimas, sin root y con versión; despliegue automático desde GitHub a Render, Neon y Workers AI en sus planes gratuitos; migración y reversión documentadas.
+- Comprobar en Render que nadie puede inventar su IP con `CF-Connecting-IP` (ADR 0035), y mandar desde una tarea el correo para recuperar la contraseña (hallazgo B3 de la auditoría).
 - Archivos estáticos minificados y con hash.
 - Opcional: edición instalable compilada con Nuitka y licencia firmada.
 - Datos de demo y usuarios por rol, para probar los permisos en minutos.

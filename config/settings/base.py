@@ -18,6 +18,7 @@ SECRET_KEY = ENV.django_secret_key.get_secret_value()
 DEBUG = ENV.django_debug
 ALLOWED_HOSTS = ENV.django_allowed_hosts
 CSRF_TRUSTED_ORIGINS = ENV.django_csrf_trusted_origins
+CLIENT_IP_HEADER = ENV.client_ip_header
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -156,6 +157,9 @@ LIBRARY_DAILY_UPLOAD_FILES = ENV.library_daily_upload_files
 CLAMAV_ADDRESS = ENV.clamav_address
 # Archivos grandes van a disco temporal, no a memoria. El primero corta lo que excede el límite.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+# Topes de una petición completa (config/asgi.py): el grande, solo al subir y con sesión.
+MAX_REQUEST_BYTES = 1024 * 1024
+MAX_UPLOAD_REQUEST_BYTES = LIBRARY_DAILY_UPLOAD_BYTES + MAX_REQUEST_BYTES
 FILE_UPLOAD_HANDLERS = [
     "motor_rag.library.interface.uploads.SizeLimitUploadHandler",
     "django.core.files.uploadhandler.MemoryFileUploadHandler",
@@ -273,6 +277,8 @@ LOGGING = {
             "processors": [
                 structlog.stdlib.ProcessorFormatter.remove_processors_meta,
                 structlog.processors.format_exc_info,
+                # Otra vez: el texto de un error de la base puede traer un correo.
+                mask_sensitive,
                 structlog.processors.JSONRenderer()
                 if ENV.log_json
                 else structlog.dev.ConsoleRenderer(colors=False),

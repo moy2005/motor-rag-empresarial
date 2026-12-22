@@ -10,6 +10,7 @@ LABELS: dict[str, str] = {
     "identity.password_reset_requested": "Pidió recuperar la contraseña",
     "identity.password_reset_completed": "Recuperó la contraseña",
     "identity.password_changed": "Cambió su contraseña",
+    "identity.password_check_failed": "Falló al confirmar su contraseña",
     "identity.invitation_sent": "Envió una invitación",
     "identity.invitation_accepted": "Aceptó una invitación",
     "identity.invitation_revoked": "Canceló una invitación",

@@ -7,10 +7,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ### Seguridad
 
 - CSP de mismo origen en toda la aplicación, sin scripts ni estilos en línea ni marcos, más `Permissions-Policy` y `Cross-Origin-Resource-Policy` (ADR 0033). Una prueba revisa que ninguna plantilla traiga algo en línea.
-- Límite de subida por persona: 100 archivos y 300 MB en 24 horas, configurables con `LIBRARY_DAILY_UPLOAD_FILES` y `LIBRARY_DAILY_UPLOAD_MB`. Una petición ya no puede traer a disco más que eso.
+- Límite de subida por persona: 100 archivos y 300 MB en 24 horas, configurables con `LIBRARY_DAILY_UPLOAD_FILES` y `LIBRARY_DAILY_UPLOAD_MB`.
 - El secreto de las apps de autenticación se guarda cifrado. Una migración cifra los que ya existían. Para cambiar `SECRET_KEY`, deja la anterior en `SECRET_KEY_FALLBACKS`.
 - Antivirus opcional con ClamAV (ADR 0034): `docker compose --profile antivirus up -d clamav` y `CLAMAV_ADDRESS=clamav:3310` en `.env`. Revisa cada archivo y cada versión antes de guardarlos; si no responde, no se guarda nada.
 - Los roles de la base se crean sin superusuario, como lo haría el dueño de un proyecto en Neon (`docs/operacion/roles.md`). Docker y CI lo prueban en cada base nueva.
+- Auditoría de seguridad completa (`docs/seguridad/auditoria-fase-9.md`, ADR 0035). Corregido:
+  - Sin cuenta se podía llenar el disco con peticiones enormes. Ahora hay un tope de 1 MB antes de guardar nada; el de 300 MB solo aplica al subir archivos y con sesión iniciada.
+  - Muchos intentos de contraseña a la vez pasaban el límite de 5. Ahora se revisan por turnos.
+  - La IP se podía inventar con `X-Forwarded-For`, y con ella saltarse el límite por IP y ensuciar la bitácora. Ahora viene de `CLIENT_IP_HEADER`.
+  - Con una sesión abierta se podían probar contraseñas sin límite al cambiarla o al quitar la verificación en dos pasos.
+  - El detalle de un error podía dejar un correo en los logs.
+- Las imágenes de producción ya no llevan `pip` ni `uv`, y su código no se puede modificar desde el proceso. CI las revisa con Trivy y guarda su SBOM.
 
 ## 0.8.0 - 2026-12-21
 
