@@ -56,7 +56,7 @@ Se revisaron las 14 rutas de la biblioteca con cinco tipos de intruso: lector y 
 
 - **Corregido:** un formulario inválido enviado a un documento ajeno o inexistente respondía 500 en vez de 404. No revelaba nada, porque ambos casos fallaban igual, pero era un error del servidor. Ahora responde 404 en los dos casos.
 - **Sin hallazgos:** inyección en la búsqueda (consultas parametrizadas y largo máximo), redirecciones abiertas (todas internas), CSRF (cada formulario y la subida con progreso llevan el token), acciones por lote (cada documento pasa por la misma regla) y caché de descargas (`private, no-store`).
-- **Pendiente con fase asignada:** pypdfium2 analiza PDF dentro del proceso web hasta que exista el contenedor de extracción (A8, fase 5). Antivirus, fase 9.
+- **Pendiente con fase asignada:** pypdfium2 analiza PDF dentro del proceso web hasta que exista el contenedor de extracción (A8, fase 5). El antivirus se agregó en la fase 9 ([ADR 0034](../adr/0034-antivirus-opcional.md)).
 
 ## Revisión de la fase 5
 
@@ -68,7 +68,9 @@ Se revisaron la ingesta, el extractor, el reintento y el avance en vivo.
 - **Reintento:** solo editores y responsables del departamento, solo versiones que fallaron y nunca en documentos archivados. La ruta entró a `test_route_matrix.py`: los cinco tipos de intruso reciben 404. Cada reintento queda en la bitácora.
 - **Historial por etapa:** lo escribe solo el worker; se ve si se ve su trabajo, y se borra en cascada con el documento.
 - **Sin hallazgos:** el extractor no registra nombres de archivo ni contenido; la imagen de producción comprueba la huella del tokenizador.
-- **Pendiente con fase asignada:** antivirus, fase 9 (PR 2). Cola aparte para el OCR, cuando el volumen lo pida. La cuota de subida por persona se agregó en la fase 9.
+- **Corregido en la fase 9:** cuota de subida por persona y antivirus opcional con ClamAV. Si está configurado y no responde, no se guarda nada ([ADR 0034](../adr/0034-antivirus-opcional.md)).
+- **Riesgo aceptado:** en línea no hay antivirus, porque ClamAV no cabe en el plan gratuito de Render. Solo suben archivos editores y responsables autenticados, y el extractor los abre aislado.
+- **Pendiente sin fase:** cola aparte para el OCR, cuando el volumen lo pida.
 
 ## Revisión de la fase 6
 

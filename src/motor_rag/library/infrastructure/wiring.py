@@ -4,7 +4,9 @@ from pathlib import Path
 
 from django.conf import settings
 
+from motor_rag.library.application.ports import VirusScanner
 from motor_rag.library.domain.files import UploadLimits
+from motor_rag.library.infrastructure.antivirus import ClamdScanner, NoScanner
 from motor_rag.library.infrastructure.pdf_pages import LocalPdfPages, PdfPageCounter, RemotePdfPages
 from motor_rag.library.infrastructure.signals import SignalQueue
 from motor_rag.library.infrastructure.storage import LocalFileStorage
@@ -20,6 +22,15 @@ def upload_limits() -> UploadLimits:
         daily_bytes=settings.LIBRARY_DAILY_UPLOAD_BYTES,
         daily_files=settings.LIBRARY_DAILY_UPLOAD_FILES,
     )
+
+
+def virus_scanner() -> VirusScanner:
+    """Con `CLAMAV_ADDRESS`, cada archivo pasa por el antivirus antes de guardarse (ADR 0034)."""
+    address = str(settings.CLAMAV_ADDRESS)
+    if not address:
+        return NoScanner()
+    host, port = address.rsplit(":", 1)
+    return ClamdScanner(host, int(port))
 
 
 def pdf_pages() -> PdfPageCounter:

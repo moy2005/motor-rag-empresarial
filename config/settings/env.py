@@ -52,6 +52,9 @@ class Env(BaseSettings):
     # Cuánto puede subir cada persona en 24 horas (fase 9).
     library_daily_upload_mb: int = Field(default=300, ge=1, le=10_000)
     library_daily_upload_files: int = Field(default=100, ge=1, le=10_000)
+    # Antivirus (ADR 0034): «servidor:puerto» de clamd. Vacío: no se revisa. Con valor, si no
+    # responde, no se guarda ningún archivo.
+    clamav_address: str = Field(default="", pattern=r"^$|^[A-Za-z0-9.-]+:[0-9]{1,5}$")
 
     @field_validator("django_allowed_hosts", "django_csrf_trusted_origins", mode="before")
     @classmethod

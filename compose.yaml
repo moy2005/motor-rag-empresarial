@@ -83,6 +83,8 @@ services:
       <<: *app-env
       # Al subir, la web le pide al extractor las páginas de un PDF en vez de abrirlo (ADR 0017).
       EXTRACTOR_URL: http://extractor:8001
+      # Antivirus opcional (ADR 0034): vacío salvo que .env diga CLAMAV_ADDRESS=clamav:3310.
+      CLAMAV_ADDRESS: ${CLAMAV_ADDRESS:-}
     command: ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--reload", "--lifespan", "off"]
     networks: [default, extraction]
     depends_on:
@@ -142,6 +144,25 @@ services:
       timeout: 5s
       retries: 20
 
+  # Antivirus opcional (ADR 0034): docker compose --profile antivirus up -d
+  # Necesita internet para bajar las firmas y de 1 a 2 GB de memoria. La web solo lo usa si
+  # .env dice CLAMAV_ADDRESS=clamav:3310; desde entonces, si no responde, no se sube nada.
+  clamav:
+    image: clamav/clamav:1.5
+    profiles: ["antivirus"]
+    volumes:
+      - clamav-firmas:/var/lib/clamav
+    mem_limit: 3g
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5m
+      retries: 3
+
   # Pruebas que necesitan LibreOffice y Tesseract, en la imagen del extractor.
   extractor-tests:
     build:
@@ -192,3 +213,4 @@ networks:
 
 volumes:
   pgdata:
+  clamav-firmas:

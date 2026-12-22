@@ -9,6 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - CSP de mismo origen en toda la aplicación, sin scripts ni estilos en línea ni marcos, más `Permissions-Policy` y `Cross-Origin-Resource-Policy` (ADR 0033). Una prueba revisa que ninguna plantilla traiga algo en línea.
 - Límite de subida por persona: 100 archivos y 300 MB en 24 horas, configurables con `LIBRARY_DAILY_UPLOAD_FILES` y `LIBRARY_DAILY_UPLOAD_MB`. Una petición ya no puede traer a disco más que eso.
 - El secreto de las apps de autenticación se guarda cifrado. Una migración cifra los que ya existían. Para cambiar `SECRET_KEY`, deja la anterior en `SECRET_KEY_FALLBACKS`.
+- Antivirus opcional con ClamAV (ADR 0034): `docker compose --profile antivirus up -d clamav` y `CLAMAV_ADDRESS=clamav:3310` en `.env`. Revisa cada archivo y cada versión antes de guardarlos; si no responde, no se guarda nada.
 - Los roles de la base se crean sin superusuario, como lo haría el dueño de un proyecto en Neon (`docs/operacion/roles.md`). Docker y CI lo prueban en cada base nueva.
 
 ## 0.8.0 - 2026-12-21

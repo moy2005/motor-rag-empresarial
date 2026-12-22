@@ -23,6 +23,23 @@ Levanta PostgreSQL con pgvector, Valkey, Mailpit, las migraciones, la aplicació
 | Correos de prueba (Mailpit) | <http://localhost:8025> |
 | PostgreSQL | `localhost:5434`, base `motor_rag` |
 
+## Antivirus (opcional)
+
+ClamAV revisa cada archivo antes de guardarlo ([ADR 0034](../adr/0034-antivirus-opcional.md)). No viene encendido: pide de 1 a 2 GB de memoria y baja sus firmas de internet.
+
+1. Enciéndelo. La primera vez baja la imagen (unos 200 MB) y tarda unos minutos en cargar las firmas:
+
+   ```powershell
+   docker compose --profile antivirus up -d clamav
+   ```
+
+2. Espera a que `docker compose ps clamav` diga `healthy`.
+3. Agrega `CLAMAV_ADDRESS=clamav:3310` a `.env` y reinicia la web con `docker compose up -d web`.
+
+Desde entonces, si el antivirus se apaga o no responde, Docta no guarda ningún archivo: avisa a quien sube que lo intente más tarde. Para quitarlo, borra la línea de `.env`, reinicia la web y apágalo con `docker compose --profile antivirus stop clamav`.
+
+En línea no hay antivirus: ClamAV no cabe en el plan gratuito de Render.
+
 ## Primera cuenta
 
 Nadie crea su propia cuenta: se entra por invitación. Para la primera administradora:

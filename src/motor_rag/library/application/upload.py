@@ -13,6 +13,7 @@ from motor_rag.library.application.ports import (
     KeyBuilder,
     Library,
     NewDocument,
+    VirusScanner,
 )
 from motor_rag.library.domain.documents import (
     Actions,
@@ -35,6 +36,7 @@ def upload_document(
     now: datetime,
     ip: str,
     inspector: FileInspector,
+    scanner: VirusScanner,
     storage: FileStorage,
     library: Library,
     key_for: KeyBuilder,
@@ -51,6 +53,7 @@ def upload_document(
     clean = clean_title(title, filename)
     facts = inspector.inspect(incoming, limits)
     check_quota(limits, library.uploads_since(actor.user_id, now - QUOTA_WINDOW), facts.size_bytes)
+    scanner.scan(incoming.path)
     key = library.blob_key(facts.sha256)
     if key is None or not storage.exists(key):
         key = key_for(facts.sha256)
