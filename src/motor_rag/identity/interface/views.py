@@ -50,6 +50,7 @@ NOTICES = {
     "verificacion-desactivada": ("info", "Desactivaste la verificación en dos pasos."),
     "codigos-nuevos": ("ok", "Generamos códigos de respaldo nuevos; los anteriores ya no sirven."),
     "contrasena-incorrecta": ("err", "La contraseña no es correcta. No cambiamos nada."),
+    "demasiados-intentos": ("err", TooManyAttemptsError.title),
     "falta-contrasena": ("err", "Escribe tu contraseña actual para confirmar."),
 }
 PENDING_KEY = "_pending_second_factor"
@@ -332,11 +333,12 @@ def change_password(request: HttpRequest) -> HttpResponse:
                 form.cleaned_data["current"],
                 form.cleaned_data["password1"],
                 ip=client_ip(request),
+                now=_now(),
                 current_key=request.session.session_key,
                 accounts=deps.accounts,
                 sessions=deps.sessions,
             )
-        except InvalidCredentialsError as failure:
+        except (InvalidCredentialsError, TooManyAttemptsError) as failure:
             form.add_error("current", failure.detail)
         else:
             update_session_auth_hash(request, User.objects.get(id=account.id))
@@ -409,13 +411,25 @@ def _with_password(request: HttpRequest, action: str) -> HttpResponse:
     try:
         if action == "desactivar":
             two_factor.disable(
-                account, password, ip=ip, accounts=deps.accounts, factors=deps.second_factors
+                account,
+                password,
+                ip=ip,
+                now=_now(),
+                accounts=deps.accounts,
+                factors=deps.second_factors,
             )
             return _back_to_security("verificacion-desactivada")
         request.session[NEW_CODES_KEY] = two_factor.regenerate_backup_codes(
-            account, password, ip=ip, accounts=deps.accounts, factors=deps.second_factors
+            account,
+            password,
+            ip=ip,
+            now=_now(),
+            accounts=deps.accounts,
+            factors=deps.second_factors,
         )
         return _back_to_security("codigos-nuevos")
+    except TooManyAttemptsError:
+        return _back_to_security("demasiados-intentos")
     except (InvalidCredentialsError, InvalidSecondFactorError):
         return _back_to_security("contrasena-incorrecta")
 

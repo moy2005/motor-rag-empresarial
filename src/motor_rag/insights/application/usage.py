@@ -39,7 +39,7 @@ def can_view(user_id: UUID) -> bool:
 
 
 def period_from(value: str) -> int:
-    return int(value) if value.isdigit() and int(value) in PERIODS else DEFAULT_PERIOD
+    return next((period for period in PERIODS if str(period) == value), DEFAULT_PERIOD)
 
 
 def usage(user_id: UUID, period: int, now: datetime) -> Usage:

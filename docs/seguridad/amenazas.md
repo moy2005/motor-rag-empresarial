@@ -38,7 +38,7 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A8 | Vulnerabilidad en el extractor (E) | Contenedor propio en red interna, sin internet ni base; solo lectura, sin root ni capacidades, con topes de memoria, CPU y procesos ([ADR 0017](../adr/0017-extractor-aislado.md)) | Salida a internet y conexión a la base desde el extractor, ambas rechazadas; pruebas de CI con `--network none`; con extractor, la web no abre PDF (`test_ingestion_through_the_service`) | 5 |
 | A9 | Robo o fijación de sesión (S) | Cookies seguras, rotación, 2FA | Atributos de cookie, rotación al entrar | 3 |
 | A10 | CSRF y WebSocket de otro sitio (S, T) | Token CSRF y `Origin`; el WebSocket exige sesión, y el del chat solo escribe una respuesta pedida antes con POST | `test_progress.py`: conexión sin sesión y con origen ajeno, ambas rechazadas; `test_written.py`: sin sesión y respuesta ajena | 3, 5, 7 |
-| A11 | Fuerza bruta (S) | Límite por cuenta e IP; errores uniformes | Intentos repetidos | 3 |
+| A11 | Fuerza bruta (S) | Límite por cuenta e IP, por turnos y con IP que no se puede inventar; errores uniformes | Intentos repetidos; `test_password_attempts.py`: 15 a la vez; `test_request_origin.py` | 3, 9 |
 | A12 | Administrador se concede acceso sin rastro (R, E) | Auditoría inmutable | `UPDATE` y `DELETE` rechazados por la base | 3 |
 | A13 | La deduplicación revela archivos ajenos (I) | Nunca informar la coincidencia | `test_security.py`: misma respuesta, página y bitácora que con un archivo nuevo | 4 |
 | A18 | Un archivo descargado ejecuta código en el navegador (E) | Solo PDF, DOCX y Markdown validados por contenido; descarga como adjunto, `nosniff` y CSP `sandbox` | `test_security.py`: Markdown con `<script>`, HTML disfrazado de PDF | 4 |
@@ -48,7 +48,8 @@ Navegador → aplicación → base de datos; aplicación → extractor; aplicaci
 | A14 | Contenido en logs o errores (I) | Enmascarado central | Buscar textos señuelo en los logs | 1, 9 |
 | A15 | Agotar la cuota de IA (D) | Límite diario por persona y entre todos; se aparta el gasto máximo antes de llamar; una respuesta a la vez | `test_written.py`: superar cada límite | 7 |
 | A16 | Secretos publicados en GitHub (I) | Gitleaks en pre-commit y CI | Secreto de prueba bloqueado | 1 |
-| A17 | Dependencia comprometida (T) | Lockfile con hashes y análisis | CI | 1 |
+| A17 | Dependencia comprometida (T) | Lockfile con hashes; pip-audit y Trivy; imágenes sin herramientas de instalación | CI | 1, 9 |
+| A22 | Llenar el disco sin tener cuenta (D) | Tope de 1 MB antes de Django; el grande, solo al subir y con sesión ([ADR 0035](../adr/0035-limites-antes-de-django.md)) | `test_body_limit.py` | 9 |
 
 ## Revisión de la fase 4
 
@@ -102,11 +103,17 @@ Se revisaron el chat, el visor, la respuesta escrita, las opiniones y los docume
 - **Respuestas guardadas:** se vuelven a revisar al abrirlas. Si una fuente ya no se puede leer, se oculta toda la respuesta.
 - **Corregido en la fase 9:** CSP de mismo origen en toda la aplicación, sin nada en línea, y límite de subida por persona de 100 archivos y 300 MB en 24 horas ([ADR 0033](../adr/0033-seguridad-pendiente-fase-9.md)).
 
+## Revisión de la fase 9
+
+Auditoría de todo el código, las dependencias y las imágenes: [informe](auditoria-fase-9.md).
+
+- **Riesgo aceptado:** el extractor tiene una vulnerabilidad crítica y varias altas que Debian todavía no arregla (libxml2, Tesseract y otras). Lo limita su aislamiento, y CI avisa cuando haya arreglo.
+
 ## Riesgos aceptados
 
 - Un documento puede mentir, y la respuesta puede citarlo. La pantalla dice de qué documento y página salió. Quién puede subir lo decide cada departamento ([ADR 0026](../adr/0026-documentos-hostiles.md)).
 - Quien puede leer un documento puede copiarlo. No se intenta impedirlo; se registra el acceso.
 - En el plan gratuito, fragmentos y preguntas pasan por Cloudflare y los datos residen en Neon. Solo se permiten documentos no confidenciales.
-- Sin JavaScript, una petición puede traer a disco temporal hasta lo que una persona puede subir en un día (300 MB) antes de validarse. Solo editores y responsables pueden subir, y lo que pase del límite se borra al terminar la petición.
+- Una petición de subida puede traer a disco temporal hasta lo que una persona puede subir en un día (300 MB) antes de validarse. Hace falta una sesión iniciada, y lo que pase del límite se borra al terminar la petición.
 - El formulario de compartir dice si un correo tiene cuenta activa. Solo lo puede usar el responsable de un departamento, para compartir con alguien de la organización.
 - El extractor de la fase gratuita en línea no tiene contenedor propio: lee PDF con texto, Markdown y Word solo como texto dentro del worker, sin LibreOffice ni OCR, y la web abre los PDF para contar sus páginas ([ADR 0017](../adr/0017-extractor-aislado.md)).

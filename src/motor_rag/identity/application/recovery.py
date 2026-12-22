@@ -4,6 +4,7 @@ from datetime import datetime
 from uuid import UUID
 
 from motor_rag.audit.api import count_events, record_event
+from motor_rag.identity.application.authentication import confirm_password
 from motor_rag.identity.application.ports import (
     Accounts,
     Mailer,
@@ -13,7 +14,7 @@ from motor_rag.identity.application.ports import (
 )
 from motor_rag.identity.domain import throttling
 from motor_rag.identity.domain.accounts import Actions
-from motor_rag.identity.domain.errors import InvalidCredentialsError, InvalidLinkError
+from motor_rag.identity.domain.errors import InvalidLinkError
 from motor_rag.identity.domain.tokens import email_key
 
 MAX_RESET_EMAILS_PER_WINDOW = 3
@@ -89,12 +90,12 @@ def change_password(
     new_password: str,
     *,
     ip: str,
+    now: datetime,
     current_key: str | None,
     accounts: Accounts,
     sessions: Sessions,
 ) -> None:
-    if accounts.check_password(email, current) is None:
-        raise InvalidCredentialsError("La contraseña actual no es correcta.")
+    confirm_password(user_id, email, current, ip=ip, now=now, accounts=accounts)
     accounts.set_password(user_id, new_password)
     # Las demás sesiones se cierran; la actual sigue abierta.
     sessions.revoke_all_except(user_id, keep_key=current_key)

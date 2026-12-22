@@ -24,7 +24,7 @@ También agrega `Permissions-Policy` (sin cámara, micrófono, ubicación, pagos
 - Cada persona puede subir hasta 100 archivos y 300 MB en 24 horas. Se configura con `LIBRARY_DAILY_UPLOAD_FILES` y `LIBRARY_DAILY_UPLOAD_MB`.
 - Cuenta lo que dice la bitácora, que registra cada subida y su tamaño aunque la persona ya no pueda ver el documento. Cuentan los documentos nuevos y las versiones.
 - Se revisa antes de guardar el archivo.
-- Una petición nunca trae a disco más de lo que cabe en un día: el corte por tamaño baja de 1 GB a 300 MB.
+- Una petición nunca trae a disco más de lo que cabe en un día: el corte por tamaño baja de 1 GB a 300 MB. **Corrección:** no se cumplía con ASGI, que guarda el cuerpo antes de aplicar ese corte. Se resolvió en el [ADR 0035](0035-limites-antes-de-django.md).
 
 **Secreto de 2FA cifrado.**
 - Se guarda con Fernet (AES y HMAC), de la biblioteca `cryptography`. No se escribe cifrado propio.

@@ -58,6 +58,7 @@ class Actions:
     LOGOUT = "identity.logout"
     PASSWORD_RESET_REQUESTED = "identity.password_reset_requested"  # noqa: S105
     PASSWORD_RESET_COMPLETED = "identity.password_reset_completed"  # noqa: S105
+    PASSWORD_CHECK_FAILED = "identity.password_check_failed"  # noqa: S105
     PASSWORD_CHANGED = "identity.password_changed"  # noqa: S105
     INVITATION_SENT = "identity.invitation_sent"
     INVITATION_ACCEPTED = "identity.invitation_accepted"

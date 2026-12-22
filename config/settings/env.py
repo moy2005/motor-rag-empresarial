@@ -20,6 +20,9 @@ class Env(BaseSettings):
     django_debug: bool = False
     django_allowed_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
     django_csrf_trusted_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # Detrás de un proxy: el encabezado donde él escribe la IP de la persona (ADR 0035).
+    # Vacío: la de la conexión.
+    client_ip_header: str = Field(default="", pattern=r"^[A-Za-z0-9-]*$")
     database_url: str
     redis_url: str | None = None
     job_dispatcher: Literal["celery", "embedded"] = "celery"

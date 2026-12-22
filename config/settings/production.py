@@ -15,6 +15,8 @@ if not ALLOWED_HOSTS:
 
 DEBUG = False
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Render está detrás de Cloudflare, que siempre reescribe este encabezado (ADR 0035).
+CLIENT_IP_HEADER = ENV.client_ip_header or "CF-Connecting-IP"
 SECURE_SSL_REDIRECT = True
 SECURE_REDIRECT_EXEMPT = [r"^health/"]
 SESSION_COOKIE_SECURE = True

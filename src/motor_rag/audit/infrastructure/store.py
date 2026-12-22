@@ -1,7 +1,9 @@
 from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from uuid import UUID
 
+from django.db import connection, transaction
 from django.db.models import BigIntegerField, Count, Q, QuerySet, Sum
 from django.db.models.fields.json import KeyTextTransform
 from django.db.models.functions import Cast
@@ -20,6 +22,15 @@ def save_entry(entry: AuditEntry) -> None:
         metadata=dict(entry.metadata),
         ip=entry.ip,
     )
+
+
+@contextmanager
+def one_at_a_time(key: str) -> Iterator[None]:
+    """Candado de PostgreSQL que dura lo que la transacción: sirve entre varios procesos."""
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [key])
+        yield
 
 
 def count_entries(
