@@ -252,6 +252,10 @@ textarea.input { resize: vertical; field-sizing: content; min-height: 4.5rem; ma
   }
 }
 
+@media (width < 48rem) {
+  .source { grid-template-columns: 1.5rem minmax(0, 1fr); align-items: start; & > :nth-child(3) { grid-column: 2; } }
+}
+
 /* Medidor (cuota diaria, avance de procesamiento) con <meter> nativo */
 .meter {
   --meter-fill: var(--color-ink);
@@ -295,12 +299,21 @@ textarea.input { resize: vertical; field-sizing: content; min-height: 4.5rem; ma
 }
 
 /* Tabla de trabajo */
-.table-wrap { overflow-x: auto; border-block-start: var(--rule-ink); }
+/* `relative`: el texto solo para lectores de pantalla se queda dentro y no ensancha la página. */
+.table-wrap { position: relative; overflow-x: auto; border-block-start: var(--rule-ink); }
 
 .table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-sm);
+
+  /* Las palabras largas se parten, pero ninguna columna queda tan angosta que las parta todas. */
+  & td { min-width: 7.5rem; }
+  & td:is(:has(> input), .gestion-celda-accion, .uso-num) { min-width: 0; }
+  & .col-titulo { min-width: 15rem; }
+  & .col-media { min-width: 12rem; }
+  & :is(td, th) > time, & .status { white-space: nowrap; }
+  & thead th { overflow-wrap: normal; }
 
   & th {
     position: sticky;

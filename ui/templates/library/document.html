@@ -90,7 +90,7 @@
       <thead><tr><th scope="col">Para</th><th scope="col">Hasta</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
       <tbody>{% for item in grants %}
         <tr>
-          <td><span class="doc-destinatario">{% if item.is_person %}<c-icon name="user" />{% else %}<c-icon name="users" />{% endif %}{{ item.recipient }}</span></td>
+          <td class="col-titulo"><span class="doc-destinatario">{% if item.is_person %}<c-icon name="user" />{% else %}<c-icon name="users" />{% endif %}{{ item.recipient }}</span></td>
           <td>{% if item.row.expires_at %}{% if item.current %}<time datetime="{{ item.row.expires_at|date:'c' }}">{{ item.row.expires_at|date:"j M Y" }}</time>{% else %}<c-status tone="warn">Venció el {{ item.row.expires_at|date:"j M Y" }}</c-status>{% endif %}{% else %}Sin vencimiento{% endif %}</td>
           <td class="gestion-celda-accion">
             <form method="post" action="{% url 'library:revoke' document.id item.row.id %}">{% csrf_token %}<c-button type="submit" variant="quiet" size="sm">Quitar<span class="visually-hidden"> el acceso de {{ item.recipient }}</span></c-button></form>

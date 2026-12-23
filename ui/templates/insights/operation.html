@@ -11,7 +11,7 @@
   {% if report.stages %}
   <p>{{ report.open_jobs }} trabajo{{ report.open_jobs|pluralize }} abierto{{ report.open_jobs|pluralize }}{% if report.oldest %}; el más antiguo espera desde hace {{ report.oldest|timesince }}{% endif %}.</p>
   {% if report.stalled %}<c-notice tone="warn" title="{{ report.stalled }} trabajo{{ report.stalled|pluralize }} detenido{{ report.stalled|pluralize }}"><p>Su plazo venció o su mensaje se perdió. Cada 5 minutos se vuelven a mandar solos; si no avanzan, revisa que el worker esté corriendo.</p></c-notice>{% endif %}
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="operacion-ahora-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Etapa</th><th scope="col" class="uso-num">Trabajos</th><th scope="col" class="uso-num">Detenidos</th><th scope="col">El más antiguo</th></tr></thead>
       <tbody>{% for row in report.stages %}

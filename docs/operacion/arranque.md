@@ -104,6 +104,12 @@ Recorrido completo en un navegador: subir, preguntar y abrir la cita, con accesi
 docker compose --profile test run --rm e2e
 ```
 
+Incluye 29 pantallas con datos extremos (`tests/e2e/extremes.py`): palabras de 150 letras, otros alfabetos, HTML pegado, 130 documentos, 125 personas. Cada una se mide a 1440, 768, 375 y 320 px, en claro u oscuro: nada se sale, se corta ni se encima, ninguna palabra corta se parte y axe no encuentra problemas de WCAG 2.2 AA (a 320 px no se corre axe). Para guardar además una foto de cada una en `var/pantallas/`:
+
+```powershell
+docker compose --profile test run --rm -e PANTALLAS=var/pantallas -e COMPLETAS=1 e2e pytest tests/e2e/test_extremes.py -p no:cacheprovider
+```
+
 ## Calidad, igual que en CI
 
 ```powershell

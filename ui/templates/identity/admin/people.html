@@ -24,7 +24,7 @@
       <thead><tr><th scope="col">Persona</th><th scope="col">Rol</th><th scope="col">Vence</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
       <tbody>{% for invitation in invitations %}
         <tr>
-          <td>{{ invitation.full_name }}<br><span class="muted">{{ invitation.email }}</span></td>
+          <td class="col-media">{{ invitation.full_name }}<br><span class="muted">{{ invitation.email }}</span></td>
           <td>{{ invitation.platform_role.label }}</td>
           <td>{{ invitation.expires_at|date:"j M Y, H:i" }}</td>
           <td><form method="post" action="{% url 'identity:revoke_invitation' invitation.id %}">{% csrf_token %}<c-button type="submit" size="sm" aria-label="Cancelar la invitación de {{ invitation.email }}">Cancelar</c-button></form></td>
@@ -50,7 +50,7 @@
       <thead><tr><th scope="col">Persona</th><th scope="col">Estado</th><th scope="col">Rol de plataforma</th><th scope="col">Último acceso</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
       <tbody>{% for person in page.people %}
         <tr>
-          <td>{{ person.full_name }}{% if person.id == me %} <span class="muted">(tú)</span>{% endif %}<br><span class="muted">{{ person.email }}</span></td>
+          <td class="col-media">{{ person.full_name }}{% if person.id == me %} <span class="muted">(tú)</span>{% endif %}<br><span class="muted">{{ person.email }}</span></td>
           <td>{% if person.is_active %}<c-status tone="ok">Activa</c-status>{% else %}<c-status tone="neutral">Desactivada</c-status>{% endif %}{% if person.has_second_factor %}<br><span class="muted">Con verificación en dos pasos</span>{% endif %}</td>
           <td>{% if person.id == me %}{{ person.platform_role.label }}{% else %}
             <form method="post" action="{% url 'identity:change_role' person.id %}{{ place }}" class="gestion-inline">

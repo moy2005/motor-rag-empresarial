@@ -23,7 +23,7 @@
 <section aria-labelledby="uso-gasto-titulo">
   <h2 id="uso-gasto-titulo">¿Cuántas neuronas se gastan cada día?</h2>
   <p>{{ report.total|floatformat:'-1g' }} en {{ usage.period }} días. Solo se muestran los días con uso.</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="uso-gasto-titulo">
     <table class="table uso-tabla">
       <thead><tr>
         <th scope="col">Día</th>
@@ -45,7 +45,7 @@
 
 <section aria-labelledby="uso-en-que-titulo">
   <h2 id="uso-en-que-titulo">¿En qué se gastan?</h2>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="uso-en-que-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Para qué</th><th scope="col">Modelo</th><th scope="col" class="uso-num">Llamadas</th><th scope="col" class="uso-num">Neuronas</th><th scope="col" class="uso-num">Del total</th></tr></thead>
       <tbody>{% for row in report.purposes %}
@@ -58,7 +58,7 @@
 <section aria-labelledby="uso-cuanto-titulo">
   <h2 id="uso-cuanto-titulo">¿Cuánto se pregunta?</h2>
   <p>{{ report.questions|floatformat:'0g' }} pregunta{{ report.questions|pluralize }} en {{ usage.period }} días. Solo se muestran los días con uso.</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="uso-cuanto-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Día</th><th scope="col" class="uso-num">Preguntas</th><th scope="col" class="uso-num">Personas que preguntaron</th><th scope="col" class="uso-num">Respuestas escritas</th></tr></thead>
       <tbody>{% for day in report.used_days %}
