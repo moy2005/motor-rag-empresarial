@@ -4,9 +4,11 @@
 <header class="cuenta-barra">
   <a class="brand" href="{% url 'home' %}" aria-label="{{ product_name }}, inicio"><span class="logo">{{ product_name|lower }}</span></a>
   {% with items=account_nav %}{% if items|length > 1 %}
-  <nav class="cuenta-nav" aria-label="Cuenta y gestión">
-    <ul>{% for item in items %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}><c-icon :name="item.icon" />{{ item.label }}</a></li>{% endfor %}</ul>
-  </nav>
+  <nav class="cuenta-nav{% if items|length > 5 %} cuenta-nav--larga{% endif %}" aria-label="Cuenta y gestión">{% include "layouts/_account_links.html" %}</nav>
+  <details class="menu cuenta-menu{% if items|length > 5 %} cuenta-menu--larga{% endif %}">
+    <summary class="btn btn--quiet"><c-icon name="menu" />Menú</summary>
+    <nav class="menu-panel" aria-label="Cuenta y gestión">{% include "layouts/_account_links.html" %}</nav>
+  </details>
   {% endif %}{% endwith %}
   <form method="post" action="{% url 'identity:logout' %}">
     {% csrf_token %}

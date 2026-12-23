@@ -24,7 +24,7 @@
       <thead><tr><th scope="col">Persona</th><th scope="col">Rol</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
       <tbody>{% for member in members %}
         <tr>
-          <td>{{ member.full_name }}{% if member.user_id == me %} <span class="muted">(tú)</span>{% endif %}<br><span class="muted">{{ member.email }}</span>{% if not member.is_active %}<br><c-status tone="neutral">Cuenta desactivada</c-status>{% endif %}</td>
+          <td class="col-media">{{ member.full_name }}{% if member.user_id == me %} <span class="muted">(tú)</span>{% endif %}<br><span class="muted">{{ member.email }}</span>{% if not member.is_active %}<br><c-status tone="neutral">Cuenta desactivada</c-status>{% endif %}</td>
           <td>{% if not member.is_active %}{{ member.role.label }}{% else %}
             <form method="post" action="{% url 'access:change_role' department.id member.user_id %}" class="gestion-inline">
               {% csrf_token %}

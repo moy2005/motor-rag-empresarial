@@ -20,13 +20,13 @@
 {% if unknown_person %}<c-notice tone="info" title="No hay nadie con ese correo." />{% endif %}
 
 {% if page.rows %}
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="group" aria-label="Registros de la bitácora">
   <table class="table">
     <thead><tr><th scope="col">Fecha</th><th scope="col">Qué pasó</th><th scope="col">Quién</th><th scope="col">Sobre qué</th><th scope="col">IP</th></tr></thead>
     <tbody>{% for row in page.rows %}
       <tr>
         <td><time datetime="{{ row.record.created_at|date:'c' }}">{{ row.record.created_at|date:"j M Y, H:i:s" }}</time></td>
-        <td>{{ row.label }}<br><code class="muted">{{ row.record.action }}</code></td>
+        <td class="col-media">{{ row.label }}<br><code class="muted">{{ row.record.action }}</code></td>
         <td>{{ row.actor }}</td>
         <td>{{ row.subject }}{% for key, value in row.details %}<br><span class="muted">{{ key }}: {{ value }}</span>{% endfor %}</td>
         <td>{{ row.record.ip|default:"—" }}</td>

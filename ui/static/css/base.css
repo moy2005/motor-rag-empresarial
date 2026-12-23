@@ -23,6 +23,8 @@ body {
   min-height: 100dvh;
   font-size: var(--text-md);
   text-rendering: optimizeLegibility;
+  /* Una palabra más ancha que su lugar se parte: nunca se sale ni ensancha la pantalla. */
+  overflow-wrap: anywhere;
 }
 
 img, svg { display: block; max-width: 100%; }

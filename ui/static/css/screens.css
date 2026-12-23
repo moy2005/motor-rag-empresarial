@@ -150,6 +150,9 @@
   & textarea { grid-column: 1 / -1; }
   & .places { justify-self: start; margin-inline-start: calc(var(--space-3) * -1); }
 }
+@media (width < 24rem) {
+  .ask--places { grid-template-columns: minmax(0, 1fr); & .btn--primary { justify-self: stretch; } }
+}
 .places {
   & > summary { white-space: normal; text-align: start; }
   & > .menu-panel { width: max-content; max-width: min(22rem, 80vw); max-height: min(20rem, 60dvh); overflow-y: auto; padding: var(--space-3) var(--space-4); }
@@ -243,6 +246,7 @@ mark.evidence {
 }
 
 .result-line { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-block: var(--space-2); font-size: var(--text-sm); color: var(--color-ink-2); }
+.result-line span + span { flex-shrink: 0; }
 
 .library-results { counter-reset: seleccion; }
 .library-results tbody input:checked { counter-increment: seleccion; }
@@ -451,6 +455,7 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  position: relative;
   padding: var(--space-3) var(--space-6);
   background: var(--color-rail);
   color: var(--color-on-rail);
@@ -528,14 +533,19 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   & a:hover { background: color-mix(in srgb, var(--color-on-rail) 10%, transparent); }
   & a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--color-brand-on-rail); }
 }
+.cuenta-barra :focus-visible { outline-color: currentColor; }
+.cuenta-nav--larga ul { gap: 0; }
+.cuenta-nav--larga a { padding-inline: var(--space-2); }
 .cuenta--ancha { width: min(68rem, 100%); }
 .gestion-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  align-items: end;
+  align-items: start;
   gap: var(--space-4);
   align-self: stretch;
 }
+/* Los campos se alinean por arriba, tengan o no ayuda debajo; el botón, con los campos. */
+.gestion-form:not(.gestion-form--columna) > :is(.btn, .cuenta-acciones) { margin-block-start: calc(var(--text-sm) * 1.5 + var(--space-1)); }
 .gestion-form--columna { grid-template-columns: minmax(0, 32rem); align-items: stretch; }
 .gestion-encabezado {
   display: flex;
@@ -575,8 +585,9 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
 @media (prefers-reduced-motion: reduce) {
   .subida progress:indeterminate { animation: none; }
 }
-.gestion-celda-accion { text-align: end; }
-.avance { display: grid; gap: var(--space-3); margin-block-end: var(--space-4); &:empty { display: none; } }
+.gestion-celda-accion { text-align: end; overflow-wrap: normal; }
+.cuenta-seccion > [ws-connect] { align-self: stretch; }
+.avance { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--space-3); margin-block-end: var(--space-4); &:empty { display: none; } }
 .doc-reintento { margin-block-start: var(--space-2); }
 .doc-migas { margin: 0; font-size: var(--text-sm); & a { color: var(--color-ink-2); } }
 .doc-datos {
@@ -587,8 +598,8 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   & dt { font-size: var(--text-xs); color: var(--color-ink-2); }
   & dd { margin: var(--space-1) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
 }
-.doc-archivo { overflow-wrap: anywhere; }
-.doc-destinatario { display: inline-flex; align-items: center; gap: var(--space-2); overflow-wrap: anywhere; }
+.doc-archivo { min-width: 15rem; }
+.doc-destinatario { display: inline-flex; align-items: center; gap: var(--space-2); }
 .biblioteca-vistas {
   display: flex;
   gap: var(--space-1);
@@ -608,6 +619,8 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
 .subida[data-state="err"] { --subida-tono: var(--color-err); }
 .subida[data-state] { border-color: var(--subida-tono); & [data-status] { color: var(--subida-tono); font-weight: 600; } }
 .gestion-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+/* En una tabla, la lista mide lo que su opción más larga: así no se corta «Responsable». */
+td > .gestion-inline { flex-wrap: nowrap; align-items: center; & select { width: auto; } }
 .gestion-filtros {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -615,9 +628,26 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
   gap: var(--space-4);
   & .cuenta-acciones { grid-column: 1 / -1; align-items: center; }
 }
-@media (max-width: 40rem) {
-  .cuenta-barra { flex-wrap: wrap; }
-  .cuenta-nav { order: 3; flex-basis: 100%; }
+/* Sin lugar para los enlaces en un renglón, van en un menú: si no, tapan un tercio de la
+   pantalla de un celular. La administración tiene más del doble de enlaces y lo necesita antes. */
+.cuenta-menu {
+  display: none;
+  margin-inline-start: auto;
+  &.menu { position: static; }
+  &.menu > .menu-panel { color: var(--color-ink); inset-inline: 0; inset-block-start: 100%; border-radius: 0; border-inline: 0; }
+  & ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  & li a { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding-inline: var(--space-3); border-radius: var(--radius-control); text-decoration: none; }
+  & li a:hover { background: var(--color-hover); }
+  & li a[aria-current="page"] { font-weight: 650; box-shadow: inset 3px 0 0 var(--color-accent); }
+}
+@media (width < 48rem) {
+  .gestion-form:not(.gestion-form--columna) > :is(.btn, .cuenta-acciones) { margin-block-start: 0; }
+  .cuenta-nav { display: none; }
+  .cuenta-menu { display: block; }
+}
+@media (width < 64rem) {
+  .cuenta-nav--larga { display: none; }
+  .cuenta-menu--larga { display: block; }
 }
 
 /* Buscar: pasajes como extractos de gaceta, separados por filetes, sin tarjetas. */
@@ -716,7 +746,7 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
 }
 /* Como un marcador sobre papel: el texto de abajo se sigue leyendo en los dos temas. */
 .pagina-marca { fill: var(--color-page-mark); mix-blend-mode: multiply; }
-.pagina-texto { max-width: 70ch; font-family: var(--font-read); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.pagina-texto { max-width: 70ch; font-family: var(--font-read); line-height: 1.7; white-space: pre-line; }
 .viewer-title a { color: inherit; text-underline-offset: 0.2em; &:not(:hover) { text-decoration: none; } }
 .viewer-body > .notice { margin-block-end: var(--space-4); }
 .visor-volver { margin-block-start: var(--space-4); }
@@ -739,6 +769,7 @@ body:has(.portada) { display: flex; flex-direction: column; min-height: 100dvh; 
 }
 
 /* Uso y consumo (ADR 0027): la tabla tiene las cifras; la barra solo compara los días. */
+.cuenta > section:not(.cuenta-seccion) > * + * { margin-block-start: var(--space-3); }
 .uso-hoy { max-width: 36rem; }
 .uso-tabla {
   & .uso-num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }

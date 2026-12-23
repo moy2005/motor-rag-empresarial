@@ -17,7 +17,7 @@
   <h2 id="calidad-sin-titulo">¿Cuántas preguntas se quedan sin respuesta?</h2>
   <p>{{ period.unanswered|floatformat:'0g' }} de {{ period.total|floatformat:'0g' }} ({{ period.unanswered_share|floatformat:'0' }} %) en {{ quality.period }} días. Solo se muestran los días con preguntas.</p>
   {% if report.days %}
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="calidad-sin-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Día</th><th scope="col" class="uso-num">Preguntas</th><th scope="col" class="uso-num">Con respuesta</th><th scope="col" class="uso-num">Sin respuesta clara</th><th scope="col" class="uso-num">Sin documentos</th><th scope="col" class="uso-num">Sin respuesta</th></tr></thead>
       <tbody>{% for day in report.days %}
@@ -31,7 +31,7 @@
 
 <section aria-labelledby="calidad-votos-titulo">
   <h2 id="calidad-votos-titulo">¿Les sirven las respuestas?</h2>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="calidad-votos-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Dónde</th><th scope="col" class="uso-num">Sí</th><th scope="col" class="uso-num">No</th><th scope="col" class="uso-num">Le sirvió</th></tr></thead>
       <tbody>{% for row in report.votes %}
@@ -45,7 +45,7 @@
 <section aria-labelledby="calidad-motivos-titulo">
   <h2 id="calidad-motivos-titulo">¿Por qué no sirvieron?</h2>
   {% if report.unhelpful %}
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="calidad-motivos-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Motivo</th><th scope="col" class="uso-num">Votos</th></tr></thead>
       <tbody>{% for row in report.reasons %}
@@ -62,7 +62,7 @@
 {% if report.written %}
 <section aria-labelledby="calidad-escrita-titulo">
   <h2 id="calidad-escrita-titulo">¿Cómo terminan las respuestas escritas?</h2>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="calidad-escrita-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Resultado</th><th scope="col" class="uso-num">Respuestas</th></tr></thead>
       <tbody>{% for row in report.written %}
@@ -85,7 +85,7 @@
   <form method="post" action="{% url 'insights:quality_retrain' %}">{% csrf_token %}<c-button type="submit" icon="loader">Reentrenar con los votos</c-button></form>
   {% endif %}
   {% if neuron.attempts %}
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="group" aria-labelledby="calidad-neurona-titulo">
     <table class="table uso-tabla">
       <thead><tr><th scope="col">Cuándo</th><th scope="col">Resultado</th><th scope="col" class="uso-num">Votos útiles</th><th scope="col" class="uso-num">AUC nueva</th><th scope="col" class="uso-num">AUC anterior</th></tr></thead>
       <tbody>{% for attempt in neuron.attempts %}

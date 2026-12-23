@@ -1,0 +1,1 @@
+<ul>{% for item in items %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}><c-icon :name="item.icon" />{{ item.label }}</a></li>{% endfor %}</ul>

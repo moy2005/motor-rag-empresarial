@@ -23,7 +23,7 @@
     </div>
     <a class="btn btn--quiet btn--icon viewer-close" href="{{ viewer.conversation_url }}" data-visor-cerrar aria-label="Volver a la respuesta"><c-icon name="close" /></a>
   </div>
-  <div class="viewer-body">
+  <div class="viewer-body" tabindex="0" role="group" aria-labelledby="visor-titulo">
     {% if viewer.image_failed %}<c-notice tone="warn" title="No se pudo mostrar la imagen de la página">Este es su texto. Vuelve a intentarlo en unos minutos.</c-notice>{% endif %}
     {% if page.is_cited and not viewer.found %}<c-notice title="No pude marcar la frase en esta página">Está en esta página, pero no encontré su lugar exacto.</c-notice>{% endif %}
     {% if viewer.as_text %}
