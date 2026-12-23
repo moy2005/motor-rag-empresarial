@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Corregido
 
+- Un nombre, título o correo muy largo y sin espacios se salía de su lugar, se encimaba con otros datos o ensanchaba la pantalla. Pasaba en la conversación, el visor, buscar, la ficha del documento, el departamento y seguridad.
+- En celular, el botón de cerrar la página citada quedaba fuera de la pantalla si el título era largo.
+- Las tablas anchas y el visor no se podían desplazar con el teclado.
+- El foco del teclado no se distinguía en la barra de arriba.
 - En una instalación nueva, la base decía estar lista antes de tiempo y lo que dependía de ella podía fallar.
 - Con Valkey, las respuestas escritas que tardaban más de 5 s se cortaban en la pantalla, y el avance de una subida se reconectaba sin parar.
 - Subir un documento con Valkey caído daba un error aunque el documento sí se guardaba. Ahora queda en cola y se prepara cuando vuelve.
@@ -13,6 +17,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Cambiado
 
+- En celular y tableta, los enlaces de la barra van en un menú: con diez enlaces tapaban un tercio de la pantalla.
 - Si Cloudflare no contesta, buscar espera 4 s como máximo y las frases del chat 6 s; antes, 60 s cada una. Tras dos fallas seguidas, se deja de esperar durante 30 s (ADR 0037).
 - Páginas propias para los errores 403, 404, 500 y para cuando la base no responde. Si falla una acción sin recargar la página, aparece un aviso.
 - `/health/ready` responde 200 con `degraded` si solo falta Valkey.

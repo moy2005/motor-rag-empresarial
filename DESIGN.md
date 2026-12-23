@@ -121,6 +121,8 @@ Reglas:
 
 - Contraste AA comprobado por prueba automática en los dos temas.
 - Todo se usa con teclado: enlace "Saltar al contenido", foco visible, Escape cierra el visor y el foco vuelve a la cita.
+- Las pantallas reales se revisan solas en CI con datos extremos (`tests/e2e/test_extremes.py`): 1440, 768, 375 y 320 px, claro y oscuro. Última revisión: 23/12/2026, 29 pantallas sin problemas.
+- Una palabra más larga que su lugar se parte (`overflow-wrap: anywhere` en `body`). En tablas, cada celda tiene un ancho mínimo para que solo se partan las largas; si no cabe, la tabla se desplaza dentro de `.table-wrap`, que lleva `tabindex="0"`, `role="group"` y nombre cuando no tiene controles dentro.
 - Revisión con axe-core 4.14.1 (`tests/a11y/`, servido en `/dev/prototipo/axe.js` solo en desarrollo). Última revisión: 14/12/2026, sin problemas en Chat (todos sus estados), Biblioteca, Documento (todas sus pestañas) y Catálogo, en claro, oscuro, 1440, 768 y 375 px.
 - Para repetirla, en la consola del navegador de cualquier pantalla del prototipo:
 
