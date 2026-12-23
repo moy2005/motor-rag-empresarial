@@ -10,6 +10,7 @@ import socket
 import threading
 import time
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -103,8 +104,8 @@ class Visit:
     site: str
     outside: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
-    # axe agrega estilos en línea mientras revisa; la CSP los bloquea, como debe. Mientras
-    # revisa, esos avisos son de axe y no de Docta.
+    # axe y las fotos agregan estilos en línea; la CSP los bloquea, como debe. Mientras
+    # trabajan, esos avisos son de la herramienta y no de Docta.
     auditing: bool = False
 
     def __post_init__(self) -> None:
@@ -141,19 +142,31 @@ class Visit:
         self.page.get_by_role("button", name="Preguntar", exact=True).click()
         self.page.locator("article.exchange").wait_for()
 
-    def check_accessibility(self) -> None:
+    @contextmanager
+    def tool(self) -> Iterator[None]:
         self.auditing = True
         try:
+            yield
+            # Los avisos de la consola llegan después: se espera uno propio, que va detrás.
+            with self.page.expect_console_message(lambda m: m.text == "fin"):
+                self.page.evaluate(
+                    "requestAnimationFrame(() => setTimeout(() => console.log('fin'), 50))"
+                )
+        finally:
+            self.auditing = False
+
+    def accessibility_problems(self) -> list[str]:
+        with self.tool():
             self.page.evaluate(AXE.read_text(encoding="utf-8"))
             found = self.page.evaluate(
                 "rules => axe.run(document, {runOnly: rules}).then(r => r.violations.map("
                 "v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`))",
                 RULES,
             )
-            self.page.wait_for_timeout(200)  # los avisos de la consola llegan después
-        finally:
-            self.auditing = False
-        assert found == []
+        return list(found)
+
+    def check_accessibility(self) -> None:
+        assert self.accessibility_problems() == []
 
     def check_fits(self) -> None:
         """Nada obliga a mover la pantalla de lado."""
