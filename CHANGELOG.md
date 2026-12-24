@@ -20,6 +20,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Imagen con todo Docta en un contenedor (Valkey, worker y web) para alojamientos de un solo servicio, medida con 512 MB y 0.1 de procesador (ADR 0039). CI la enciende, procesa documentos y provoca caídas.
 - Documentos en Cloudinary con `LIBRARY_STORAGE=cloudinary`, sin dirección pública, y el comando `probar_cloudinary` para revisar la cuenta (ADR 0040).
 - Correo por la API de Brevo, en segundo plano y con reintentos, para alojamientos que bloquean SMTP, y el comando `probar_correo` para revisar la cuenta (ADR 0041).
+- Demo abierta con `DEMO_ENABLED`: se entra sin cuenta con un botón por rol, solo para leer y preguntar. Cada visita tiene su propia cuenta temporal, que se borra después de 24 horas (ADR 0042).
+- `cargar_corpus --demo` carga la empresa ficticia con nombres limpios.
 
 ### Quitado
 

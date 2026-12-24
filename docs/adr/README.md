@@ -43,3 +43,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0039. Todo Docta en un contenedor para el plan gratuito](0039-un-solo-contenedor.md)
 - [0040. Documentos en Cloudinary](0040-documentos-en-cloudinary.md)
 - [0041. Correo por la API de Brevo, desde una tarea](0041-correo-por-brevo.md)
+- [0042. Demo abierta con una cuenta temporal por visita](0042-demo-abierta.md)
