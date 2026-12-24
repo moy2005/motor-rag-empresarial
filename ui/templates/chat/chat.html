@@ -18,7 +18,7 @@
       {% for item in exchanges %}{% include "chat/_exchange.html" %}{% empty %}
       <c-empty icon="chat" title="¿Qué necesitas saber?">
         <p>Pregunta con tus propias palabras. Te mostraré las frases de tus documentos que mejor responden, con su documento y su página, para que puedas comprobarlas.</p>
-        <p>Por ejemplo: «¿Cuántos días de vacaciones me tocan?» o «¿Cómo pido un anticipo de viáticos?»</p>
+        {% if demo_role %}{% include "demo/_questions.html" %}{% else %}<p>Por ejemplo: «¿Cuántos días de vacaciones me tocan?» o «¿Cómo pido un anticipo de viáticos?»</p>{% endif %}
       </c-empty>
       {% endfor %}
     </div>

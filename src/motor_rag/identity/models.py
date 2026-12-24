@@ -6,6 +6,7 @@ from motor_rag.identity.infrastructure.models import (
     TotpDevice,
     User,
     UserSession,
+    Visit,
 )
 
-__all__ = ["BackupCode", "Invitation", "TotpDevice", "User", "UserSession"]
+__all__ = ["BackupCode", "Invitation", "TotpDevice", "User", "UserSession", "Visit"]

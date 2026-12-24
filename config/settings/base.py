@@ -53,6 +53,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "motor_rag.demo.interface.middleware.DemoMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -72,6 +73,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "motor_rag.shared.interface.context_processors.product",
                 "motor_rag.insights.interface.navigation.navigation",
+                "motor_rag.demo.interface.context.demo",
             ],
         },
     },
@@ -285,6 +287,10 @@ CLOUDFLARE_ACCOUNT_ID = ENV.cloudflare_account_id
 CLOUDFLARE_API_TOKEN = ENV.cloudflare_api_token
 # `cargar_corpus` crea personas y documentos ficticios: solo en desarrollo y pruebas.
 EVALUATION_CORPUS_ALLOWED = False
+# Demo abierta (ADR 0042): entrar sin cuenta, con un rol que solo lee.
+DEMO_ENABLED = ENV.demo_enabled
+DEMO_DAILY_VISITS = ENV.demo_daily_visits
+DEMO_QUESTIONS = ENV.demo_questions
 # Tokenizador de bge-m3, descargado con scripts/fetch_tokenizer.py (fuera de Git).
 TOKENIZER_PATH = BASE_DIR / "var" / "models" / "bge-m3" / "tokenizer.json"
 

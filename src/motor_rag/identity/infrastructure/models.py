@@ -84,6 +84,23 @@ class User(AbstractBaseUser, PermissionsMixin):
         self.email = normalize_email(self.email)
 
 
+class Visit(models.Model):
+    """Marca una cuenta como visita temporal de la demo (ADR 0042)."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True)
+    role = models.CharField("rol en la demo", max_length=20)
+    ends_at = models.DateTimeField("termina", db_index=True)
+    questions = models.PositiveIntegerField("preguntas hechas", default=0)
+
+    class Meta:
+        db_table = "identity_visit"
+        verbose_name = "visita de la demo"
+        verbose_name_plural = "visitas de la demo"
+
+    def __str__(self) -> str:
+        return f"{self.user_id} · {self.role}"
+
+
 class UserSession(AbstractBaseSession):
     """Sesión de Django ligada a la persona, para listarla y cerrarla a distancia (ADR 0006).
 

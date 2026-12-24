@@ -32,8 +32,10 @@ def _items(request: HttpRequest, user_id: UUID) -> list[NavItem]:
         ("Preguntar", "chat:new", "chat", here[0] == "chat"),
         ("Buscar", "retrieval:search", "search", here[0] == "retrieval"),
         ("Biblioteca", "library:index", "library", here[0] == "library"),
-        ("Seguridad", "identity:security", "lock", here[0] == "identity" and here[1] != "people"),
     ]
+    if getattr(request, "demo_visit", None) is None:  # la cuenta de una visita es temporal
+        security = here[0] == "identity" and here[1] != "people"
+        entries.append(("Seguridad", "identity:security", "lock", security))
     if role is PlatformRole.ADMIN or manages:
         entries.append(("Departamentos", "access:departments", "users", here[0] == "access"))
     if role is PlatformRole.ADMIN:

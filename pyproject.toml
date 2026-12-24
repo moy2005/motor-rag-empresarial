@@ -121,7 +121,7 @@ include_external_packages = true
 name = "Los módulos solo dependen de módulos de capas inferiores"
 type = "layers"
 layers = [
-    "motor_rag.evaluation | motor_rag.insights",
+    "motor_rag.evaluation | motor_rag.insights | motor_rag.demo",
     "motor_rag.chat",
     "motor_rag.retrieval",
     "motor_rag.ingestion",
@@ -138,7 +138,7 @@ type = "layers"
 containers = [
     "motor_rag.shared", "motor_rag.audit", "motor_rag.ai", "motor_rag.identity",
     "motor_rag.access", "motor_rag.library", "motor_rag.ingestion", "motor_rag.retrieval",
-    "motor_rag.chat", "motor_rag.evaluation", "motor_rag.insights",
+    "motor_rag.chat", "motor_rag.evaluation", "motor_rag.insights", "motor_rag.demo",
 ]
 layers = ["(interface)", "(infrastructure)", "(application)", "(domain)"]
 

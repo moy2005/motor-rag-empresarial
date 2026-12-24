@@ -25,7 +25,10 @@ class DjangoOrganization:
         if only is not None:
             rows = rows.filter(id__in=only)
         rows = rows.annotate(
-            member_count=Count("memberships", filter=Q(memberships__user__is_active=True)),
+            member_count=Count(
+                "memberships",
+                filter=Q(memberships__user__is_active=True, memberships__user__visit__isnull=True),
+            ),
             manager_count=Count(
                 "memberships",
                 filter=Q(
@@ -43,7 +46,8 @@ class DjangoOrganization:
 
     def list_members(self, department_id: UUID) -> list[MemberRow]:
         rows = (
-            Membership.objects.filter(department_id=department_id)
+            # Las visitas de la demo no son parte del equipo.
+            Membership.objects.filter(department_id=department_id, user__visit__isnull=True)
             .select_related("user")
             .order_by("-user__is_active", Lower("user__full_name"))
         )

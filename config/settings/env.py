@@ -36,6 +36,10 @@ class Env(BaseSettings):
     # De las 10,000 neuronas gratuitas, 2,000 quedan para buscar y procesar documentos.
     ai_chat_daily_neurons: int = Field(default=8000, ge=0)
     ai_chat_daily_answers: int = Field(default=40, ge=0)
+    # Demo abierta (ADR 0042). Nunca con documentos reales: cualquiera entra sin cuenta.
+    demo_enabled: bool = False
+    demo_daily_visits: int = Field(default=200, ge=1)
+    demo_questions: int = Field(default=30, ge=1)
     # Días que se guardan las conversaciones que no citan ningún documento (ADR 0030).
     # Sin valor: no vencen. Las que citan documentos siguen las reglas de su departamento.
     chat_retention_days: int | None = Field(default=None, ge=1)
