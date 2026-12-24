@@ -17,7 +17,7 @@ from motor_rag.library.infrastructure import cloudinary as adapter
 from motor_rag.library.infrastructure.models import FileBlob, FileDeletion
 from motor_rag.library.interface.tasks import delete_pending_files
 from motor_rag.library.management.commands import probar_cloudinary
-from tests.fixtures.cloudinary import URL, FakeCloudinary
+from tests.fixtures.cloudinary import CLOUD, KEY, SECRET, FakeCloudinary
 from tests.integration.library.support import (
     all_documents,
     drain,
@@ -34,7 +34,9 @@ DOWN = "El almacén de archivos no responde"
 @pytest.fixture(autouse=True)
 def online(settings: Settings, cloudinary: FakeCloudinary, monkeypatch: pytest.MonkeyPatch) -> None:
     settings.LIBRARY_STORAGE = "cloudinary"
-    settings.CLOUDINARY_URL = SecretStr(URL)
+    settings.CLOUDINARY_CLOUD_NAME = CLOUD
+    settings.CLOUDINARY_API_KEY = KEY
+    settings.CLOUDINARY_API_SECRET = SecretStr(SECRET)
     monkeypatch.setattr(adapter, "API", cloudinary.url)
 
 
@@ -128,7 +130,7 @@ def test_the_worker_only_reads_and_deletes_the_list() -> None:
 
 
 def test_the_command_checks_the_account_and_leaves_nothing(
-    cloudinary: FakeCloudinary, monkeypatch: pytest.MonkeyPatch
+    cloudinary: FakeCloudinary, monkeypatch: pytest.MonkeyPatch, settings: Settings
 ) -> None:
     monkeypatch.setattr(probar_cloudinary, "DELIVERY", cloudinary.url)
     out = io.StringIO()
@@ -136,6 +138,9 @@ def test_the_command_checks_the_account_and_leaves_nothing(
     assert "Cloudinary está listo" in out.getvalue()
     assert not cloudinary.files
 
-    cloudinary.status = 401
+    settings.CLOUDINARY_API_SECRET = SecretStr("")
+    with pytest.raises(CommandError, match="CLOUDINARY_API_SECRET"):
+        call_command("probar_cloudinary", stdout=out)
+    settings.CLOUDINARY_API_SECRET = SecretStr("otro")
     with pytest.raises(CommandError, match="rechazó"):
         call_command("probar_cloudinary", stdout=out)

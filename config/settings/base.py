@@ -161,7 +161,9 @@ STORAGES = {
 # Biblioteca (ADR 0014). La ruta relativa se toma desde la raíz del proyecto.
 LIBRARY_STORAGE_DIR = BASE_DIR / ENV.library_storage_dir
 LIBRARY_STORAGE = ENV.library_storage
-CLOUDINARY_URL = ENV.cloudinary_url
+CLOUDINARY_CLOUD_NAME = ENV.cloudinary_cloud_name
+CLOUDINARY_API_KEY = ENV.cloudinary_api_key
+CLOUDINARY_API_SECRET = ENV.cloudinary_api_secret
 CLOUDINARY_FOLDER = ENV.cloudinary_folder
 # Cloudinary gratuito no recibe archivos de más de 10 MB.
 LIBRARY_MAX_UPLOAD_MB = (

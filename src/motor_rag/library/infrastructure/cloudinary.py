@@ -35,15 +35,6 @@ class Account:
     key: str
     secret: str = field(repr=False)
 
-    @classmethod
-    def from_url(cls, url: str) -> "Account":
-        """`cloudinary://clave:secreto@nube`, como lo da el panel de Cloudinary."""
-        parts = urllib.parse.urlsplit(url)
-        if not (parts.scheme == "cloudinary" and parts.hostname and parts.username):
-            raise ValueError("CLOUDINARY_URL no tiene la forma cloudinary://clave:secreto@nube")
-        # `hostname` pasa todo a minúsculas; el nombre de la nube las distingue.
-        return cls(parts.netloc.rpartition("@")[2], parts.username, parts.password or "")
-
     def sign(self, params: dict[str, str]) -> dict[str, str]:
         text = "&".join(f"{name}={params[name]}" for name in sorted(params))
         signature = hashlib.sha256((text + self.secret).encode()).hexdigest()

@@ -11,7 +11,6 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 
 CLOUD, KEY, SECRET = "Nube-1", "123456", "secreto-falso"
-URL = f"cloudinary://{KEY}:{SECRET}@{CLOUD}"
 
 
 class FakeCloudinary(ThreadingHTTPServer):

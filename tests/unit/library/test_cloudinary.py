@@ -15,14 +15,18 @@ from motor_rag.library.infrastructure.cloudinary import (
     CloudinaryStorage,
 )
 from motor_rag.library.infrastructure.storage import LocalFileStorage, key_for
-from tests.fixtures.cloudinary import SECRET, URL, FakeCloudinary
+from tests.fixtures.cloudinary import CLOUD, SECRET, FakeCloudinary
+from tests.fixtures.cloudinary import KEY as API_KEY
 
 DATA = b"%PDF-1.4\r\n--contenido\x00\xff\r\n"
 KEY = key_for(hashlib.sha256(DATA).hexdigest())
 
 
-def client_for(server: FakeCloudinary, url: str = URL) -> CloudinaryClient:
-    return CloudinaryClient(Account.from_url(url), "docta", api=server.url, timeout=1)
+ACCOUNT = Account(CLOUD, API_KEY, SECRET)
+
+
+def client_for(server: FakeCloudinary, account: Account = ACCOUNT) -> CloudinaryClient:
+    return CloudinaryClient(account, "docta", api=server.url, timeout=1)
 
 
 @pytest.fixture
@@ -40,7 +44,7 @@ def test_signs_like_the_example_in_the_documentation() -> None:
 
 
 def test_the_secret_is_not_shown() -> None:
-    assert SECRET not in repr(Account.from_url(URL))
+    assert SECRET not in repr(ACCOUNT)
 
 
 def test_survives_losing_the_disk(
@@ -113,33 +117,28 @@ def test_wrong_secret_and_no_network(
     cloudinary: FakeCloudinary, caplog: pytest.LogCaptureFixture
 ) -> None:
     with pytest.raises(FileStoreDownError):
-        client_for(cloudinary, URL.replace(SECRET, "otro")).upload(KEY, DATA)
-    unreachable = CloudinaryClient(Account.from_url(URL), "docta", api="http://127.0.0.1:1")
+        client_for(cloudinary, Account(CLOUD, API_KEY, "otro")).upload(KEY, DATA)
+    unreachable = CloudinaryClient(ACCOUNT, "docta", api="http://127.0.0.1:1")
     with pytest.raises(FileStoreDownError):
         unreachable.download(KEY)
     assert "signature" not in caplog.text
     assert SECRET not in caplog.text
 
 
-def env_with(url: str) -> Env:
-    return Env.model_validate(
-        {
-            "django_secret_key": "x",
-            "database_url": "postgres://x",
-            "library_storage": "cloudinary",
-            "cloudinary_url": url,
-        }
-    )
+def env_with(**values: str) -> Env:
+    account = {
+        "cloudinary_cloud_name": CLOUD,
+        "cloudinary_api_key": API_KEY,
+        "cloudinary_api_secret": SECRET,
+    }
+    base = {"django_secret_key": "x", "database_url": "postgres://x"}
+    return Env.model_validate({**base, "library_storage": "cloudinary", **account, **values})
 
 
-def test_accepts_what_the_panel_gives() -> None:
-    assert env_with(URL).cloudinary_url.get_secret_value() == URL
-
-
-@pytest.mark.parametrize(
-    "url", ["", "CLOUDINARY_URL=" + URL, "cloudinary://<clave>:x@nube", "https://nube"]
-)
-def test_says_what_is_wrong_without_showing_it(url: str) -> None:
-    with pytest.raises(ValidationError, match="CLOUDINARY_URL") as error:
-        env_with(url)
-    assert SECRET not in str(error.value)
+def test_the_account_must_be_complete() -> None:
+    assert env_with().cloudinary_api_secret.get_secret_value() == SECRET
+    for name in ("cloudinary_cloud_name", "cloudinary_api_key", "cloudinary_api_secret"):
+        with pytest.raises(ValidationError, match="CLOUDINARY_API_SECRET") as error:
+            env_with(**{name: ""})
+        assert SECRET not in str(error.value)
+        assert env_with(**{name: "", "library_storage": "disk"}).library_storage == "disk"

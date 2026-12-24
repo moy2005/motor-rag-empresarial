@@ -17,12 +17,20 @@ from motor_rag.library.infrastructure.signals import SignalQueue
 from motor_rag.library.infrastructure.storage import LocalFileStorage
 
 
+def cloudinary_account() -> Account:
+    return Account(
+        cloud=settings.CLOUDINARY_CLOUD_NAME,
+        key=settings.CLOUDINARY_API_KEY,
+        secret=settings.CLOUDINARY_API_SECRET.get_secret_value(),
+    )
+
+
 def storage() -> LocalFileStorage | CloudinaryStorage:
     local = LocalFileStorage(Path(settings.LIBRARY_STORAGE_DIR))
     if settings.LIBRARY_STORAGE != "cloudinary":
         return local
-    account = Account.from_url(settings.CLOUDINARY_URL.get_secret_value())
-    return CloudinaryStorage(CloudinaryClient(account, settings.CLOUDINARY_FOLDER), local)
+    client = CloudinaryClient(cloudinary_account(), settings.CLOUDINARY_FOLDER)
+    return CloudinaryStorage(client, local)
 
 
 def upload_limits() -> UploadLimits:

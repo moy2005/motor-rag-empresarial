@@ -4,7 +4,6 @@ Un valor faltante o inválido detiene el arranque con un mensaje claro, en vez d
 más tarde durante una petición.
 """
 
-import re
 from functools import lru_cache
 from typing import Annotated, Literal, Self
 
@@ -55,8 +54,9 @@ class Env(BaseSettings):
     library_storage_dir: str = "media/biblioteca"
     # «cloudinary» en línea, donde el disco se borra (ADR 0040): la carpeta queda como copia.
     library_storage: Literal["disk", "cloudinary"] = "disk"
-    # cloudinary://clave:secreto@nube, tal como lo da su panel.
-    cloudinary_url: SecretStr = SecretStr("")
+    cloudinary_cloud_name: str = Field(default="", pattern=r"^[A-Za-z0-9_-]*$")
+    cloudinary_api_key: str = Field(default="", pattern=r"^[0-9]*$")
+    cloudinary_api_secret: SecretStr = SecretStr("")
     # Carpeta dentro de Cloudinary: cada ambiente debe usar la suya.
     cloudinary_folder: str = Field(default="docta", pattern=r"^[a-z0-9-]{1,40}$")
     library_max_upload_mb: int = Field(default=50, ge=1, le=200)
@@ -78,11 +78,12 @@ class Env(BaseSettings):
 
     @model_validator(mode="after")
     def cloudinary_is_complete(self) -> Self:
-        url = self.cloudinary_url.get_secret_value()
-        if url and not re.fullmatch(r"cloudinary://\w+:[\w-]+@[\w-]+", url):
-            raise ValueError("CLOUDINARY_URL debe ser cloudinary://clave:secreto@nube")
-        if self.library_storage == "cloudinary" and not url:
-            raise ValueError("LIBRARY_STORAGE=cloudinary necesita CLOUDINARY_URL")
+        parts = (self.cloudinary_cloud_name, self.cloudinary_api_key, self.cloudinary_api_secret)
+        if self.library_storage == "cloudinary" and not all(parts):
+            raise ValueError(
+                "LIBRARY_STORAGE=cloudinary necesita CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY "
+                "y CLOUDINARY_API_SECRET"
+            )
         return self
 
 

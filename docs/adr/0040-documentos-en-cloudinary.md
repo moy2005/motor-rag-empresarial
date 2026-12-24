@@ -8,7 +8,7 @@ Render borra su disco cada vez que el servicio se duerme o se publica una versi�
 
 ## Decisión
 
-- **`LIBRARY_STORAGE=cloudinary`** lo activa; por omisión sigue siendo `disk`. Tener `CLOUDINARY_URL` en `.env` no basta, para que probar la cuenta no mande los documentos locales a internet.
+- **`LIBRARY_STORAGE=cloudinary`** lo activa; por omisión sigue siendo `disk`. Tener las claves en `.env` no basta, para que probar la cuenta no mande los documentos locales a internet.
 - **Archivos `raw` y `authenticated`:** sin dirección pública. El servidor los sube, baja y borra con peticiones firmadas con SHA-256; el navegador nunca habla con Cloudinary. La dirección de descarga lleva la firma, así que nunca se registra.
 - **Sin la biblioteca oficial.** Son tres llamadas, con la biblioteca estándar de Python, igual que Workers AI.
 - **Al leer se comprueba el contenido.** La clave de cada archivo es su SHA-256: uno cortado o cambiado se rechaza.
@@ -30,4 +30,4 @@ Render borra su disco cada vez que el servicio se duerme o se publica una versi�
 - La copia no tiene tope de tamaño. Se vacía cada vez que Render se duerme.
 - Una subida que falla después de guardar el archivo y antes de confirmar la base deja un archivo sin dueño en Cloudinary. Nadie puede verlo desde Docta y, si se vuelve a subir, se aprovecha.
 - La subida espera a Cloudinary dentro de la transacción: hasta 20 s por paso si no responde.
-- Quien tenga `CLOUDINARY_URL` puede leer todos los documentos. En línea solo van ficticios.
+- Quien tenga las claves puede leer todos los documentos, también desde otro proyecto que use la misma cuenta. Los créditos del plan gratuito también se comparten. En línea solo van ficticios.
