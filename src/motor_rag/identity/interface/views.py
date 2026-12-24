@@ -39,7 +39,7 @@ from motor_rag.identity.interface.forms import (
     NewPasswordForm,
     PasswordConfirmForm,
 )
-from motor_rag.shared.domain.errors import NotFoundError
+from motor_rag.shared.domain.errors import NotFoundError, QueueDownError
 from motor_rag.shared.interface.request_meta import client_ip, user_agent
 
 NOTICES = {
@@ -177,18 +177,23 @@ def sign_out(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["GET", "POST"])
 def forgot_password(request: HttpRequest) -> HttpResponse:
     form = EmailForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        recovery.request_password_reset(
-            form.cleaned_data["email"],
-            ip=client_ip(request),
-            now=_now(),
-            accounts=deps.accounts,
-            links=deps.reset_links,
-            mailer=deps.mailer,
-            url_for=deps.url_builder(request),
-        )
-        return render(request, "identity/forgot_sent.html")
     status = 422 if request.method == "POST" else 200
+    if request.method == "POST" and form.is_valid():
+        try:
+            recovery.request_password_reset(
+                form.cleaned_data["email"],
+                ip=client_ip(request),
+                now=_now(),
+                accounts=deps.accounts,
+                links=deps.reset_links,
+                mailer=deps.mailer,
+                url_for=deps.url_builder(request),
+            )
+        except QueueDownError as error:
+            form.add_error("email", error.detail)
+            status = error.status
+        else:
+            return render(request, "identity/forgot_sent.html")
     return render(request, "identity/forgot.html", {"form": form}, status=status)
 
 

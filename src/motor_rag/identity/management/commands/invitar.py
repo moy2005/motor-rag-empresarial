@@ -10,6 +10,7 @@ from motor_rag.identity.application.invitations import invite
 from motor_rag.identity.domain.errors import AccountExistsError
 from motor_rag.identity.domain.roles import PlatformRole
 from motor_rag.identity.interface import deps
+from motor_rag.shared.infrastructure.brevo import MailRejectedError
 
 
 class Command(BaseCommand):
@@ -37,9 +38,14 @@ class Command(BaseCommand):
                 now=timezone.now(),
                 accounts=deps.accounts,
                 invitations=deps.invitations,
-                mailer=deps.mailer,
+                mailer=deps.direct_mailer,
                 url_for=lambda path: f"{base}{path}",
             )
         except AccountExistsError as error:
             raise CommandError(error.detail) from error
+        except (OSError, MailRejectedError) as error:
+            raise CommandError(
+                f"El correo no salió ({type(error).__name__}). Corre `probar_correo` para saber "
+                "por qué y vuelve a invitar: la invitación anterior se reemplaza."
+            ) from error
         self.stdout.write(self.style.SUCCESS("Invitación enviada. El enlace vale 7 días."))

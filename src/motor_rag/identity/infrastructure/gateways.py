@@ -1,8 +1,9 @@
 """Implementación de los puertos de `application` con el ORM y el correo de Django."""
 
+import json
 from collections.abc import Mapping
 from datetime import datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from django.conf import settings
 from django.contrib.auth import authenticate
@@ -33,7 +34,11 @@ from motor_rag.identity.infrastructure.models import (
     UserSession,
     normalize_email,
 )
-from motor_rag.identity.infrastructure.secret_box import seal, unseal
+from motor_rag.identity.infrastructure.secret_box import EMAIL, seal, unseal
+from motor_rag.shared.domain.errors import QueueDownError
+from motor_rag.shared.infrastructure import queue
+
+SEND_EMAIL_TASK = "identity.send_email"
 
 
 def to_account(user: User) -> Account:
@@ -131,7 +136,16 @@ class DjangoPasswordResetLinks:
     """Enlace sin estado de Django: deja de servir al cambiar la contraseña o al entrar."""
 
     def path_for(self, user_id: UUID) -> str:
-        user = User.objects.get(id=user_id)
+        return self._path(User.objects.get(id=user_id))
+
+    def decoy_path(self) -> str:
+        """Las mismas consultas y la misma firma que una cuenta real, para tardar igual."""
+        nobody = uuid4()
+        TotpDevice.objects.filter(user_id=nobody, confirmed_at__isnull=False).exists()
+        user = User.objects.filter(id=nobody).first()
+        return self._path(user or User(id=nobody, email="nadie@docta.invalid"))
+
+    def _path(self, user: User) -> str:
         uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
         return reverse("identity:reset", kwargs={"uidb64": uidb64, "token": token})
@@ -290,10 +304,27 @@ class DjangoSessions:
 
 
 class DjangoMailer:
-    """Correos en texto plano desde `ui/templates/identity/email/`."""
+    """Correos en texto plano desde `ui/templates/identity/email/`, en el momento."""
 
-    def send(self, to: str, template: str, context: Mapping[str, str]) -> None:
+    def send(self, to: str | None, template: str, context: Mapping[str, str]) -> None:
+        if to is None:
+            return
         context = {**context, "product_name": settings.PRODUCT_DISPLAY_NAME}
         subject = render_to_string(f"identity/email/{template}_subject.txt", context).strip()
         body = render_to_string(f"identity/email/{template}.txt", context)
         send_mail(subject, body, None, [to])
+
+
+class QueuedMailer:
+    """Lo manda el worker, con reintentos (ADR 0041). Va cifrado: lleva un enlace secreto, y la
+    cola o un registro no deben poder leerlo. El worker no consulta cuentas: recibe todo hecho."""
+
+    def send(self, to: str | None, template: str, context: Mapping[str, str]) -> None:
+        letter = json.dumps({"to": to, "template": template, "context": dict(context)})
+        if not queue.send(SEND_EMAIL_TASK, seal(letter, EMAIL)):
+            raise QueueDownError("El correo no pudo salir. Inténtalo en unos minutos.")
+
+
+def send_sealed(sealed: str) -> None:
+    letter = json.loads(unseal(sealed, EMAIL))
+    DjangoMailer().send(letter["to"], letter["template"], letter["context"])
