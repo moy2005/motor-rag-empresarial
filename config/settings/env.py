@@ -47,6 +47,10 @@ class Env(BaseSettings):
     email_host_user: str = ""
     email_host_password: SecretStr = SecretStr("")
     email_use_tls: bool = False
+    # Brevo por HTTPS (ADR 0041): se usa si no hay EMAIL_HOST. Render gratis bloquea SMTP.
+    brevo_api_key: SecretStr = SecretStr("")
+    brevo_from_email: str = Field(default="", pattern=r"^$|^[^@\s<>]+@[^@\s<>]+$")
+    brevo_from_name: str = Field(default="", max_length=70)
     default_from_email: str = "Docta <no-responder@docta.local>"
     # Dirección pública, para enlaces en correos enviados desde la terminal o tareas.
     site_url: str = "http://localhost:8000"
@@ -75,6 +79,17 @@ class Env(BaseSettings):
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
+
+    @model_validator(mode="after")
+    def brevo_is_complete(self) -> Self:
+        key = self.brevo_api_key.get_secret_value()
+        if self.email_host or not key:
+            return self
+        if not self.brevo_from_email:
+            raise ValueError("BREVO_API_KEY necesita BREVO_FROM_EMAIL, verificado en Brevo")
+        if key.startswith("xsmtpsib-"):
+            raise ValueError("BREVO_API_KEY es la clave de SMTP: la de la API empieza con xkeysib-")
+        return self
 
     @model_validator(mode="after")
     def cloudinary_is_complete(self) -> Self:
