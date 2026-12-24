@@ -774,6 +774,7 @@ Una fase se cierra solo cuando cumple **todos** sus criterios, con CI en verde, 
 
 - Imágenes mínimas, sin root y con versión; despliegue automático desde GitHub a Render, Neon y Workers AI en sus planes gratuitos; migración y reversión documentadas.
 - Comprobar en Render que nadie puede inventar su IP con `CF-Connecting-IP` (ADR 0035), y mandar desde una tarea el correo para recuperar la contraseña (hallazgo B3 de la auditoría).
+- Respaldos de la versión en línea con una tarea programada de GitHub Actions: la base de Neon y los documentos de Cloudinary, cifrados antes de guardarse porque el repositorio es público. Restauración ensayada y aviso si uno falla o no se hizo; GitHub puede retrasar las tareas programadas y las pausa tras 60 días sin actividad.
 - Archivos estáticos minificados y con hash.
 - Opcional: edición instalable compilada con Nuitka y licencia firmada.
 - Datos de demo y usuarios por rol, para probar los permisos en minutos.

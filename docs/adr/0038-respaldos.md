@@ -4,7 +4,7 @@
 
 ## Contexto
 
-Los datos viven en un volumen de Docker y los documentos en una carpeta: un disco dañado, un `docker compose down -v` o un error los borra. El plan pide respaldos automáticos y una restauración probada y cronometrada, con $0. En línea, la base la respalda Neon; eso se ve en la fase 10.
+Los datos viven en un volumen de Docker y los documentos en una carpeta: un disco dañado, un `docker compose down -v` o un error los borra. El plan pide respaldos automáticos y una restauración probada y cronometrada, con $0. Esta decisión cubre la instalación local; los respaldos de la versión en línea se hacen en la fase 10 con GitHub Actions.
 
 ## Decisión
 

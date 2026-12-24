@@ -28,7 +28,7 @@ Docta hace un respaldo cifrado al día con la base y los documentos. Las decisio
    docker compose logs respaldos
    ```
 
-Quedan en `respaldos/`, dentro del proyecto y fuera de Git. **Están en el mismo disco que los datos:** eso protege de un error, no de un disco dañado o un robo. Copia la carpeta a una memoria USB o a la nube de vez en cuando (va cifrada), o apunta `BACKUP_DIR` a otro disco en `.env`, por ejemplo `BACKUP_DIR=E:/respaldos-docta`.
+Estos pasos son para la instalación local; los de la versión en línea llegan en la fase 10. Los respaldos quedan en `respaldos/`, dentro del proyecto y fuera de Git. **Están en el mismo disco que los datos:** eso protege de un error, no de un disco dañado o un robo. Copia la carpeta a una memoria USB o a la nube de vez en cuando (va cifrada), o apunta `BACKUP_DIR` a otro disco en `.env`, por ejemplo `BACKUP_DIR=E:/respaldos-docta`.
 
 ## Uso
 

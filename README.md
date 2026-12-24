@@ -2,7 +2,7 @@
 
 Aplicación web para consultar documentos internos con preguntas en lenguaje natural. Cada respuesta cita la página de origen y solo usa documentos que la persona tiene permiso de leer.
 
-**Estado:** v0.8.0. Fase 8, administración y auditoría, cerrada; siguiente: fase 9, endurecimiento. Arranque: [docs/operacion/arranque.md](docs/operacion/arranque.md).
+**Estado:** v0.9.0. Fase 9, endurecimiento, cerrada ([resultados](docs/evaluacion/fase-9.md)); siguiente: fase 10, lanzamiento. Arranque: [docs/operacion/arranque.md](docs/operacion/arranque.md).
 
 ## Documentación
 
