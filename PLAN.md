@@ -201,7 +201,7 @@ Se publica con `git push` a GitHub. Límites consultados el 14/12/2026; se vuelv
 | Aplicación | Docker | Render, plan gratuito | Se duerme tras 15 min sin visitas y tarda cerca de 1 min en despertar |
 | Base de datos y vectores | PostgreSQL | Neon, plan gratuito | 1 GB. La base gratuita de Render no sirve: caduca a los 30 días |
 | IA | Cloudflare Workers AI | Cloudflare Workers AI | 10,000 neuronas al día entre ambos ambientes: unas 70 a 100 preguntas según el modelo (estimado). Al agotarse, falla sin cobrar |
-| Tareas en segundo plano | Workers de Celery | Adaptador embebido en el mismo servicio (ADR 0008) | Render no ofrece workers gratuitos |
+| Tareas en segundo plano | Workers de Celery | El mismo worker, dentro del mismo contenedor que la web (ADR 0039) | Render no ofrece workers gratuitos |
 | Archivos | Disco local | Base de datos, con tope de tamaño | Render borra su disco al dormirse |
 
 **Consecuencias de diseño**

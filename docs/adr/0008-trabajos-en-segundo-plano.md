@@ -1,6 +1,6 @@
 # 0008. Trabajos en segundo plano
 
-**Estado:** aceptada · **Fecha:** 2026-12-14
+**Estado:** aceptada; el adaptador embebido lo reemplaza el [ADR 0039](0039-un-solo-contenedor.md) · **Fecha:** 2026-12-14
 
 ## Contexto
 

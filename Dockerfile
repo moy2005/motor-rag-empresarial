@@ -89,3 +89,12 @@ RUN mkdir -p media && chown app:app media
 USER app
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn config.asgi:application --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers --ws-max-size 65536 --lifespan off"]
+
+# Todo en un contenedor, para un alojamiento que da un solo servicio (ADR 0039).
+FROM production AS single
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends valkey-server \
+    && rm -rf /var/lib/apt/lists/*
+USER app
+CMD ["bash", "infra/unico/arrancar.sh"]

@@ -2,6 +2,8 @@
 tokenizador real de bge-m3 donde importa contar bien."""
 
 import pytest
+from django.conf import settings
+from tokenizers import Tokenizer
 
 from motor_rag.ingestion.domain.chunking import (
     ChunkingProfile,
@@ -223,6 +225,29 @@ class TestLocate:
 # ---- Tokenizador real ---------------------------------------------------------------------
 
 
+# Lo que separa a un conteo aproximado de uno igual al del modelo.
+TRICKY = [
+    "",
+    "   ",
+    "Los viáticos se comprueban en 10 días hábiles; máximo $1,234.50 (MX-2024/0001).",
+    "línea uno\n\n\tdos  tres",
+    "ﬁn ½ Ⅳ \uff46\uff55\uff4c\uff4c e\u0301 ñ n\u0303 İstanbul",
+    "\u00ad\u200b oculto \x00 z",
+    "日本語のテキストを数えます。Привет, как дела? مرحبا بالعالم",
+    "🎉🎉 hola 👩‍👩‍👧 fin",
+    "𓀀𓀁𓀂 x 𓀀 ▁ 𓀁𓀁a𓀁",
+    "supercalifragilisticoespialidoso" * 20,
+]
+
+
+@pytest.fixture(scope="module")
+def original() -> Tokenizer:
+    tokenizer = Tokenizer.from_file(str(settings.TOKENIZER_PATH))
+    tokenizer.no_truncation()
+    tokenizer.no_padding()
+    return tokenizer
+
+
 class TestBgeM3:
     def test_counts_like_the_model(self) -> None:
         counter = token_counter()
@@ -243,6 +268,12 @@ class TestBgeM3:
         chunks = split([CleanPage(1, text, PDF)], default_profile(), token_counter())
         assert len(chunks) > 5
         assert all(c.token_count <= 500 for c in chunks)
+
+    @pytest.mark.parametrize("text", TRICKY)
+    def test_matches_the_original_tokenizer(self, text: str, original: Tokenizer) -> None:
+        expected = original.encode(text, add_special_tokens=False).offsets
+        assert token_counter().offsets(text) == expected
+        assert token_counter().count(text) == len(expected)
 
     def test_missing_file_says_how_to_get_it(self, tmp_path: object) -> None:
         from pathlib import Path

@@ -251,6 +251,9 @@ CELERY_BEAT_SCHEDULE = {
     "chat-purge-expired": {"task": "chat.purge_expired", "schedule": 6 * 60 * 60},
 }
 
+# Solo en el contenedor único (ADR 0039): el worker también lanza lo periódico.
+BEAT_IN_WORKER = ENV.beat_in_worker
+
 # "celery" manda los trabajos al worker; "inline" los corre en el momento (solo pruebas).
 INGESTION_DISPATCHER = "celery"
 AI_PROVIDER = ENV.ai_provider
@@ -265,7 +268,6 @@ CLOUDFLARE_API_TOKEN = ENV.cloudflare_api_token
 EVALUATION_CORPUS_ALLOWED = False
 # Tokenizador de bge-m3, descargado con scripts/fetch_tokenizer.py (fuera de Git).
 TOKENIZER_PATH = BASE_DIR / "var" / "models" / "bge-m3" / "tokenizer.json"
-JOB_DISPATCHER = ENV.job_dispatcher
 
 SHARED_PROCESSORS: list[structlog.typing.Processor] = [
     structlog.contextvars.merge_contextvars,

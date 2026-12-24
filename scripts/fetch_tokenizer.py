@@ -48,6 +48,7 @@ def main() -> int:
         partial.unlink()
         print("La huella no coincide: el archivo no se guardó.", file=sys.stderr)
         return 1
+    partial.chmod(0o644)  # los temporales nacen privados y la aplicación corre con otro usuario
     partial.replace(TARGET)
     print(f"Descargado y comprobado: {TARGET}")
     return 0

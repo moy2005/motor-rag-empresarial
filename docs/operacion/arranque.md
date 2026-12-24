@@ -162,6 +162,18 @@ Si tu volumen es anterior a la fase 6 (PR 4), crea el rol de búsqueda una vez, 
 docker compose exec db psql -U postgres -c "CREATE ROLE motor_search NOLOGIN BYPASSRLS; GRANT motor_search TO motor_migrator;" -c "GRANT USAGE ON SCHEMA public TO motor_search;" -d motor_rag
 ```
 
+## La imagen que se publica
+
+En línea, todo corre en un contenedor ([ADR 0039](../adr/0039-un-solo-contenedor.md)). Para construirla y probarla con el tope de memoria de Render (tarda unos 3 minutos; usa una base propia y la borra):
+
+```powershell
+docker build --target single -t docta-unico .
+```
+
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" tests/unico/probar.sh docta-unico
+```
+
 ## Changelog
 
 ```powershell
