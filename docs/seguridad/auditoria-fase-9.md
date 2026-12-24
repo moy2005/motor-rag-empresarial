@@ -70,7 +70,7 @@ La página de la bitácora y los periodos de los tableros respondían 500 con n�
 
 | ID | Hallazgo (baja) | Por qué se deja |
 |---|---|---|
-| B3 | Al pedir recuperar la contraseña, la respuesta tarda más si la cuenta existe, porque el correo se manda en ese momento | El mensaje es igual en ambos casos. Se resuelve mandando el correo desde una tarea, al configurar el correo real en la fase 10 |
+| B3 | Al pedir recuperar la contraseña, la respuesta tarda más si la cuenta existe, porque el correo se manda en ese momento | El mensaje es igual en ambos casos. **Corregido en la fase 10:** el correo sale desde una tarea y sin cuenta se encola lo mismo ([ADR 0041](../adr/0041-correo-por-brevo.md)) |
 | B4 | El avance en vivo de un documento sigue abierto si se cierra esa sesión a distancia | Vuelve a revisar el permiso en cada aviso y solo muestra el avance, sin contenido |
 | B5 | La búsqueda no tiene límite por persona de vectores nuevos | Una pregunta gasta una fracción de neurona. Si alguien agota la cuota, la búsqueda sigue por palabras |
 

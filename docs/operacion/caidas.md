@@ -25,6 +25,14 @@ Con los documentos en Cloudinary ([ADR 0040](../adr/0040-documentos-en-cloudinar
 | Eliminar un documento | Se elimina de Docta; el archivo se borra de Cloudinary después, solo |
 | Buscar y preguntar | Funcionan: no leen los archivos |
 
+Con el correo ([ADR 0041](../adr/0041-correo-por-brevo.md)):
+
+| Falla | Qué pasa |
+|---|---|
+| Brevo no responde | El worker lo reintenta durante unos diez minutos. La persona no espera |
+| Valkey caído, recuperar la contraseña | «El correo no pudo salir. Inténtalo en unos minutos», exista o no la cuenta |
+| Valkey caído, invitar | No se guarda la invitación y se avisa |
+
 Unos 4 s de los tiempos con un contenedor apagado son de Docker, que tarda en decir que ese nombre no existe.
 
 ## Al volver
