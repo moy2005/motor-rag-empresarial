@@ -5,9 +5,9 @@ más tarde durante una petición.
 """
 
 from functools import lru_cache
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -52,6 +52,13 @@ class Env(BaseSettings):
     site_url: str = "http://localhost:8000"
     # Biblioteca: carpeta de los archivos en disco y tamaño máximo de cada uno.
     library_storage_dir: str = "media/biblioteca"
+    # «cloudinary» en línea, donde el disco se borra (ADR 0040): la carpeta queda como copia.
+    library_storage: Literal["disk", "cloudinary"] = "disk"
+    cloudinary_cloud_name: str = Field(default="", pattern=r"^[A-Za-z0-9_-]*$")
+    cloudinary_api_key: str = Field(default="", pattern=r"^[0-9]*$")
+    cloudinary_api_secret: SecretStr = SecretStr("")
+    # Carpeta dentro de Cloudinary: cada ambiente debe usar la suya.
+    cloudinary_folder: str = Field(default="docta", pattern=r"^[a-z0-9-]{1,40}$")
     library_max_upload_mb: int = Field(default=50, ge=1, le=200)
     # Cuánto puede subir cada persona en 24 horas (fase 9).
     library_daily_upload_mb: int = Field(default=300, ge=1, le=10_000)
@@ -68,6 +75,16 @@ class Env(BaseSettings):
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
+
+    @model_validator(mode="after")
+    def cloudinary_is_complete(self) -> Self:
+        parts = (self.cloudinary_cloud_name, self.cloudinary_api_key, self.cloudinary_api_secret)
+        if self.library_storage == "cloudinary" and not all(parts):
+            raise ValueError(
+                "LIBRARY_STORAGE=cloudinary necesita CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY "
+                "y CLOUDINARY_API_SECRET"
+            )
+        return self
 
 
 @lru_cache

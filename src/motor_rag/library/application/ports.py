@@ -141,7 +141,10 @@ class Library(Protocol):
 
     def purge(self, document_id: UUID) -> list[str]:
         """Borra el documento y lo que depende de él. Devuelve las claves de los archivos
-        que ya nadie usa, para borrarlos del almacén cuando la transacción termine."""
+        que ya nadie usa, y las anota para borrarlos del almacén cuando la transacción termine."""
+
+    def claim(self, key: str) -> bool:
+        """Quita un borrado pendiente (`PendingDeletions`)."""
 
     def uploads_since(self, user_id: UUID, since: datetime) -> UploadUse:
         """Lo que esa persona subió desde `since`, aunque ya no pueda ver los documentos."""

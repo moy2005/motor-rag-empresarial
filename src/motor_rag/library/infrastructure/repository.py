@@ -28,6 +28,7 @@ from motor_rag.library.infrastructure.models import (
     DocumentTag,
     DocumentVersion,
     FileBlob,
+    FileDeletion,
     Tag,
 )
 
@@ -412,7 +413,18 @@ class DjangoLibrary:
         orphans = FileBlob.objects.select_for_update().filter(id__in=blob_ids, version_count=0)
         keys = list(orphans.values_list("storage_key", flat=True))
         orphans.delete()
+        FileDeletion.objects.bulk_create(
+            [FileDeletion(storage_key=key) for key in keys], ignore_conflicts=True
+        )
         return keys
+
+    def pending(self) -> list[str]:
+        rows = FileDeletion.objects.order_by("created_at")
+        return list(rows.values_list("storage_key", flat=True))
+
+    def claim(self, key: str) -> bool:
+        deleted, _ = FileDeletion.objects.filter(storage_key=key).delete()
+        return deleted > 0
 
 
 def _grant_row(grant: DocumentGrant) -> GrantRow:

@@ -5,6 +5,7 @@ from uuid import UUID
 
 from motor_rag.access.api import AccessScope, DocumentAccessPolicy, Visibility
 from motor_rag.audit.api import record_event
+from motor_rag.library.application.files import store_file
 from motor_rag.library.application.ports import (
     FileInspector,
     FileStorage,
@@ -54,12 +55,7 @@ def upload_document(
     facts = inspector.inspect(incoming, limits)
     check_quota(limits, library.uploads_since(actor.user_id, now - QUOTA_WINDOW), facts.size_bytes)
     scanner.scan(incoming.path)
-    key = library.blob_key(facts.sha256)
-    if key is None or not storage.exists(key):
-        key = key_for(facts.sha256)
-        with incoming.path.open("rb") as source:
-            storage.save(key, source)
-        library.add_blob(facts, key)
+    store_file(facts, incoming, storage=storage, library=library, key_for=key_for)
     document = library.create_document(
         NewDocument(
             title=clean,

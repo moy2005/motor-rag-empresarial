@@ -2,11 +2,13 @@
 y debe correr dentro de `acting_as`, para que la base aplique la segunda barrera."""
 
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import date, datetime, tzinfo
 from uuid import UUID
 
 from motor_rag.access.api import AccessScope, DocumentAccessPolicy, DocumentFacts, Visibility
 from motor_rag.audit.api import MetadataValue, record_event
+from motor_rag.library.application.files import delete_files, store_file
 from motor_rag.library.application.ports import (
     FileInspector,
     FileStorage,
@@ -158,12 +160,7 @@ def upload_version(
     facts = inspector.inspect(incoming, limits)
     check_quota(limits, library.uploads_since(actor.user_id, now - QUOTA_WINDOW), facts.size_bytes)
     scanner.scan(incoming.path)
-    key = library.blob_key(facts.sha256)
-    if key is None or not storage.exists(key):
-        key = key_for(facts.sha256)
-        with incoming.path.open("rb") as source:
-            storage.save(key, source)
-        library.add_blob(facts, key)
+    store_file(facts, incoming, storage=storage, library=library, key_for=key_for)
     number, version_id = library.add_version(document_id, facts, filename, actor.user_id)
     queue.request(version_id, actor.user_id)
     _record(
@@ -335,9 +332,11 @@ def purge(
     library: Library,
     storage: FileStorage,
     after_commit: AfterCommit,
+    transaction: Callable[[], AbstractContextManager[None]],
 ) -> str:
     """Elimina para siempre un documento archivado. Los archivos se borran del almacén
-    solo si la transacción se confirma y ningún otro documento los usa."""
+    solo si la transacción se confirma y ningún otro documento los usa. Si el almacén no
+    responde, quedan anotados y se borran después."""
     detail = _manageable(actor, document_id, library, now)
     if detail.archived_at is None:
         raise NotArchivedError
@@ -345,11 +344,10 @@ def purge(
     keys = library.purge(document_id)
     _record(actor, Actions.DOCUMENT_PURGED, detail, ip, versions=versions, files_deleted=len(keys))
 
-    def delete_files() -> None:
-        for key in keys:
-            storage.delete(key)
+    def delete() -> None:
+        delete_files(keys, deletions=library, storage=storage, transaction=transaction)
 
-    after_commit(delete_files)
+    after_commit(delete)
     return detail.title
 
 

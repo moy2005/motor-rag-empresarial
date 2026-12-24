@@ -7,13 +7,30 @@ from django.conf import settings
 from motor_rag.library.application.ports import VirusScanner
 from motor_rag.library.domain.files import UploadLimits
 from motor_rag.library.infrastructure.antivirus import ClamdScanner, NoScanner
+from motor_rag.library.infrastructure.cloudinary import (
+    Account,
+    CloudinaryClient,
+    CloudinaryStorage,
+)
 from motor_rag.library.infrastructure.pdf_pages import LocalPdfPages, PdfPageCounter, RemotePdfPages
 from motor_rag.library.infrastructure.signals import SignalQueue
 from motor_rag.library.infrastructure.storage import LocalFileStorage
 
 
-def storage() -> LocalFileStorage:
-    return LocalFileStorage(Path(settings.LIBRARY_STORAGE_DIR))
+def cloudinary_account() -> Account:
+    return Account(
+        cloud=settings.CLOUDINARY_CLOUD_NAME,
+        key=settings.CLOUDINARY_API_KEY,
+        secret=settings.CLOUDINARY_API_SECRET.get_secret_value(),
+    )
+
+
+def storage() -> LocalFileStorage | CloudinaryStorage:
+    local = LocalFileStorage(Path(settings.LIBRARY_STORAGE_DIR))
+    if settings.LIBRARY_STORAGE != "cloudinary":
+        return local
+    client = CloudinaryClient(cloudinary_account(), settings.CLOUDINARY_FOLDER)
+    return CloudinaryStorage(client, local)
 
 
 def upload_limits() -> UploadLimits:

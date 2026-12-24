@@ -203,6 +203,14 @@ class ScannerUnavailableError(DomainError):
     status = 503
 
 
+class FileStoreDownError(DomainError, ConnectionError):
+    """También es `ConnectionError`: la ingesta la reintenta como a cualquier falla de red."""
+
+    code = "file_store_down"
+    title = "El almacén de archivos no responde. Inténtalo en unos minutos."
+    status = 503
+
+
 class UploadQuotaError(DomainError):
     code = "upload_quota"
     title = "Llegaste al límite de subida."
