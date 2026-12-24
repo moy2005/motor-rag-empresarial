@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+## 0.9.0 - 2026-12-23
+
+Fase 9: endurecimiento. Resultados en `docs/evaluacion/fase-9.md`.
+
 ### Corregido
 
 - Un nombre, título o correo muy largo y sin espacios se salía de su lugar, se encimaba con otros datos o ensanchaba la pantalla. Pasaba en la conversación, el visor, buscar, la ficha del documento, el departamento y seguridad.
