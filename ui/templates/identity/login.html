@@ -1,15 +1,3 @@
 {% extends "layouts/portada.html" %}
 {% block title %}Iniciar sesión · {{ product_name }}{% endblock %}
-{% block acceso %}
-<form method="post" action="{% url 'identity:login' %}" novalidate>
-  {% csrf_token %}
-  <h1>Iniciar sesión</h1>
-  {% if error %}<c-notice tone="err" :title="error" />{% endif %}
-  <c-field label="Correo de trabajo" name="email" type="email" value="{{ form.email.value|default:'' }}" autocomplete="username" required="1" />
-  <c-field label="Contraseña" name="password" type="password" autocomplete="current-password" required="1" />
-  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-  <c-button type="submit" variant="primary" class="portada-entrar">Entrar</c-button>
-  <a href="{% url 'identity:forgot' %}">¿Olvidaste tu contraseña?</a>
-  <p class="portada-ayuda">Si no tienes cuenta, pídela a quien administra {{ product_name }} en tu organización.</p>
-</form>
-{% endblock %}
+{% block acceso %}{% if demo_roles %}{% include "demo/_enter.html" %}{% else %}{% include "identity/_login_form.html" %}{% endif %}{% endblock %}

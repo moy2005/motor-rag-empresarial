@@ -15,6 +15,7 @@
     <c-button type="submit" variant="quiet" icon="logout">Salir</c-button>
   </form>
 </header>
+{% if demo_role %}{% include "demo/_flag.html" %}{% endif %}
 <main class="cuenta{% block cuenta_class %}{% endblock %}" id="contenido" tabindex="-1">
   {% for message in messages %}{% with tone=message.level_tag text=message.message %}<c-notice :tone="tone" :title="text" />{% endwith %}{% endfor %}
   {% block main %}{% endblock %}

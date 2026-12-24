@@ -5,13 +5,29 @@ from uuid import UUID
 
 from motor_rag.identity.domain.roles import PlatformRole
 from motor_rag.identity.infrastructure.models import User, normalize_email
+from motor_rag.identity.infrastructure.visits import (
+    VisitInfo,
+    create_visitor,
+    delete_visitor,
+    ended_visits,
+    spend_visit_question,
+    start_session,
+    visit_of,
+)
 
 __all__ = [
     "PlatformRole",
+    "VisitInfo",
+    "create_visitor",
+    "delete_visitor",
+    "ended_visits",
     "ensure_person",
     "names_by_id",
     "platform_role_of",
+    "spend_visit_question",
+    "start_session",
     "user_id_by_email",
+    "visit_of",
 ]
 
 

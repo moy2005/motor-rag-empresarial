@@ -74,9 +74,10 @@ def _with_second_factor(user_ids: list[UUID]) -> set[UUID]:
 
 
 def _matching(text: str) -> QuerySet[User]:
+    people = User.objects.filter(visit__isnull=True)  # sin las visitas de la demo
     if not text:
-        return User.objects.all()
-    return User.objects.filter(Q(full_name__icontains=text) | Q(email__icontains=text))
+        return people
+    return people.filter(Q(full_name__icontains=text) | Q(email__icontains=text))
 
 
 class DjangoAccounts:

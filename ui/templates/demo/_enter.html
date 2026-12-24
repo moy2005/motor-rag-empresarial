@@ -1,0 +1,15 @@
+<div class="portada-demo">
+  {% for message in messages %}<c-notice :tone="message.level_tag" :title="message.message" />{% endfor %}
+  <form method="post" action="{% url 'demo:enter' %}">
+    {% csrf_token %}
+    <h1>Prueba {{ product_name }}</h1>
+    <p>Entra sin cuenta con uno de estos roles. Cada uno puede leer documentos distintos, así que la misma pregunta puede tener otra respuesta.</p>
+    {% for role in demo_roles %}<c-button type="submit" name="rol" value="{{ role.key }}" class="portada-entrar">{{ role.label }}</c-button>
+    {% endfor %}
+    <p class="portada-ayuda">La empresa y sus documentos son ficticios. No escribas datos personales. Tu visita dura 24 horas; después se borra con sus preguntas.</p>
+  </form>
+  <details class="portada-cuenta"{% if error or next %} open{% endif %}>
+    <summary>Tengo una cuenta</summary>
+    {% include "identity/_login_form.html" with title_level="h2" %}
+  </details>
+</div>

@@ -46,6 +46,7 @@ LABELS: dict[str, str] = {
     "ingestion.embedding_candidate_dropped": "Dejó de preparar un modelo de búsqueda",
     "ingestion.embedding_model_switched": "Cambió el modelo de búsqueda",
     "retrieval.abstention_retrain_requested": "Pidió reentrenar la neurona de «no encontré»",
+    "demo.entered": "Entró a la demo",
     "audit.log_exported": "Exportó la bitácora",
 }
 
@@ -118,6 +119,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("ingestion.", "Procesamiento"),
     ("retrieval.", "Búsqueda"),
     ("audit.", "Exportaciones de la bitácora"),
+    ("demo.", "Visitas de la demo"),
 )
 
 # Una celda que empieza así se ejecuta como fórmula al abrir el CSV en una hoja de cálculo.

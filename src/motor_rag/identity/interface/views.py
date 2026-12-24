@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from uuid import UUID
 
 from django.conf import settings
-from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
@@ -29,7 +29,7 @@ from motor_rag.identity.domain.errors import (
 )
 from motor_rag.identity.infrastructure.models import User
 from motor_rag.identity.infrastructure.qr import qr_svg
-from motor_rag.identity.infrastructure.sessions import IP_KEY, USER_AGENT_KEY
+from motor_rag.identity.infrastructure.visits import start_session
 from motor_rag.identity.interface import deps
 from motor_rag.identity.interface.forms import (
     ChangePasswordForm,
@@ -70,10 +70,7 @@ def _now() -> datetime:
 
 
 def _start_session(request: HttpRequest, user_id: UUID) -> None:
-    user = User.objects.get(id=user_id)
-    login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
-    request.session[IP_KEY] = client_ip(request) or None
-    request.session[USER_AGENT_KEY] = user_agent(request)
+    start_session(request, user_id, ip=client_ip(request), user_agent=user_agent(request))
 
 
 def _next_url(request: HttpRequest) -> str:

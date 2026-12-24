@@ -27,6 +27,7 @@ __all__ = [
     "active_departments",
     "active_person_by_email",
     "department_names",
+    "departments_by_slug",
     "ensure_department",
     "ensure_role",
     "scope_for",
@@ -44,6 +45,12 @@ def scope_for(user_id: UUID) -> AccessScope:
 def department_names(department_ids: Iterable[UUID]) -> dict[UUID, str]:
     """Nombres para mostrar, incluidos los archivados."""
     return dict(Department.objects.filter(id__in=set(department_ids)).values_list("id", "name"))
+
+
+def departments_by_slug(slugs: Iterable[str]) -> dict[str, UUID]:
+    """Los vigentes con esos identificadores."""
+    rows = Department.objects.filter(slug__in=set(slugs), archived_at__isnull=True)
+    return dict(rows.values_list("slug", "id"))
 
 
 def writing_blocked() -> frozenset[UUID]:

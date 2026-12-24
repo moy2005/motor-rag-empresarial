@@ -1,0 +1,6 @@
+<form class="demo-preguntas" method="post" action="{% url 'chat:new' %}">
+  {% csrf_token %}
+  <p>Prueba una de estas preguntas. Después cambia de rol, repítela y compara:</p>
+  {% for role in demo_roles %}<c-button type="submit" name="pregunta" value="{{ role.question }}">{{ role.question }}</c-button>
+  {% endfor %}
+</form>

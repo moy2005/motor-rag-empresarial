@@ -1,0 +1,4 @@
+<aside class="demo-flag" aria-label="Demo">
+  <span>Demo con datos ficticios. Entraste como: <strong>{{ demo_role.label }}</strong>.</span>
+  <form method="post" action="{% url 'identity:logout' %}">{% csrf_token %}<button type="submit">Cambiar de rol</button></form>
+</aside>

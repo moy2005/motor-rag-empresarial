@@ -22,6 +22,7 @@ urlpatterns = [
     path("", include("motor_rag.retrieval.interface.urls")),
     path("", include("motor_rag.chat.interface.urls")),
     path("", include("motor_rag.insights.interface.urls")),
+    path("", include("motor_rag.demo.interface.urls")),
     path("", RedirectView.as_view(pattern_name="chat:new"), name="home"),
 ]
 
