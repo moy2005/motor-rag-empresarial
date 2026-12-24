@@ -2,7 +2,7 @@ import os
 
 from celery import Celery
 from celery.beat import EmbeddedService
-from celery.signals import worker_ready
+from celery.signals import setup_logging, worker_ready
 from django.conf import settings
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
@@ -14,6 +14,12 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 # Los paneles no son una app de Django: no tienen modelos.
 app.autodiscover_tasks(["motor_rag.insights"])
+
+
+@setup_logging.connect
+def keep_django_logging(**_: object) -> None:
+    """Que alguien atienda esta señal basta para que Celery no cambie los registros por los suyos,
+    que no ocultan correos ni secretos."""
 
 
 @worker_ready.connect
