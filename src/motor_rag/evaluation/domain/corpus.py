@@ -12,7 +12,7 @@ Documento fuente: encabezado TOML entre líneas `+++` y cuerpo con un Markdown r
 import re
 import tomllib
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 
@@ -129,6 +129,11 @@ class Organization:
 
     def department(self, key: str) -> Department | None:
         return next((d for d in self.departments if d.key == key), None)
+
+    def for_demo(self) -> "Organization":
+        """Los departamentos sin «(eval)», que solo evita choques con los del entorno local."""
+        named = (replace(d, name=d.name.removesuffix(" (eval)")) for d in self.departments)
+        return replace(self, departments=tuple(named))
 
 
 @dataclass(frozen=True, slots=True)

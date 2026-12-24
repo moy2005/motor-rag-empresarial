@@ -1,4 +1,5 @@
-"""Carga la empresa ficticia de `evals/` para evaluar la búsqueda. Nunca en producción."""
+"""Carga la empresa ficticia de `evals/`: para evaluar la búsqueda, solo en desarrollo; o para la
+demo abierta (ADR 0042), con `--demo`, donde esté encendida."""
 
 from pathlib import Path
 from typing import Any
@@ -26,9 +27,20 @@ class Command(BaseCommand):
             help="Solo escribe los PDF, Word y Markdown en esa carpeta, sin tocar la base.",
         )
 
+        parser.add_argument(
+            "--demo",
+            action="store_true",
+            help="Nombres de departamento sin «(eval)». Con DEMO_ENABLED, también en producción.",
+        )
+
     def handle(self, *_args: Any, **options: Any) -> None:
-        if not settings.EVALUATION_CORPUS_ALLOWED and options["exportar"] is None:
-            raise CommandError("Solo se carga en desarrollo: crea personas y documentos ficticios.")
+        demo = options["demo"]
+        allowed = settings.EVALUATION_CORPUS_ALLOWED or (demo and settings.DEMO_ENABLED)
+        if not allowed and options["exportar"] is None:
+            raise CommandError(
+                "Crea personas y documentos ficticios: solo en desarrollo, o con --demo si "
+                "DEMO_ENABLED está encendido."
+            )
         try:
             corpus = read_corpus()
             problems = check(corpus.organization, corpus.documents, corpus.questions)
@@ -43,7 +55,7 @@ class Command(BaseCommand):
                 return
             with transaction.atomic():
                 report = load_corpus(
-                    corpus.organization,
+                    corpus.organization.for_demo() if demo else corpus.organization,
                     corpus.documents,
                     target=ModulesTarget(),
                     render=render,
