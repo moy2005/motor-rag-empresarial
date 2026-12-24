@@ -4,6 +4,22 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## Sin publicar
 
+### Corregido
+
+- La imagen de producción no podía preparar ningún documento: el archivo del tokenizador solo lo podía leer el administrador del sistema.
+
+### Cambiado
+
+- Contar tokens ocupa unos 65 MB en vez de 300, con el mismo resultado.
+
+### Agregado
+
+- Imagen con todo Docta en un contenedor (Valkey, worker y web) para alojamientos de un solo servicio, medida con 512 MB y 0.1 de procesador (ADR 0039). CI la enciende, procesa documentos y provoca caídas.
+
+### Quitado
+
+- La variable `JOB_DISPATCHER`, que no hacía nada.
+
 ## 0.9.0 - 2026-12-23
 
 Fase 9: endurecimiento. Resultados en `docs/evaluacion/fase-9.md`.

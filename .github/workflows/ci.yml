@@ -114,7 +114,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: docker build --target production -t motor-rag:ci .
+      - run: docker build --target single -t motor-rag:ci .
+      - name: Enciende con 512 MB, procesa documentos y se recupera de caídas
+        run: bash tests/unico/probar.sh motor-rag:ci
       - name: Vulnerabilidades y SBOM
         run: |
           mkdir -p "$RUNNER_TEMP/trivy"

@@ -25,7 +25,8 @@ class Env(BaseSettings):
     client_ip_header: str = Field(default="", pattern=r"^[A-Za-z0-9-]*$")
     database_url: str
     redis_url: str | None = None
-    job_dispatcher: Literal["celery", "embedded"] = "celery"
+    # Lo pone infra/unico/arrancar.sh (ADR 0039).
+    beat_in_worker: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
     cloudflare_account_id: str = ""
