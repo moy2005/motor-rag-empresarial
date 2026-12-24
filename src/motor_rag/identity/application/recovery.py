@@ -1,4 +1,5 @@
-"""Recuperación de contraseña por correo. La respuesta es igual exista o no la cuenta."""
+"""Recuperación de contraseña por correo. La respuesta es igual exista o no la cuenta, también en
+lo que tarda."""
 
 from datetime import datetime
 from uuid import UUID
@@ -43,12 +44,14 @@ def request_password_reset(
     if recent >= MAX_RESET_EMAILS_PER_WINDOW:
         return
     account = accounts.find_active_by_email(email)
-    if account is None:
-        return
+    # Sin cuenta se hace y se encola lo mismo: responder más rápido lo delataría.
     mailer.send(
-        account.email,
+        account.email if account else None,
         "password_reset",
-        {"full_name": account.full_name, "url": url_for(links.path_for(account.id))},
+        {
+            "full_name": account.full_name if account else "",
+            "url": url_for(links.path_for(account.id) if account else links.decoy_path()),
+        },
     )
 
 

@@ -95,6 +95,15 @@ docker exec "$NAME" bash -c '! tr "\0" "\n" < /proc/'"$(pid_of uvicorn)"'/enviro
   || fail "la web recibió la conexión del worker"
 pass "la web no recibe la conexión del worker"
 
+docker exec -e REDIS_URL=redis://127.0.0.1:6379/0 "$NAME" python manage.py shell -c "
+from motor_rag.identity.interface.deps import mailer
+mailer.send('ana@docta.test', 'invitation', {'full_name': 'Ana', 'url': 'https://docta.test/x/'})" >/dev/null
+mail_task() { docker logs "$NAME" 2>&1 | grep -q "identity.send_email.*succeeded"; }
+until_true 30 "el worker manda el correo" mail_task
+logs=$(docker logs "$NAME" 2>&1)
+[[ $logs == *email_discarded* && $logs != *ana@docta.test* ]] || fail "el correo no pasó por el worker, o quedó en los registros"
+pass "el worker manda los correos y no registra la dirección"
+
 crash celery
 health >/dev/null || fail "la web cayó con el worker"
 until_true 60 "el worker vuelve" worker_answers

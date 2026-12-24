@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Corregido
 
+- Pedir recuperar la contraseña tardaba más si la cuenta existía (hallazgo B3): el correo sale desde una tarea y sin cuenta se hace el mismo trabajo.
+- Los registros del worker no ocultaban correos ni secretos.
 - La imagen de producción no podía preparar ningún documento: el archivo del tokenizador solo lo podía leer el administrador del sistema.
 
 ### Cambiado
@@ -17,6 +19,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 - Imagen con todo Docta en un contenedor (Valkey, worker y web) para alojamientos de un solo servicio, medida con 512 MB y 0.1 de procesador (ADR 0039). CI la enciende, procesa documentos y provoca caídas.
 - Documentos en Cloudinary con `LIBRARY_STORAGE=cloudinary`, sin dirección pública, y el comando `probar_cloudinary` para revisar la cuenta (ADR 0040).
+- Correo por la API de Brevo, en segundo plano y con reintentos, para alojamientos que bloquean SMTP, y el comando `probar_correo` para revisar la cuenta (ADR 0041).
 
 ### Quitado
 

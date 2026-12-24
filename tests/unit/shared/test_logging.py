@@ -3,6 +3,8 @@ import logging
 import sys
 from typing import Any
 
+from celery import current_app
+from celery.app.log import Logging
 from django.conf import settings
 
 from motor_rag.shared.infrastructure.logging import HIDDEN, mask_sensitive
@@ -40,3 +42,11 @@ def test_errors_do_not_leak_emails() -> None:
     line = handler.format(record)
     assert "Key (email)" in line
     assert "ana.lopez" not in line
+
+
+def test_the_worker_keeps_the_masking() -> None:
+    """Celery cambia los registros por los suyos, que no ocultan nada, si nadie se lo impide."""
+    before = list(logging.getLogger().handlers)
+    receivers = Logging(current_app).setup_logging_subsystem(loglevel="INFO")
+    assert receivers
+    assert logging.getLogger().handlers == before

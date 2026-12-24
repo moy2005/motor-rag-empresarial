@@ -187,8 +187,12 @@ FILE_UPLOAD_HANDLERS = [
     "django.core.files.uploadhandler.TemporaryFileUploadHandler",
 ]
 
-# Correo: en desarrollo llega a Mailpit (http://localhost:8025). Sin host configurado no se
-# envía nada y solo se registra que hubo un correo, nunca su contenido (lleva enlaces secretos).
+# Correo: en desarrollo llega a Mailpit (http://localhost:8025) por SMTP; en línea sale por la
+# API de Brevo (ADR 0041). Sin ninguno de los dos no se envía nada, solo se registra.
+BREVO_API_KEY = ENV.brevo_api_key
+BREVO_FROM_EMAIL = ENV.brevo_from_email
+BREVO_FROM_NAME = ENV.brevo_from_name
+BREVO_API_URL = ""  # vacía: la de Brevo. Solo las pruebas la cambian.
 if ENV.email_host:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = ENV.email_host
@@ -197,6 +201,8 @@ if ENV.email_host:
     EMAIL_HOST_PASSWORD = ENV.email_host_password.get_secret_value()
     EMAIL_USE_TLS = ENV.email_use_tls
     EMAIL_TIMEOUT = 10
+elif ENV.brevo_api_key:
+    EMAIL_BACKEND = "motor_rag.shared.infrastructure.brevo.BrevoEmailBackend"
 else:
     EMAIL_BACKEND = "motor_rag.shared.infrastructure.mail.DiscardEmailBackend"
 DEFAULT_FROM_EMAIL = ENV.default_from_email

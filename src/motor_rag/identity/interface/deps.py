@@ -11,11 +11,14 @@ from motor_rag.identity.infrastructure.gateways import (
     DjangoPasswordResetLinks,
     DjangoSecondFactors,
     DjangoSessions,
+    QueuedMailer,
 )
 
 accounts = DjangoAccounts()
 invitations = DjangoInvitations()
-mailer = DjangoMailer()
+mailer = QueuedMailer()
+# Para la terminal: quien lo corre ve en el momento si el correo falló.
+direct_mailer = DjangoMailer()
 reset_links = DjangoPasswordResetLinks()
 second_factors = DjangoSecondFactors()
 sessions = DjangoSessions()

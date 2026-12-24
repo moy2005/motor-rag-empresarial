@@ -17,6 +17,7 @@ from motor_rag.identity.domain.roles import PlatformRole
 from motor_rag.identity.interface import deps
 from motor_rag.identity.interface.forms import ROLE_CHOICES, InviteForm, PlatformRoleForm
 from motor_rag.shared.domain.errors import DomainError, NotFoundError
+from motor_rag.shared.infrastructure import queue
 from motor_rag.shared.interface.request_meta import client_ip
 
 
@@ -52,6 +53,7 @@ def people(request: HttpRequest) -> HttpResponse:
         if form.is_valid():
             data = form.cleaned_data
             try:
+                queue.require()
                 admin.invite_person(
                     actor_id,
                     data["email"],
@@ -67,7 +69,7 @@ def people(request: HttpRequest) -> HttpResponse:
             except DomainError as error:
                 form.add_error("email", error.detail)
             else:
-                messages.success(request, f"Enviamos la invitación a {data['email']}.")
+                messages.success(request, f"La invitación va en camino a {data['email']}.")
                 return _back(request)
         status = 422
     # PostgreSQL no acepta el carácter nulo.
