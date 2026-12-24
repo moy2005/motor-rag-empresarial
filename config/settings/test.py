@@ -8,6 +8,8 @@ os.environ.setdefault(
 )
 os.environ["REDIS_URL"] = ""
 os.environ["CLOUDFLARE_API_TOKEN"] = ""
+os.environ["CLOUDINARY_URL"] = ""
+os.environ["LIBRARY_STORAGE"] = "disk"
 os.environ["LOG_JSON"] = "true"
 
 from config.settings.base import *  # noqa: F403

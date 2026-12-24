@@ -15,6 +15,16 @@ Probado el 2026-12-22 en una copia aparte de Docta, apagando (`stop`) y congelan
 | PostgreSQL caído | «Server Error (500)» | 4 s | «Docta no está disponible por ahora» y un código para soporte |
 | PostgreSQL congelado | Espera sin límite | 5 s | Lo mismo |
 
+Con los documentos en Cloudinary ([ADR 0040](../adr/0040-documentos-en-cloudinary.md)), si no responde:
+
+| Qué se hacía | Qué pasa |
+|---|---|
+| Subir un documento | No se guarda nada y se avisa. Espera 20 s como máximo por paso |
+| Descargar o abrir una página | Funciona si hay copia en el disco; si no, se avisa |
+| Procesar un documento | Se reintenta solo |
+| Eliminar un documento | Se elimina de Docta; el archivo se borra de Cloudinary después, solo |
+| Buscar y preguntar | Funcionan: no leen los archivos |
+
 Unos 4 s de los tiempos con un contenedor apagado son de Docker, que tarda en decir que ese nombre no existe.
 
 ## Al volver

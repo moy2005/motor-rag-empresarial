@@ -4,6 +4,8 @@ import pytest
 from django.core.cache import caches
 from hypothesis import settings
 
+from tests.fixtures.cloudinary import cloudinary  # noqa: F401 (la usan varias carpetas)
+
 # El recorrido en el navegador solo corre en la imagen `e2e`, que trae Playwright.
 collect_ignore = [] if find_spec("playwright") else ["e2e"]
 

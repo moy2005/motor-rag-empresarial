@@ -1,6 +1,6 @@
 # 0014. Biblioteca: almacenamiento y validación de archivos
 
-**Estado:** aceptada · **Fecha:** 2026-12-15
+**Estado:** aceptada; completada por el [ADR 0040](0040-documentos-en-cloudinary.md) · **Fecha:** 2026-12-15
 
 ## Contexto
 

@@ -160,7 +160,16 @@ STORAGES = {
 
 # Biblioteca (ADR 0014). La ruta relativa se toma desde la raíz del proyecto.
 LIBRARY_STORAGE_DIR = BASE_DIR / ENV.library_storage_dir
-LIBRARY_MAX_UPLOAD_BYTES = ENV.library_max_upload_mb * 1024 * 1024
+LIBRARY_STORAGE = ENV.library_storage
+CLOUDINARY_URL = ENV.cloudinary_url
+CLOUDINARY_FOLDER = ENV.cloudinary_folder
+# Cloudinary gratuito no recibe archivos de más de 10 MB.
+LIBRARY_MAX_UPLOAD_MB = (
+    min(ENV.library_max_upload_mb, 10)
+    if LIBRARY_STORAGE == "cloudinary"
+    else ENV.library_max_upload_mb
+)
+LIBRARY_MAX_UPLOAD_BYTES = LIBRARY_MAX_UPLOAD_MB * 1024 * 1024
 LIBRARY_DAILY_UPLOAD_BYTES = ENV.library_daily_upload_mb * 1024 * 1024
 LIBRARY_DAILY_UPLOAD_FILES = ENV.library_daily_upload_files
 CLAMAV_ADDRESS = ENV.clamav_address
@@ -247,6 +256,8 @@ CELERY_BEAT_SCHEDULE = {
     "ingestion-recover": {"task": "ingestion.recover", "schedule": 5 * 60},
     # Cambio de modelo de vectores (ADR 0032): sin nada que rellenar, es una consulta.
     "ingestion-refill-vectors": {"task": "ingestion.refill_vectors", "schedule": 10 * 60},
+    # Archivos de documentos eliminados que el almacén no pudo borrar (ADR 0040).
+    "library-delete-files": {"task": "library.delete_files", "schedule": 60 * 60},
     # Retención de conversaciones (ADR 0030). Borrar es idempotente: basta varias veces al día.
     "chat-purge-expired": {"task": "chat.purge_expired", "schedule": 6 * 60 * 60},
 }

@@ -42,6 +42,20 @@ class FileBlob(models.Model):
         return self.sha256[:12]
 
 
+class FileDeletion(models.Model):
+    """Archivo sin dueño que falta borrar del almacén (ADR 0040). Se anota en la transacción que
+    elimina el documento; la clave es un hash, no dice de qué documento era."""
+
+    storage_key = models.CharField(max_length=200, primary_key=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "file_deletion"
+
+    def __str__(self) -> str:
+        return self.storage_key
+
+
 class Document(models.Model):
     class VisibilityChoice(models.TextChoices):
         ORGANIZATION = Visibility.ORGANIZATION, "Toda la organización"

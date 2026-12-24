@@ -26,7 +26,7 @@ from motor_rag.access.api import (
 from motor_rag.identity.api import names_by_id
 from motor_rag.library.application import documents as cases
 from motor_rag.library.domain.documents import DocumentPage, VersionStatus
-from motor_rag.library.domain.files import MEGABYTE, FileKind, FileTooLargeError
+from motor_rag.library.domain.files import MEGABYTE, FileKind, FileStoreDownError, FileTooLargeError
 from motor_rag.library.infrastructure.storage import key_for
 from motor_rag.library.infrastructure.wiring import (
     ingestion_queue,
@@ -354,6 +354,7 @@ def purge(request: HttpRequest, document_id: UUID) -> HttpResponse:
                     library=library,
                     storage=storage(),
                     after_commit=transaction.on_commit,
+                    transaction=transaction.atomic,
                 )
         except NotFoundError as error:
             raise Http404 from error
@@ -368,7 +369,9 @@ def purge(request: HttpRequest, document_id: UUID) -> HttpResponse:
 @login_required
 @never_cache
 @require_GET
-def download(request: HttpRequest, document_id: UUID, number: int | None = None) -> FileResponse:
+def download(
+    request: HttpRequest, document_id: UUID, number: int | None = None
+) -> HttpResponse | FileResponse:
     """Siempre como adjunto: el navegador no interpreta el archivo dentro de la aplicación."""
     actor = user_scope(request)
     try:
@@ -383,8 +386,13 @@ def download(request: HttpRequest, document_id: UUID, number: int | None = None)
             )
     except NotFoundError as error:
         raise Http404 from error
+    try:
+        file = storage().open(found.storage_key)
+    except FileStoreDownError as error:
+        messages.error(request, error.detail)
+        return redirect("library:document", document_id)
     response = FileResponse(
-        storage().open(found.storage_key),
+        file,
         as_attachment=True,
         filename=found.filename,
         content_type=found.mime_type,

@@ -41,3 +41,4 @@ Una decisión aceptada no se reescribe: se reemplaza con otra que la cite.
 - [0037. Qué pasa cuando se cae un servicio](0037-caidas.md)
 - [0038. Respaldos locales, cifrados y ensayados](0038-respaldos.md)
 - [0039. Todo Docta en un contenedor para el plan gratuito](0039-un-solo-contenedor.md)
+- [0040. Documentos en Cloudinary](0040-documentos-en-cloudinary.md)
