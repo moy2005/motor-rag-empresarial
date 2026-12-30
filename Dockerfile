@@ -96,5 +96,8 @@ USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends valkey-server \
     && rm -rf /var/lib/apt/lists/*
+# El commit, para saber desde fuera qué versión atiende (/health/live).
+ARG VERSION=""
+ENV DOCTA_VERSION=$VERSION
 USER app
 CMD ["bash", "infra/unico/arrancar.sh"]

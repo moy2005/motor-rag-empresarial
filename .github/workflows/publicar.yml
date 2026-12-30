@@ -1,0 +1,112 @@
+# Publica Docta en Render y Neon (ADR 0043, docs/operacion/publicar.md).
+#
+# Lo llama CI cuando `main` pasa todas las revisiones, con la imagen que probó. A mano, desde
+# Actions, publica una versión que ya existe: así se vuelve a una anterior.
+name: Publicar
+
+on:
+  workflow_call:
+    inputs:
+      nueva:
+        description: La imagen viene del artefacto «imagen» de esta misma corrida
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit de main que quieres en línea (los 40 caracteres). Vacío: el último"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    name: Render y Neon
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    environment:
+      name: produccion
+      url: ${{ vars.DOCTA_URL }}
+    concurrency:
+      group: publicar
+      cancel-in-progress: false
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      COMMIT: ${{ inputs.commit || github.sha }}
+      # Con la dirección directa de la base, para que no salga en los registros públicos.
+      MIGRATOR_DATABASE_URL: ${{ secrets.MIGRATOR_DATABASE_URL }}
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      DOCTA_URL: ${{ vars.DOCTA_URL }}
+    steps:
+      - name: Revisar la versión pedida
+        run: |
+          [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Escribe los 40 caracteres del commit."; exit 1; }
+          if [ -n "$MIGRATOR_DATABASE_URL" ]; then
+            host=${MIGRATOR_DATABASE_URL#*@}
+            echo "::add-mask::${host%%/*}"
+          fi
+      - name: Entrar al registro de imágenes
+        env:
+          TOKEN: ${{ github.token }}
+        run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+
+      - if: inputs.nueva
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: imagen
+          path: ${{ runner.temp }}/imagen
+      - name: Subir la imagen que pasó las pruebas
+        if: inputs.nueva
+        run: |
+          docker load --input "$RUNNER_TEMP/imagen/imagen.tar"
+          docker tag motor-rag:ci "$IMAGE:$COMMIT"
+          docker push --quiet "$IMAGE:$COMMIT"
+      - name: Traer una versión ya publicada
+        if: ${{ !inputs.nueva }}
+        run: |
+          docker pull --quiet "$IMAGE:$COMMIT" \
+            || { echo "::error::No hay imagen de $COMMIT: solo existe si pasó por main."; exit 1; }
+
+      # Antes que la aplicación. Volver a una versión anterior no deshace migraciones: la imagen
+      # vieja no conoce las nuevas y no hace nada.
+      - name: Actualizar la base de datos
+        if: env.MIGRATOR_DATABASE_URL != ''
+        run: |
+          docker run --rm -e DATABASE_URL="$MIGRATOR_DATABASE_URL" \
+            -e DJANGO_SECRET_KEY="$(openssl rand -hex 32)" -e DJANGO_ALLOWED_HOSTS=migrar \
+            "$IMAGE:$COMMIT" python manage.py migrate --noinput
+
+      # `publicada` es la que Render usa si se cambia una variable o se reinicia a mano.
+      - name: Marcarla como publicada
+        run: |
+          docker tag "$IMAGE:$COMMIT" "$IMAGE:publicada"
+          docker push --quiet "$IMAGE:publicada"
+
+      - name: Avisar a Render
+        if: env.RENDER_DEPLOY_HOOK != ''
+        run: |
+          image=${IMAGE//\//%2F}%3A$COMMIT
+          curl --fail --silent --show-error --max-time 60 --retry 2 --output /dev/null \
+            --request POST "$RENDER_DEPLOY_HOOK&imgURL=$image"
+      - name: Esperar a que la versión nueva atienda
+        if: env.RENDER_DEPLOY_HOOK != '' && env.DOCTA_URL != ''
+        run: |
+          for _ in $(seq 60); do
+            live=$(curl --silent --max-time 90 "${DOCTA_URL%/}/health/live" || true)
+            if [[ $live == *"$COMMIT"* ]]; then
+              ready=$(curl --silent --max-time 90 "${DOCTA_URL%/}/health/ready" || true)
+              echo "$ready"
+              [[ $ready == *'"status": "ok"'* ]] && exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::La versión nueva no atendió a tiempo. Revisa los registros en Render."
+          exit 1
+      - name: Avisar si falta configurar
+        if: env.MIGRATOR_DATABASE_URL == '' || env.RENDER_DEPLOY_HOOK == '' || env.DOCTA_URL == ''
+        run: echo "::notice::La imagen quedó lista, pero falta configurar el ambiente «produccion» (docs/operacion/publicar.md)."

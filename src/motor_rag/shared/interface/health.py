@@ -1,4 +1,4 @@
-"""Salud del servicio. `live`: el proceso responde. `ready`: puede atender peticiones.
+"""Salud del servicio. `live`: el proceso responde y dice su versión. `ready`: puede atender.
 
 Sin Valkey se puede leer, buscar y preguntar: `ready` lo dice, pero no saca al servicio (ADR 0037).
 """
@@ -6,6 +6,7 @@ Sin Valkey se puede leer, buscar y preguntar: `ready` lo dice, pero no saca al s
 import time
 
 import structlog
+from django.conf import settings
 from django.db import connection
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.cache import never_cache
@@ -19,7 +20,8 @@ logger = structlog.get_logger(__name__)
 @require_GET
 @never_cache
 def live(_request: HttpRequest) -> JsonResponse:
-    return JsonResponse({"status": "ok"})
+    version = {"version": settings.VERSION} if settings.VERSION else {}
+    return JsonResponse({"status": "ok", **version})
 
 
 def _check_database() -> None:

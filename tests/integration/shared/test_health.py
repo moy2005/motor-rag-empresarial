@@ -1,5 +1,6 @@
 import pytest
 from django.test import Client
+from pytest_django.fixtures import Settings
 
 
 def test_live_does_not_touch_dependencies(client: Client) -> None:
@@ -7,6 +8,11 @@ def test_live_does_not_touch_dependencies(client: Client) -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
     assert response["X-Request-ID"]
+
+
+def test_live_says_which_version_answers(client: Client, settings: Settings) -> None:
+    settings.VERSION = "abc123"
+    assert client.get("/health/live").json() == {"status": "ok", "version": "abc123"}
 
 
 @pytest.mark.django_db

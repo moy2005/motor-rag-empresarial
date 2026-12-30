@@ -16,6 +16,8 @@ Permite entrar a Docta sin cuenta, con un botón por rol, para comparar qué enc
 3. Espera a que los 40 documentos queden preparados. Se ve en «Operación», con una cuenta que administra.
 4. Abre `/entrar/`: deben aparecer los cuatro botones.
 
+En línea, se carga desde tu computadora: [publicar.md](publicar.md).
+
 Si ya habías cargado `cargar_corpus` sin `--demo`, los botones funcionan igual; solo cambia que los departamentos dicen «(eval)».
 
 ## Roles
