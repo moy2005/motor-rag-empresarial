@@ -9,6 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Pedir recuperar la contraseña tardaba más si la cuenta existía (hallazgo B3): el correo sale desde una tarea y sin cuenta se hace el mismo trabajo.
 - Los registros del worker no ocultaban correos ni secretos.
 - La imagen de producción no podía preparar ningún documento: el archivo del tokenizador solo lo podía leer el administrador del sistema.
+- Construir la imagen fallaba si la descarga del tokenizador se quedaba a medias: ahora lo intenta cuatro veces.
 
 ### Cambiado
 
