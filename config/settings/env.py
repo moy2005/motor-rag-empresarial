@@ -27,6 +27,8 @@ class Env(BaseSettings):
     redis_url: str | None = None
     # Lo pone infra/unico/arrancar.sh (ADR 0039).
     beat_in_worker: bool = False
+    # El commit de la imagen, que pone el Dockerfile (ADR 0043).
+    docta_version: str = Field(default="", pattern=r"^[0-9a-f]{0,40}$")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
     cloudflare_account_id: str = ""

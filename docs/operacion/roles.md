@@ -1,6 +1,6 @@
 # Crear los roles de la base sin superusuario
 
-Docta usa cuatro roles (ADR 0010, 0015 y 0019). En Docker y en CI se crean solos al iniciar una base nueva, con `infra/postgres/init/01-roles.sh`. Este documento es para una base que no da superusuario, como Neon.
+Docta usa cuatro roles (ADR 0010, 0015 y 0019). En Docker y en CI se crean solos al iniciar una base nueva, con `infra/postgres/init/01-roles.sh`. Para Neon, lo hace todo `docker compose run --rm preparar-neon` ([publicar.md](publicar.md)). Este documento explica qué hace, por si usas otra base que no da superusuario.
 
 ## Qué hace falta
 

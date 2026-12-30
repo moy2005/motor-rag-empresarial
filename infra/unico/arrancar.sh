@@ -10,6 +10,12 @@ if [ -z "${WORKER_DATABASE_URL:-}" ]; then
   echo "Falta WORKER_DATABASE_URL: la conexión de motor_worker." >&2
   exit 1
 fi
+# Render dice cuál es la dirección del servicio: no hay que copiarla en tres variables.
+if [ -n "${RENDER_EXTERNAL_HOSTNAME:-}" ]; then
+  export DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-$RENDER_EXTERNAL_HOSTNAME}
+  export DJANGO_CSRF_TRUSTED_ORIGINS=${DJANGO_CSRF_TRUSTED_ORIGINS:-https://$RENDER_EXTERNAL_HOSTNAME}
+  export SITE_URL=${SITE_URL:-https://$RENDER_EXTERNAL_HOSTNAME}
+fi
 # La web no recibe la conexión del worker, que omite RLS (ADR 0015).
 worker_url=$WORKER_DATABASE_URL
 unset WORKER_DATABASE_URL

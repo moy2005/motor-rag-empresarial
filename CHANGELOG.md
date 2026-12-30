@@ -9,6 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Pedir recuperar la contraseña tardaba más si la cuenta existía (hallazgo B3): el correo sale desde una tarea y sin cuenta se hace el mismo trabajo.
 - Los registros del worker no ocultaban correos ni secretos.
 - La imagen de producción no podía preparar ningún documento: el archivo del tokenizador solo lo podía leer el administrador del sistema.
+- Construir la imagen fallaba si la descarga del tokenizador se quedaba a medias: ahora lo intenta cuatro veces.
 
 ### Cambiado
 
@@ -22,6 +23,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Correo por la API de Brevo, en segundo plano y con reintentos, para alojamientos que bloquean SMTP, y el comando `probar_correo` para revisar la cuenta (ADR 0041).
 - Demo abierta con `DEMO_ENABLED`: se entra sin cuenta con un botón por rol, solo para leer y preguntar. Cada visita tiene su propia cuenta temporal, que se borra después de 24 horas (ADR 0042).
 - `cargar_corpus --demo` carga la empresa ficticia con nombres limpios.
+- Publicación automática en Render y Neon desde GitHub, con la imagen que pasó las pruebas, y un flujo para volver a una versión anterior (ADR 0043).
+- `docker compose run --rm preparar-neon` crea la base en línea y reúne las variables de Render. `en-linea` corre un comando contra la versión publicada.
+- `/health/live` dice de qué commit es la versión que atiende.
 
 ### Quitado
 

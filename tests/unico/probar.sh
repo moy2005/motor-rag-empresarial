@@ -16,6 +16,7 @@ cleanup() {
   [ "$code" -eq 0 ] || { echo "FALLÓ. Últimas líneas del contenedor:"; docker logs --tail 40 "$NAME"; } 2>&1
   docker rm -fv "$NAME" "$DB" >/dev/null 2>&1 || true
   docker network rm "$NAME" >/dev/null 2>&1 || true
+  docker volume rm "$NAME" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -38,7 +39,7 @@ b = r.urlopen(q, timeout=5).read().decode(); print(b); assert '\"status\": \"ok\
 }
 worker_answers() {
   docker exec -e REDIS_URL=redis://127.0.0.1:6379/0 "$NAME" \
-    celery -A config inspect ping --timeout 3
+    env DJANGO_ALLOWED_HOSTS=docta.test celery -A config inspect ping --timeout 3
 }
 all_indexed() { [ "$(sql "SELECT count(*) FILTER (WHERE stage = 'indexed') = 40 FROM ingestion_job")" = t ]; }
 pid_of() {
@@ -67,22 +68,28 @@ docker run -d --name "$DB" --network "$NAME" -v "$REPO/infra/postgres/init:/dock
   pgvector/pgvector:pg17 >/dev/null
 until_true 60 "la base enciende" docker exec "$DB" pg_isready -h 127.0.0.1 -U postgres -d motor_rag
 
-docker create --name "$NAME" --network "$NAME" --memory 512m --memory-swap 512m \
+docker create --name "$NAME" --network "$NAME" -v "$NAME:/app/media" --memory 512m --memory-swap 512m \
   -e DJANGO_SECRET_KEY="$(head -c 48 /dev/urandom | base64 | tr -d '\n')" \
-  -e DJANGO_ALLOWED_HOSTS=docta.test -e DJANGO_CSRF_TRUSTED_ORIGINS=https://docta.test \
+  -e RENDER_EXTERNAL_HOSTNAME=docta.test \
   -e DATABASE_URL="$(url app)" -e WORKER_DATABASE_URL="$(url worker)" \
   -e AI_PROVIDER=fake -e PORT=10000 "$IMAGE" >/dev/null
 docker run --rm --network "$NAME" -e DATABASE_URL="$(url migrator)" \
   -e DJANGO_SECRET_KEY=solo-para-migrar-000000000000000000000000000000000000000000 \
   -e DJANGO_ALLOWED_HOSTS=docta.test -e DJANGO_CSRF_TRUSTED_ORIGINS=https://docta.test \
   "$IMAGE" python manage.py migrate --noinput >/dev/null
+# Como en línea (ADR 0043): los documentos de la demo se cargan desde otra computadora, con la
+# conexión de la web y sin llegar a la cola. La recuperación los encuentra al encender.
+docker run --rm --network "$NAME" -v "$NAME:/app/media" -e DATABASE_URL="$(url app)" \
+  -e DJANGO_SECRET_KEY=solo-para-cargar-00000000000000000000000000000000000000000 \
+  -e DJANGO_ALLOWED_HOSTS=docta.test -e DEMO_ENABLED=true -e AI_PROVIDER=fake \
+  "$IMAGE" python manage.py cargar_corpus --demo >/dev/null
+sql "UPDATE ingestion_job SET updated_at = now() - interval '1 hour'"
+pass "carga los documentos de la demo desde fuera"
 start
 pass "enciende y responde: $(health)"
 
 until_true 60 "el worker contesta" worker_answers
-docker exec -e DJANGO_SETTINGS_MODULE=config.settings.local -e DATABASE_URL="$(url migrator)" \
-  -e REDIS_URL=redis://127.0.0.1:6379/0 "$NAME" python manage.py cargar_corpus >/dev/null
-until_true 120 "los 40 documentos quedan listos" all_indexed
+until_true 180 "los 40 documentos quedan listos" all_indexed
 logs=$(docker logs "$NAME" 2>&1)
 [[ $logs != *"El worker terminó"* ]] || fail "el worker murió: ¿falta memoria?"
 peak=$(docker exec "$NAME" sh -c 'cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo 0')
@@ -95,7 +102,8 @@ docker exec "$NAME" bash -c '! tr "\0" "\n" < /proc/'"$(pid_of uvicorn)"'/enviro
   || fail "la web recibió la conexión del worker"
 pass "la web no recibe la conexión del worker"
 
-docker exec -e REDIS_URL=redis://127.0.0.1:6379/0 "$NAME" python manage.py shell -c "
+docker exec -e REDIS_URL=redis://127.0.0.1:6379/0 -e DJANGO_ALLOWED_HOSTS=docta.test "$NAME" \
+  python manage.py shell -c "
 from motor_rag.identity.interface.deps import mailer
 mailer.send('ana@docta.test', 'invitation', {'full_name': 'Ana', 'url': 'https://docta.test/x/'})" >/dev/null
 mail_task() { docker logs "$NAME" 2>&1 | grep -q "identity.send_email.*succeeded"; }

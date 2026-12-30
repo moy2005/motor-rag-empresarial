@@ -1,6 +1,6 @@
 # 0009. Publicación en Render
 
-**Estado:** aceptada · **Fecha:** 2026-12-14
+**Estado:** aceptada · **Fecha:** 2026-12-14 · Cómo se publica: [ADR 0043](0043-publicar-desde-github.md)
 
 ## Contexto
 

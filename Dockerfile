@@ -72,11 +72,13 @@ USER app
 CMD ["pytest", "tests/e2e", "-p", "no:cacheprovider"]
 
 FROM base AS production-build
+# Aparte: así un cambio de código no vuelve a bajar 17 MB.
+COPY scripts/fetch_tokenizer.py ./scripts/
+RUN python scripts/fetch_tokenizer.py
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable \
-    && python scripts/fetch_tokenizer.py \
     && DJANGO_SECRET_KEY=build-only DATABASE_URL=postgres://build@localhost/build \
        DJANGO_SETTINGS_MODULE=config.settings.local python manage.py collectstatic --noinput
 
@@ -96,5 +98,8 @@ USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends valkey-server \
     && rm -rf /var/lib/apt/lists/*
+# El commit, para saber desde fuera qué versión atiende (/health/live).
+ARG VERSION=""
+ENV DOCTA_VERSION=$VERSION
 USER app
 CMD ["bash", "infra/unico/arrancar.sh"]

@@ -226,6 +226,27 @@ services:
     volumes:
       - .:/repo:ro
 
+  # Publicar (docs/operacion/publicar.md). Prepara la base en Neon y escribe .env.render:
+  # docker compose run --rm preparar-neon
+  preparar-neon:
+    image: pgvector/pgvector:pg17
+    profiles: ["publicar"]
+    entrypoint: ["bash", "/repo/infra/neon/preparar.sh"]
+    env_file: [{path: .env, required: false}]
+    volumes:
+      - .:/repo
+
+  # Un comando de Docta contra la versión en línea, porque Render gratis no tiene terminal:
+  # docker compose run --rm en-linea python manage.py …
+  en-linea:
+    image: ghcr.io/moy2005/motor-rag-empresarial:publicada
+    pull_policy: always
+    profiles: ["publicar"]
+    env_file: [{path: .env.render, required: false, format: raw}]
+    environment:
+      DJANGO_ALLOWED_HOSTS: terminal
+      SITE_URL: ${DOCTA_URL:-}
+
   beat:
     <<: *app
     command: ["celery", "-A", "config", "beat", "--loglevel", "INFO", "--schedule", "/tmp/celerybeat-schedule"]

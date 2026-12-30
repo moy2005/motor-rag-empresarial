@@ -117,6 +117,7 @@ MIGRATION_MODULES = {
 
 AUTH_USER_MODEL = "identity.User"
 
+VERSION = ENV.docta_version
 # Nombre que ven los empleados. Provisional: se decide después (PRODUCT.md).
 PRODUCT_DISPLAY_NAME = "Docta"
 AUTHENTICATION_BACKENDS = ["motor_rag.identity.infrastructure.backends.EmailBackend"]
